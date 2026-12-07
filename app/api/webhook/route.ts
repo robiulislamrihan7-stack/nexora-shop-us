@@ -1,0 +1,1 @@
+import { NextResponse } from "next/server"; export async function GET(){return NextResponse.json({store:"Nexora USA",status:"Online"})} export async function POST(req:Request){const d=await req.json();return NextResponse.json({status:"success",received:d})}
