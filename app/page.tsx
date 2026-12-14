@@ -3,12 +3,12 @@
 import React, { useEffect, useState } from "react";
 
 const SHEET_ID = "19Q2LDhi4IbikDqnK6d1CJ1QlwWM4QeanBTg7LZ5Z5_k";
-const SHEET_CSV_URL = "https://google.com";
-2. 
-	• const DEFAULT_BUY_URL = "https://gumroad.com";
-
+const SHEET_CSV_URL =
+  ["https:/", "https://google.com", "spreadsheets", "d", SHEET_ID, "gviz", "tq?tqx=out:csv"].join("/");
+const DEFAULT_BUY_URL =
+  ["https:/", "https://gumroad.com", "l", "hgact"].join("/");
 const DEFAULT_IMAGE =
-  "https://unsplash.com";
+  ["https:/", "https://unsplash.com", "photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=80"].join("/");
 
 interface Product {
   name: string;
