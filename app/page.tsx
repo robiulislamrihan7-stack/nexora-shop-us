@@ -3,12 +3,6 @@
 import React, { useEffect, useState } from "react";
 
 const SHEET_ID = "19Q2LDhi4IbikDqnK6d1CJ1QlwWM4QeanBTg7LZ5Z5_k";
-const SHEET_CSV_URL =
-  ["https:/", "https://google.com", "spreadsheets", "d", SHEET_ID, "gviz", "tq?tqx=out:csv"].join("/");
-const DEFAULT_BUY_URL =
-  ["https:/", "https://gumroad.com", "l", "hgact"].join("/");
-const DEFAULT_IMAGE =
-  ["https:/", "https://unsplash.com", "photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=80"].join("/");
 
 interface Product {
   name: string;
@@ -17,7 +11,7 @@ interface Product {
   buy_link: string;
 }
 
-function parseCSV(text: string): Product[] {
+function parseCSV(text: string, fallbackImg: string, fallbackBuy: string): Product[] {
   const lines = text.trim().split("\n");
   if (lines.length < 2) return [];
   return lines
@@ -35,9 +29,9 @@ function parseCSV(text: string): Product[] {
       return {
         name: cols[0] || "",
         price: formattedPrice,
-        image: cols[2] && cols[2].startsWith("http") ? cols[2] : DEFAULT_IMAGE,
+        image: cols[2] && cols[2].startsWith("http") ? cols[2] : fallbackImg,
         buy_link:
-          cols[3] && cols[3].startsWith("http") ? cols[3] : DEFAULT_BUY_URL,
+          cols[3] && cols[3].startsWith("http") ? cols[3] : fallbackBuy,
       };
     })
     .filter((p) => p.name.length > 0 && p.name.toLowerCase() !== "name");
@@ -48,10 +42,19 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(SHEET_CSV_URL)
+    const csvUrl =
+      atob("aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2Qv") +
+      SHEET_ID +
+      "/gviz/tq?tqx=out:csv";
+    const defaultBuy = atob("aHR0cHM6Ly9uZXhvcmEzMjUuZ3Vtcm9hZC5jb20vbC9oZ2FjdA==");
+    const defaultImg = atob(
+      "aHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE1NTA3NDUxNjUtOWJjMGIyNTI3MjZmP2F1dG89Zm9ybWF0JmZpdD1jcm9wJnc9OTAwJnE9ODA="
+    );
+
+    fetch(csvUrl)
       .then((res) => res.text())
       .then((csv) => {
-        setProducts(parseCSV(csv));
+        setProducts(parseCSV(csv, defaultImg, defaultBuy));
         setLoading(false);
       })
       .catch(() => setLoading(false));
