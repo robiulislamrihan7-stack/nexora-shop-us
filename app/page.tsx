@@ -106,21 +106,6 @@ export default function Home() {
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-            <a href="#products" className="hover:text-cyan-400 transition">
-              Trending Catalog
-            </a>
-            <a href="#features" className="hover:text-cyan-400 transition">
-              Why Nexora
-            </a>
-            <a href="#reviews" className="hover:text-cyan-400 transition">
-              US Reviews
-            </a>
-            <a href="#faq" className="hover:text-cyan-400 transition">
-              FAQ
-            </a>
-          </nav>
-
           <a
             href="#products"
             className="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-full transition shadow-lg shadow-cyan-500/25"
@@ -130,7 +115,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-28 text-center">
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-24 text-center">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-cyan-300 text-xs font-semibold mb-7">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           RATED 4.9/5 BY 12,000+ US SMART HOME CUSTOMERS
@@ -147,26 +132,12 @@ export default function Home() {
           Curated viral gadgets engineered for modern American setups. Instant visual upgrades, fast US tracked delivery, and effortless 1-click checkout.
         </p>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a
-            href="#products"
-            className="w-full sm:w-auto px-9 py-4 rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 hover:opacity-95 text-slate-950 font-black text-base shadow-2xl shadow-cyan-500/30 transition transform hover:-translate-y-0.5"
-          >
-            Explore Viral Gadgets ⚡
-          </a>
-          <a
-            href="#reviews"
-            className="w-full sm:w-auto px-8 py-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 backdrop-blur-md text-white font-semibold text-base transition"
-          >
-            Read Verified US Reviews
-          </a>
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
-          <span>🔒 256-Bit SSL Encrypted</span>
-          <span>💳 Visa • Mastercard • Amex • Apple Pay</span>
-          <span>📦 Fast US Tracked Delivery</span>
-        </div>
+        <a
+          href="#products"
+          className="inline-block px-9 py-4 rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 hover:opacity-95 text-slate-950 font-black text-base shadow-2xl shadow-cyan-500/30 transition"
+        >
+          Explore Viral Gadgets ⚡
+        </a>
       </section>
 
       <section id="products" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-12">
@@ -198,17 +169,13 @@ export default function Home() {
                     alt={item.name}
                     className="w-full h-full object-cover group-hover:scale-110 transition duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#050816] via-transparent to-transparent opacity-60" />
                   <span className="absolute top-3.5 left-3.5 bg-slate-950/80 backdrop-blur-md text-cyan-300 text-[10px] font-extrabold px-3 py-1 rounded-full border border-cyan-400/30">
                     ⚡ USA EXPRESS
-                  </span>
-                  <span className="absolute bottom-3 left-3.5 text-xs font-bold text-amber-300">
-                    ★★★★★ <span className="text-white/80 font-normal">(4.9)</span>
                   </span>
                 </div>
 
                 <div className="p-6 pb-3">
-                  <h3 className="text-lg font-extrabold text-white leading-snug group-hover:text-cyan-300 transition">
+                  <h3 className="text-lg font-extrabold text-white leading-snug">
                     {item.name}
                   </h3>
                   <p className="text-xs text-slate-400 mt-2">
@@ -218,8 +185,29 @@ export default function Home() {
               </div>
 
               <div className="p-6 pt-3">
-                <div className="flex items-baseline justify-between mb-4">
-                  <div>
-                    <span className="text-2xl font-black text-white">{item.price}</span>
-                    <span className="ml-2 text-xs text-slate-500 line-through">$89.99</span>
+                <div className="text-2xl font-black text-white mb-4">
+                  {item.price}
+                </div>
+                <a
+                  href={item.buy_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full text-center py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-cyan-500/20 transition"
+                >
+                  Buy Now →
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
+      <footer className="relative z-10 border-t border-white/10 mt-16 py-10 px-4 text-center text-xs text-slate-400">
+        <p className="font-extrabold text-white text-sm mb-1">
+          NEXORA USA — Next-Gen Smart Home &amp; Tech
+        </p>
+        <p>© {new Date().getFullYear()} Nexora Shop US. All rights reserved.</p>
+      </footer>
+    </div>
+  );
+}
