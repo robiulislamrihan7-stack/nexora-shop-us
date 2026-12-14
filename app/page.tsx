@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from "react";
 
 const SHEET_ID = "19Q2LDhi4IbikDqnK6d1CJ1QlwWM4QeanBTg7LZ5Z5_k";
+const SUPPORT_EMAIL = "nexora.usa.help@gmail.com";
 
 interface Product {
+  id: string;
   name: string;
   salePrice: number;
   originalPrice: number;
@@ -12,15 +14,32 @@ interface Product {
   image: string;
   video: string;
   description: string;
-  buy_link: string;
 }
 
-function parseCSV(text: string, fallbackImg: string, fallbackBuy: string): Product[] {
+interface CartItem {
+  product: Product;
+  qty: number;
+}
+
+const ALLOWED_COUNTRIES = [
+  "United States (USA)",
+  "Canada",
+  "United Kingdom (Europe)",
+  "Germany (Europe)",
+  "France (Europe)",
+  "Italy (Europe)",
+  "Spain (Europe)",
+  "Netherlands (Europe)",
+  "Sweden (Europe)",
+  "Switzerland (Europe)",
+];
+
+function parseCSV(text: string, fallbackImg: string): Product[] {
   const lines = text.trim().split("\n");
   if (lines.length < 2) return [];
   return lines
     .slice(1)
-    .map((line) => {
+    .map((line, index) => {
       const cols = line
         .split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/)
         .map((c) => c.replace(/^"|"$/g, "").trim());
@@ -33,11 +52,8 @@ function parseCSV(text: string, fallbackImg: string, fallbackBuy: string): Produ
       const mediaUrl = cols[2] && cols[2].startsWith("http") ? cols[2] : fallbackImg;
       const isVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(mediaUrl);
 
-      const baseBuy = cols[3] && cols[3].startsWith("http") ? cols[3] : fallbackBuy;
-      const separator = baseBuy.includes("?") ? "&" : "?";
-      const autoPriceLink = `${baseBuy}${separator}price=${salePrice}&wanted=true`;
-
       return {
+        id: `prod-${index}`,
         name: cols[0] || "",
         salePrice,
         originalPrice,
@@ -46,23 +62,55 @@ function parseCSV(text: string, fallbackImg: string, fallbackBuy: string): Produ
         video: isVideo ? mediaUrl : "",
         description:
           cols[4] ||
-          "Engineered for modern American homes. Easy plug-and-play setup, durable build quality, and backed by our 30-day money-back guarantee.",
-        buy_link: autoPriceLink,
+          "Engineered for modern homes in USA, Canada & Europe. Plug-and-play setup, durable build quality, and 30-day easy return warranty.",
       };
     })
     .filter((p) => p.name.length > 0 && p.name.toLowerCase() !== "name");
 }
 
+function PaymentBadges() {
+  const badges = ["VISA", "Mastercard", "Maestro", "JCB", "AMEX", "Diners", "DISCOVER", "Klarna."];
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+      {badges.map((b) => (
+        <span
+          key={b}
+          className="px-2 py-0.5 rounded bg-white/10 border border-white/15 text-[9px] font-black tracking-wider text-slate-200"
+        >
+          {b}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [returnOpen, setReturnOpen] = useState(false);
+
+  const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [country, setCountry] = useState(ALLOWED_COUNTRIES[0]);
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [phone, setPhone] = useState("");
+  const [formError, setFormError] = useState("");
+
+  const [returnEmail, setReturnEmail] = useState("");
+  const [returnProduct, setReturnProduct] = useState("");
+  const [returnReason, setReturnReason] = useState("Changed my mind");
+  const [returnDone, setReturnDone] = useState(false);
 
   useEffect(() => {
     const csvUrl =
       atob("aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2Qv") +
       SHEET_ID +
       "/gviz/tq?tqx=out:csv";
-    const defaultBuy = atob("aHR0cHM6Ly9uZXhvcmEzMjUuZ3Vtcm9hZC5jb20vbC9oZ2FjdA==");
     const defaultImg = atob(
       "aHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE1NTA3NDUxNjUtOWJjMGIyNTI3MjZmP2F1dG89Zm9ybWF0JmZpdD1jcm9wJnc9OTAwJnE9ODA="
     );
@@ -70,111 +118,138 @@ export default function Home() {
     fetch(csvUrl)
       .then((res) => res.text())
       .then((csv) => {
-        setProducts(parseCSV(csv, defaultImg, defaultBuy));
+        setProducts(parseCSV(csv, defaultImg));
         setLoading(false);
       })
       .catch(() => setLoading(false));
   }, []);
 
+  const addToCart = (product: Product, openNow = false) => {
+    setCart((prev) => {
+      const found = prev.find((i) => i.product.id === product.id);
+      if (found) {
+        return prev.map((i) => (i.product.id === product.id ? { ...i, qty: i.qty + 1 } : i));
+      }
+      return [...prev, { product, qty: 1 }];
+    });
+    if (openNow) setCheckoutOpen(true);
+  };
+
+  const updateQty = (id: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((i) => (i.product.id === id ? { ...i, qty: i.qty + delta } : i))
+        .filter((i) => i.qty > 0)
+    );
+  };
+
+  const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+  const subtotal = Number(cart.reduce((s, i) => s + i.product.salePrice * i.qty, 0).toFixed(2));
+
+  const handlePayNow = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !firstName || !address || !city || !postalCode || !phone) {
+      setFormError("Please complete all delivery details to prevent fake orders.");
+      return;
+    }
+    setFormError("");
+    const baseBuy = atob("aHR0cHM6Ly9uZXhvcmEzMjUuZ3Vtcm9hZC5jb20vbC9oZ2FjdA==");
+    window.open(
+      `${baseBuy}?price=${subtotal}&wanted=true&email=${encodeURIComponent(email)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-[#050816] text-white font-sans antialiased selection:bg-cyan-400 selection:text-slate-950 overflow-x-hidden">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-cyan-500/15 blur-[130px]" />
-        <div className="absolute top-1/3 right-1/4 h-96 w-96 rounded-full bg-indigo-600/15 blur-[130px]" />
+    <div className="min-h-screen bg-[#050816] text-white font-sans antialiased">
+      <div className="bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white text-center text-xs sm:text-sm font-bold py-2.5 px-4">
+        🇺🇸 🇨🇦 🇪🇺 FREE EXPRESS SHIPPING TO USA, CANADA &amp; EUROPE • 30-DAY EASY RETURNS
       </div>
 
-      <div className="relative z-20 bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white text-center text-xs sm:text-sm font-bold py-2.5 px-4 tracking-wide shadow-md">
-        🇺🇸 MEGA US FLASH SALE: UP TO 50% OFF + FREE EXPRESS US SHIPPING
-      </div>
-
-      <header className="sticky top-0 z-50 backdrop-blur-xl bg-[#050816]/75 border-b border-white/10">
+      <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#050816]/85 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center font-black text-slate-950 text-xl shadow-lg shadow-cyan-500/30">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center font-black text-slate-950 text-xl">
               N
             </div>
             <div>
-              <span className="text-xl font-black tracking-wider bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
-                NEXORA
-              </span>
-              <span className="ml-1.5 px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">
-                USA
+              <span className="text-xl font-black tracking-wider">NEXORA</span>
+              <span className="ml-1.5 px-2 py-0.5 text-[10px] font-extrabold rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">
+                GLOBAL
               </span>
             </div>
           </div>
 
-          <a
-            href="#products"
-            className="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-full transition shadow-lg shadow-cyan-500/25"
-          >
-            Shop Flash Deals →
-          </a>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => {
+                setReturnDone(false);
+                setReturnOpen(true);
+              }}
+              className="px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold"
+            >
+              ↩ Easy Return
+            </button>
+            <button
+              onClick={() => setCheckoutOpen(true)}
+              className="bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-lg"
+            >
+              🛒 Cart ({totalItems})
+            </button>
+          </div>
         </div>
       </header>
 
-      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 pt-14 pb-16 sm:pt-20 sm:pb-20 text-center">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-cyan-300 text-xs font-semibold mb-6">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          AI-CURATED US SMART HOME &amp; TECH DEALS
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-12 pb-12 text-center">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-cyan-300 text-xs font-semibold mb-5">
+          EXCLUSIVE SHIPPING TO USA, CANADA &amp; EUROPE ONLY
         </div>
-
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] max-w-4xl mx-auto mb-6">
-          Upgrade Your Space For{" "}
-          <span className="bg-gradient-to-r from-cyan-300 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
-            Up To 50% Less
+        <h1 className="text-4xl sm:text-6xl font-black tracking-tight max-w-4xl mx-auto mb-4">
+          Next-Gen Smart Gadgets{" "}
+          <span className="bg-gradient-to-r from-cyan-300 to-indigo-400 bg-clip-text text-transparent">
+            Up To 50% Off
           </span>
         </h1>
-
-        <p className="text-slate-300/90 text-base sm:text-xl max-w-2xl mx-auto mb-8 leading-relaxed">
-          Viral smart gadgets sourced directly for American homes at unbeatable flash-sale prices. Fast US tracked delivery &amp; 30-day warranty.
+        <p className="text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto mb-5">
+          Bundle multiple gadgets in one cart with fast tracked delivery to USA, Canada &amp; Europe and 1-click Daraz-style easy returns.
         </p>
-
-        <a
-          href="#products"
-          className="inline-block px-9 py-4 rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 hover:opacity-95 text-slate-950 font-black text-base shadow-2xl shadow-cyan-500/30 transition"
-        >
-          View Today&apos;s Deals ⚡
-        </a>
+        <PaymentBadges />
       </section>
 
-      <section id="products" className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+      <section id="products" className="max-w-7xl mx-auto px-4 sm:px-8 py-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
           <div>
             <span className="text-cyan-400 text-xs font-extrabold uppercase tracking-widest">
-              LIVE FLASH DEALS
+              VERIFIED INVENTORY
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black mt-1">
-              Trending Smart Gadgets
-            </h2>
+            <h2 className="text-3xl font-black mt-1">Trending Flash Deals</h2>
           </div>
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-4 py-2 rounded-full w-fit">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            In Stock • Fast US Tracked Shipping
-          </div>
+          <span className="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-4 py-2 rounded-full w-fit">
+            🛡️ 100% Prepaid Card Protection • Zero Fake Orders
+          </span>
         </div>
 
         {loading ? (
-          <div className="text-center py-20 text-cyan-300 font-bold animate-pulse">
-            Loading live flash deals from US warehouse...
+          <div className="text-center py-16 text-cyan-300 font-bold">
+            Loading live deals for USA, Canada &amp; Europe...
           </div>
         ) : products.length === 0 ? (
-          <div className="text-center py-20 bg-white/[0.03] border border-white/10 rounded-3xl p-8">
-            <p className="text-lg font-bold text-white mb-2">
-              New Flash Deals Dropping Tonight!
-            </p>
+          <div className="text-center py-16 bg-white/[0.03] border border-white/10 rounded-3xl p-8">
+            <p className="text-lg font-bold mb-1">New Viral Gadgets Dropping Tonight!</p>
             <p className="text-sm text-slate-400">
-              Our AI catalog is syncing the latest trending US gadgets. Check back shortly.
+              Our AI catalog is syncing the latest trending gadgets. Check back shortly.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
-            {products.map((item, idx) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {products.map((item) => (
               <div
-                key={idx}
-                className="group relative bg-white/[0.04] backdrop-blur-xl border border-white/10 hover:border-cyan-400/60 rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 shadow-2xl"
+                key={item.id}
+                className="bg-white/[0.04] border border-white/10 hover:border-cyan-400/60 rounded-3xl overflow-hidden flex flex-col justify-between transition"
               >
                 <div>
-                  <div className="relative h-60 w-full bg-slate-900 overflow-hidden">
+                  <div className="relative h-56 w-full bg-slate-900 overflow-hidden">
                     {item.video ? (
                       <video
                         src={item.video}
@@ -184,36 +259,3 @@ export default function Home() {
                         loop
                         playsInline
                         className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover group-hover:scale-110 transition duration-700"
-                      />
-                    )}
-                    <span className="absolute top-3.5 left-3.5 bg-slate-950/85 backdrop-blur-md text-cyan-300 text-[10px] font-extrabold px-3 py-1 rounded-full border border-cyan-400/30">
-                      ⚡ USA EXPRESS
-                    </span>
-                    <span className="absolute top-3.5 right-3.5 bg-rose-500 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-md">
-                      -{item.discountPercent}%
-                    </span>
-                  </div>
-
-                  <div className="p-6 pb-3">
-                    <div className="text-xs text-amber-400 font-semibold mb-1.5">
-                      ★★★★★ <span className="text-slate-400">(4.9 Verified)</span>
-                    </div>
-                    <h3 className="text-lg font-extrabold text-white leading-snug mb-2">
-                      {item.name}
-                    </h3>
-                    <p className="text-xs text-slate-300/80 leading-relaxed line-clamp-3">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-6 pt-3">
-                  {/* Daraz-Style Price + Strikethrough + Discount */}
-                  <div className="mb-4">
-                    <div className="text-3xl font-black text-orange-400 tracking-tight">
