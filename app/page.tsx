@@ -21,8 +21,8 @@ export default function Home() {
   const [cart, setCart] = useState<any[]>([]);
   const [openCart, setOpenCart] = useState(false);
   const [openRet, setOpenRet] = useState(false);
-  const [form, setForm] = useState({ email: "", name: "", country: COUNTRIES[0], addr: "", city: "", zip: "", phone: "" });
   const [retDone, setRetDone] = useState(false);
+  const [form, setForm] = useState({ email: "", name: "", country: COUNTRIES[0], addr: "", city: "", zip: "", phone: "" });
 
   useEffect(() => {
     const url = atob("aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2Qv") + SHEET_ID + "/gviz/tq?tqx=out:csv";
@@ -31,14 +31,7 @@ export default function Home() {
       const rows = txt.trim().split("\n").slice(1).map((line, i) => {
         const c = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(x => x.replace(/^"|"$/g, "").trim());
         const price = Number((parseFloat((c[1] || "19.99").replace(/[^0-9.]/g, "")) || 19.99).toFixed(2));
-        return {
-          id: i,
-          name: c[0] || "",
-          price,
-          old: Number((price * 2).toFixed(2)),
-          img: c[2] && c[2].startsWith("http") ? c[2] : defImg,
-          desc: c[4] || "Fast US, Canada & Europe delivery with 30-day easy return warranty."
-        };
+        return { id: i, name: c[0] || "", price, old: Number((price * 2).toFixed(2)), img: c[2] && c[2].startsWith("http") ? c[2] : defImg, desc: c[4] || "Fast US, Canada & Europe delivery with 30-day easy return warranty." };
       }).filter(p => p.name && p.name.toLowerCase() !== "name");
       setItems(rows);
       setLoading(false);
@@ -69,14 +62,10 @@ export default function Home() {
   );
 
   return h("div", { className: "min-h-screen bg-[#050816] text-white font-sans" },
-    h("div", { className: "bg-gradient-to-r from-cyan-500 to-indigo-600 text-center text-xs font-bold py-2 px-4" },
-      "🇺🇸 🇨🇦 🇪🇺 FREE EXPRESS SHIPPING TO USA, CANADA & EUROPE • 30-DAY EASY RETURNS"
-    ),
+    h("div", { className: "bg-gradient-to-r from-cyan-500 to-indigo-600 text-center text-xs font-bold py-2 px-4" }, "🇺🇸 🇨🇦 🇪🇺 FREE EXPRESS SHIPPING TO USA, CANADA & EUROPE • 30-DAY EASY RETURNS"),
     h("header", { className: "sticky top-0 z-40 bg-[#050816]/90 backdrop-blur border-b border-white/10 px-4 py-3.5" },
       h("div", { className: "max-w-7xl mx-auto flex justify-between items-center" },
-        h("div", { className: "font-black text-xl tracking-wider" }, "NEXORA ",
-          h("span", { className: "text-[10px] bg-cyan-400/20 text-cyan-300 px-2 py-0.5 rounded" }, "GLOBAL")
-        ),
+        h("div", { className: "font-black text-xl tracking-wider" }, "NEXORA ", h("span", { className: "text-[10px] bg-cyan-400/20 text-cyan-300 px-2 py-0.5 rounded" }, "GLOBAL")),
         h("div", { className: "flex gap-2" },
           h("button", { onClick: () => { setRetDone(false); setOpenRet(true); }, className: "px-3.5 py-2 rounded-full bg-white/10 text-xs font-bold" }, "↩ Easy Return"),
           h("button", { onClick: () => setOpenCart(true), className: "px-4 py-2 rounded-full bg-cyan-400 text-slate-950 font-black text-xs" }, `🛒 Cart (${count})`)
@@ -152,3 +141,4 @@ export default function Home() {
       )
     ),
     openRet && h("div", { className: "fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" },
+      h("div", { className: "w-full max-w-sm bg-[#0b1026] border border-white/15 rounded-3xl p-5" },
