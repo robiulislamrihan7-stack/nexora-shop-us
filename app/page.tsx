@@ -250,12 +250,9 @@ export default function Home() {
               >
                 <div>
                   <div className="relative h-56 w-full bg-slate-900 overflow-hidden">
-                    {item.video ? (
-                      <video
-                        src={item.video}
-                        poster={item.image}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        className="w-full h-full object-cover"
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute top-3 left-3 bg-slate-950/85 text-cyan-300 text-[10px] font-extrabold px-2.5 py-1 rounded-full">
