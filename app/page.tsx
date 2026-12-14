@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from "react";
 
 const SHEET_ID = "19Q2LDhi4IbikDqnK6d1CJ1QlwWM4QeanBTg7LZ5Z5_k";
-const SHEET_CSV_URL = `https://google.com{SHEET_ID}/gviz/tq?tqx=out:csv`;
-const DEFAULT_BUY_URL = "https://gumroad.com";
+const SHEET_CSV_URL = "https://google.com";
+2. 
+	• const DEFAULT_BUY_URL = "https://gumroad.com";
+
 const DEFAULT_IMAGE =
   "https://unsplash.com";
 
