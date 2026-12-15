@@ -19,47 +19,11 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vercel.app"),
-  title: {
-    default: "NEXORA GLOBAL | Trending Smart Gadgets & Everyday Tech Store",
-    template: "%s | NEXORA GLOBAL",
-  },
+  title: "NEXORA GLOBAL | Trending Smart Gadgets & Everyday Tech Store",
   description:
     "Shop trending smart gadgets and viral everyday tech up to 50% OFF. Fast tracked 7-12 business days delivery across the USA, Canada, UK & Europe with 30-day money-back guarantee.",
-  keywords: [
-    "NEXORA GLOBAL",
-    "nexora shop us",
-    "trending smart gadgets",
-    "viral tech gadgets 2026",
-    "USA online gadget store",
-    "smart home gadgets",
-  ],
-  verification: {
-    google: "7f48723e30e7ee7c",
-  },
   icons: {
     icon: "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230F172A'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='62' fill='%23FBBF24'>N</text></svg>",
-    apple:
-      "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230F172A'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='62' fill='%23FBBF24'>N</text></svg>",
-  },
-  openGraph: {
-    title: "NEXORA GLOBAL | Smart Gadgets Up To 50% Off",
-    description:
-      "Discover viral smart gadgets with fast tracked delivery across USA, Canada, UK & Europe.",
-    url: "https://vercel.app",
-    siteName: "NEXORA GLOBAL",
-    locale: "en_US",
-    type: "website",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
   },
 };
 
@@ -68,29 +32,20 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const storeSchema = {
-    "@context": "https://schema.org",
-    "@type": "OnlineStore",
-    name: "NEXORA GLOBAL",
-    url: "https://vercel.app",
-    description:
-      "Trending smart gadgets and innovative tech accessories up to 50% OFF.",
-    areaServed: ["US", "CA", "GB", "DE", "FR", "IT", "ES", "NL"],
-  };
-
   return (
     <html lang="en">
       <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(storeSchema) }}
+        <meta
+          name="google-site-verification"
+          content="7f48723e30e7ee7c"
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#F8FAFC] text-[#0F172A] selection:bg-indigo-600 selection:text-white`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#F8FAFC] text-[#0F172A]`}
       >
         {children}
       </body>
     </html>
   );
 }
+
