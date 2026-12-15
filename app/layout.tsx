@@ -37,7 +37,7 @@ export default function RootLayout({
       <head>
         <meta
           name="google-site-verification"
-          content="7f48723e30e7ee7c"
+          content="Gl1qqNzd90Z7mFYxMldW78qFHTbhHDrbO_8ITXcRVBY"
         />
       </head>
       <body
@@ -48,4 +48,3 @@ export default function RootLayout({
     </html>
   );
 }
-
