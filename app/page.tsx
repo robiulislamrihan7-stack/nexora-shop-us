@@ -1,15 +1,45 @@
 "use client";
 import React, { useEffect, useState } from "react";
-const h = React.createElement;
+
 const SID = "19Q2LDhi4IbikDqnK6d1CJ1QlwWM4QeanBTg7LZ5Z5_k";
 const MAIL = "nexora.usa.help@gmail.com";
-const SHIP: any = { "United States (USA)": 4.99, "Canada": 6.99, "United Kingdom (Europe)": 5.99, "Germany (Europe)": 5.99, "France (Europe)": 5.99 };
-const POL: any = { Privacy: "Data encrypted & used only for delivery.", Shipping: "USA $4.99 (4-8d), Europe $5.99 (5-9d), Canada $6.99 (6-10d). FREE $50+.", Refund: "30-Day Guarantee with photo proof.", Terms: "USA, Canada & Europe only (100% Prepaid)." };
-const FAQS = [{ q: "Delivery cost & time?", a: "USA $4.99 (4-8d), Europe $5.99 (5-9d), Canada $6.99 (6-10d). FREE $50+." }, { q: "How to track?", a: "Click 'Track' at top & enter tracking ID." }, { q: "How to return?", a: "Click 'Return', upload photo & get instant label." }];
+
+const SHIP: Record<string, number> = {
+  "United States (USA)": 4.99,
+  Canada: 6.99,
+  "United Kingdom (Europe)": 5.99,
+  "Germany (Europe)": 5.99,
+  "France (Europe)": 5.99,
+};
+
+const POL: Record<string, string> = {
+  Privacy: "Your personal & shipping data is 256-bit SSL encrypted and used strictly for order fulfillment.",
+  Shipping: "USA $4.99 (4-8 business days), Europe $5.99 (5-9 business days), Canada $6.99 (6-10 business days). FREE Express Shipping on orders $50+.",
+  Refund: "30-Day Hassle-Free Money-Back Guarantee with photo verification.",
+  Terms: "Available for USA, Canada & Europe customers (100% Prepaid Card & Klarna Protection).",
+};
+
+const FAQS = [
+  {
+    q: "How much does shipping cost & how fast is delivery?",
+    a: "USA $4.99 (4-8 days), Europe $5.99 (5-9 days), Canada $6.99 (6-10 days). Orders over $50 qualify for FREE Express Shipping.",
+  },
+  {
+    q: "How can I track my order?",
+    a: "Click 'Track Order' in the footer menu below and enter your tracking number for real-time updates.",
+  },
+  {
+    q: "What is your return & refund policy?",
+    a: "We offer a 30-day satisfaction guarantee. Click 'Easy Return' in the footer to submit a quick photo and receive a return label.",
+  },
+];
+
 export default function Home() {
   const [items, setItems] = useState<any[]>([]);
   const [cart, setCart] = useState<any[]>([]);
   const [m, setM] = useState("");
+  const [viewItem, setViewItem] = useState<any | null>(null);
+  const [activeImg, setActiveImg] = useState("");
   const [usr, setUsr] = useState("");
   const [trk, setTrk] = useState("");
   const [pol, setPol] = useState("");
@@ -17,37 +47,234 @@ export default function Home() {
   const [rImg, setRImg] = useState("");
   const [addrs, setAddrs] = useState<any[]>([]);
   const [selId, setSelId] = useState<number | null>(null);
-  const [f, setF] = useState({ email: "", name: "", country: "United States (USA)", addr: "", city: "", zip: "", phone: "", tag: "Home" });
+  const [f, setF] = useState({
+    email: "",
+    name: "",
+    country: "United States (USA)",
+    addr: "",
+    city: "",
+    zip: "",
+    phone: "",
+    tag: "Home",
+  });
+
   useEffect(() => {
     const s = typeof window !== "undefined" ? localStorage.getItem("nx_addrs") : null;
-    if (s) { try { const a = JSON.parse(s); setAddrs(a); const first = a.at(0); if (first) { setSelId(first.id); setF(first); } } catch {} }
-    fetch(atob("aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2Qv") + SID + "/gviz/tq?tqx=out:csv").then(r => r.text()).then(t => {
-      const img = atob("aHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE1NTA3NDUxNjUtOWJjMGIyNTI3MjZmP2F1dG89Zm9ybWF0JmZpdD1jcm9wJnc9OTAwJnE9ODA=");
-      setItems(t.trim().split("\n").slice(1).map((l, i) => { const c = l.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(x => x.replace(/^"|"$/g, "").trim()); const p = Number((parseFloat((c.at(1) || "19.99").replace(/[^0-9.]/g, "")) || 19.99).toFixed(2)); return { id: i, name: c.at(0) || "", price: p, old: Number((p * 2).toFixed(2)), img: c.at(2)?.startsWith("http") ? c.at(2) : img, desc: c.at(4) || "Fast US, Canada & Europe delivery • 30-day return." }; }).filter(x => x.name && x.name.toLowerCase() !== "name"));
-    }).catch(() => {});
+    if (s) {
+      try {
+        const a = JSON.parse(s);
+        setAddrs(a);
+        const first = a.at(0);
+        if (first) {
+          setSelId(first.id);
+          setF(first);
+        }
+      } catch {}
+    }
+
+    fetch(
+      atob("aHR0cHM6Ly9kb2NzLmdvb2dsZS5jb20vc3ByZWFkc2hlZXRzL2Qv") +
+        SID +
+        "/gviz/tq?tqx=out:csv"
+    )
+      .then((r) => r.text())
+      .then((t) => {
+        const fallbackImg = atob(
+          "aHR0cHM6Ly9pbWFnZXMudW5zcGxhc2guY29tL3Bob3RvLTE1NTA3NDUxNjUtOWJjMGIyNTI3MjZmP2F1dG89Zm9ybWF0JmZpdD1jcm9wJnc9OTAwJnE9ODA="
+        );
+        const parsed = t
+          .trim()
+          .split("\n")
+          .slice(1)
+          .map((l, i) => {
+            const c = l
+              .split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/)
+              .map((x) => x.replace(/^"|"$/g, "").trim());
+            const p = Number(
+              (
+                parseFloat((c.at(1) || "19.99").replace(/[^0-9.]/g, "")) || 19.99
+              ).toFixed(2)
+            );
+            const mainImg = c.at(2)?.startsWith("http") ? c.at(2)! : fallbackImg;
+            const rawGallery = (c.at(4) || "")
+              .split(",")
+              .map((u) => u.trim())
+              .filter((u) => u.startsWith("http"));
+            const gallery = Array.from(new Set([mainImg, ...rawGallery])).slice(0, 6);
+            const rawDesc = (c.at(5) || "")
+              .replace(/<[^>]*>?/gm, " ")
+              .replace(/\s+/g, " ")
+              .trim();
+
+            return {
+              id: i,
+              name: c.at(0) || "",
+              price: p,
+              old: Number((p * 2).toFixed(2)),
+              img: mainImg,
+              gallery,
+              desc:
+                rawDesc ||
+                "Engineered for everyday convenience with premium build quality. Includes fast tracked US, Canada & Europe delivery and 30-day return protection.",
+            };
+          })
+          .filter((x) => x.name && x.name.toLowerCase() !== "name");
+
+        setItems(parsed);
+      })
+      .catch(() => {});
   }, []);
-  const add = (p: any, o = false) => { setCart(v => v.find(x => x.p.id === p.id) ? v.map(x => x.p.id === p.id ? { ...x, q: x.q + 1 } : x) : [...v, { p, q: 1 }]); if (o) setM("cart"); };
-  const sub = Number(cart.reduce((s, x) => s + x.p.price * x.q, 0).toFixed(2));
-  const del = sub >= 50 || sub === 0 ? 0 : (SHIP[f.country] || 4.99);
+
+  const openProduct = (p: any) => {
+    setViewItem(p);
+    setActiveImg(p.img);
+  };
+
+  const add = (p: any, openCart = false) => {
+    setCart((v) =>
+      v.find((x) => x.p.id === p.id)
+        ? v.map((x) => (x.p.id === p.id ? { ...x, q: x.q + 1 } : x))
+        : [...v, { p, q: 1 }]
+    );
+    if (openCart) {
+      setViewItem(null);
+      setM("cart");
+    }
+  };
+
+  const updateQty = (id: number, delta: number) => {
+    setCart((v) =>
+      v
+        .map((x) => (x.p.id === id ? { ...x, q: x.q + delta } : x))
+        .filter((x) => x.q > 0)
+    );
+  };
+
+  const sub = Number(
+    cart.reduce((s, x) => s + x.p.price * x.q, 0).toFixed(2)
+  );
+  const del = sub >= 50 || sub === 0 ? 0 : SHIP[f.country] || 4.99;
   const tot = Number((sub + del).toFixed(2));
   const cnt = cart.reduce((s, x) => s + x.q, 0);
-  const saveAddr = () => { if (!f.name || !f.addr) return; const it = { ...f, id: Date.now() }; const nx = [it, ...addrs.filter(a => a.addr !== f.addr)].slice(0, 5); setAddrs(nx); setSelId(it.id); localStorage.setItem("nx_addrs", JSON.stringify(nx)); };
-  const pay = (e: any) => { e.preventDefault(); saveAddr(); window.open(`${atob("aHR0cHM6Ly9uZXhvcmEzMjUuZ3Vtcm9hZC5jb20vbC9oZ2FjdA==")}?price=${tot}&wanted=true&email=${encodeURIComponent(f.email)}`, "_blank"); };
-  const bdg = h("div", { className: "flex flex-wrap justify-center gap-1 mt-3" }, [{ n: "VISA", c: "bg-[#1a1f71]" }, { n: "Mastercard", c: "bg-[#eb001b]" }, { n: "Maestro", c: "bg-[#0066a1]" }, { n: "JCB", c: "bg-[#00843d]" }, { n: "AMEX", c: "bg-[#006fcf]" }, { n: "Diners", c: "bg-[#004c97]" }, { n: "DISCOVER", c: "bg-[#ff6000]" }, { n: "Klarna.", c: "bg-[#ffb3c7] !text-slate-950" }].map(b => h("span", { key: b.n, className: `px-2 py-0.5 rounded text-[9px] font-black text-white ${b.c}` }, b.n)));
-  return h("div", { className: "min-h-screen bg-[#050816] text-white" },
-    h("div", { className: "bg-gradient-to-r from-cyan-500 to-indigo-600 text-center text-xs font-bold py-2 px-4" }, "🇺🇸 🇨🇦 🇪🇺 EXPRESS: USA $4.99 • EUROPE $5.99 • CANADA $6.99 (FREE $50+)"),
-    h("header", { className: "sticky top-0 z-40 bg-[#050816]/90 border-b border-white/10 px-4 py-3 flex flex-wrap justify-between items-center gap-2" }, h("span", { className: "font-black text-xl" }, "NEXORA ", h("span", { className: "text-[10px] bg-cyan-400/20 text-cyan-300 px-2 py-0.5 rounded" }, "GLOBAL")), h("div", { className: "flex flex-wrap gap-2" }, h("button", { onClick: () => setM("trk"), className: "px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold" }, "📦 Track"), h("button", { onClick: () => { setROk(false); setRImg(""); setM("ret"); }, className: "px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold" }, "↩ Return"), h("button", { onClick: () => setM("auth"), className: "px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold" }, usr || "Sign In"), h("button", { onClick: () => setM("cart"), className: "px-4 py-1.5 rounded-full bg-cyan-400 text-slate-950 font-black text-xs" }, `🛒 Cart (${cnt})`))),
-    h("section", { className: "max-w-4xl mx-auto px-4 pt-10 pb-6 text-center" }, h("h1", { className: "text-4xl sm:text-6xl font-black mb-3" }, "Smart Gadgets Up To 50% Off"), h("p", { className: "text-slate-300 text-sm mb-3" }, "USA, Canada & Europe Only • 100% Prepaid Card Protection"), bdg),
-    h("main", { className: "max-w-7xl mx-auto px-4 py-6" }, items.length === 0 ? h("p", { className: "text-center py-12 text-cyan-300 font-bold" }, "Syncing live trending gadgets tonight...") : h("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" }, items.map(it => h("div", { key: it.id, className: "bg-white/5 border border-white/10 rounded-3xl p-4 flex flex-col justify-between" }, h("div", null, h("img", { src: it.img, alt: it.name, className: "w-full h-48 object-cover rounded-2xl mb-3" }), h("h3", { className: "font-extrabold text-sm mb-1" }, it.name), h("p", { className: "text-xs text-slate-400 mb-3" }, it.desc)), h("div", null, h("div", { className: "mb-2" }, h("span", { className: "text-2xl font-black text-orange-400 mr-2" }, `$${it.price.toFixed(2)}`), h("span", { className: "text-xs text-slate-400 line-through" }, `$${it.old.toFixed(2)}`)), h("div", { className: "grid grid-cols-2 gap-2" }, h("button", { onClick: () => add(it), className: "py-2 rounded-xl bg-white/10 text-xs font-bold" }, "+ Cart"), h("button", { onClick: () => add(it, true), className: "py-2 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black" }, "Buy Now →")), bdg))))),
-    h("section", { className: "max-w-3xl mx-auto px-4 py-8" }, h("h2", { className: "text-xl font-black text-center mb-4" }, "FAQ"), h("div", { className: "space-y-2" }, FAQS.map((q, i) => h("div", { key: i, className: "bg-white/5 border border-white/10 rounded-2xl p-4" }, h("p", { className: "font-bold text-xs text-cyan-300 mb-1" }, q.q), h("p", { className: "text-xs text-slate-300" }, q.a))))),
-    h("footer", { className: "border-t border-white/10 mt-8 py-8 text-center text-xs text-slate-400 space-y-2" }, h("p", { className: "font-bold text-white" }, "NEXORA GLOBAL — USA, Canada & Europe"), h("div", { className: "flex flex-wrap justify-center gap-4 text-cyan-300 font-bold" }, ["Privacy", "Shipping", "Refund", "Terms"].map(k => h("button", { key: k, onClick: () => setPol(k), className: "underline" }, `${k} Policy`))), h("p", null, "24/7 Helpline: ", h("a", { href: `mailto:${MAIL}`, className: "text-cyan-400 underline" }, MAIL)), bdg),
-    m && h("div", { className: "fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" }, h("div", { className: "w-full max-w-md bg-[#0b1026] border border-white/15 rounded-3xl p-6 max-h-[90vh] overflow-y-auto space-y-3" },
-      h("div", { className: "flex justify-between items-center border-b border-white/10 pb-2" }, h("h3", { className: "font-black text-sm text-cyan-300" }, m === "cart" ? `Checkout (${cnt})` : m === "trk" ? "📦 Track Order" : m === "auth" ? "Sign In" : "↩ Easy Return"), h("button", { onClick: () => setM("") }, "✕")),
-      m === "trk" && h("div", { className: "space-y-2" }, h("input", { type: "text", placeholder: "Tracking ID", value: trk, onChange: (e: any) => setTrk(e.target.value), className: "w-full p-2.5 rounded-xl bg-white/5 border border-white/15 text-xs" }), h("button", { onClick: () => { if (trk) window.open(`${atob("aHR0cHM6Ly90LjE3dHJhY2submV0L2VuI251bXM9")}${encodeURIComponent(trk)}`, "_blank"); }, className: "w-full py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs" }, "Track →")),
-      m === "auth" && h("div", { className: "space-y-2" }, h("button", { onClick: () => { setUsr("Google User"); setM(""); }, className: "w-full py-2.5 rounded-xl bg-white text-slate-950 font-black text-xs" }, "G Continue with Google"), h("button", { onClick: () => { setUsr("Apple User"); setM(""); }, className: "w-full py-2.5 rounded-xl bg-white/10 border border-white/20 text-white font-black text-xs" }, " Continue with Apple")),
-      m === "ret" && (rOk ? h("div", { className: "text-center py-4 space-y-2" }, h("p", { className: "text-emerald-400 font-bold text-xs" }, "✅ Return Label #NX-9921 Ready!"), rImg && h("img", { src: rImg, className: "w-20 h-20 object-cover mx-auto rounded-xl" })) : h("form", { onSubmit: (e: any) => { e.preventDefault(); setROk(true); }, className: "space-y-2" }, h("input", { type: "text", required: true, placeholder: "Order ID / Product", className: "w-full p-2.5 rounded-xl bg-white/5 border border-white/15 text-xs" }), h("select", { className: "w-full p-2.5 rounded-xl bg-[#111833] border border-white/15 text-xs" }, h("option", null, "Damaged Item"), h("option", null, "Wrong Item"), h("option", null, "Changed Mind")), h("input", { type: "file", accept: "image/*", required: true, onChange: (e: any) => { const fl = e.target.files?.item(0); if (fl) setRImg(URL.createObjectURL(fl)); }, className: "w-full text-xs" }), h("button", { type: "submit", className: "w-full py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs" }, "Get Return Label →"))),
-      m === "cart" && (cart.length === 0 ? h("p", { className: "text-center text-slate-400 py-8 text-xs" }, "Cart is empty") : h("form", { onSubmit: pay, className: "space-y-2" }, cart.map(x => h("div", { key: x.p.id, className: "flex justify-between bg-white/5 p-2 rounded-xl text-xs" }, h("span", null, `${x.p.name} x${x.q}`), h("span", { className: "text-orange-400 font-bold" }, `$${(x.p.price * x.q).toFixed(2)}`))), addrs.length > 0 && h("div", { className: "space-y-1" }, addrs.map(a => h("div", { key: a.id, onClick: () => { setSelId(a.id); setF(a); }, className: `p-2 rounded-xl border text-xs cursor-pointer flex justify-between ${selId === a.id ? "bg-cyan-500/15 border-cyan-400" : "bg-white/5 border-white/10"}` }, h("span", null, `[${a.tag}] ${a.name} - ${a.addr}`), h("button", { type: "button", onClick: (e: any) => { e.stopPropagation(); const nx = addrs.filter(z => z.id !== a.id); setAddrs(nx); localStorage.setItem("nx_addrs", JSON.stringify(nx)); }, className: "text-rose-400" }, "✕")))), h("div", { className: "flex gap-1" }, ["Home", "Office", "Other"].map(t => h("button", { type: "button", key: t, onClick: () => setF({ ...f, tag: t }), className: `px-2 py-1 rounded text-[10px] font-bold ${f.tag === t ? "bg-cyan-400 text-slate-950" : "bg-white/10"}` }, t)), h("button", { type: "button", onClick: () => { setSelId(null); setF({ email: f.email, name: "", country: "United States (USA)", addr: "", city: "", zip: "", phone: "", tag: "Home" }); }, className: "px-2 py-1 rounded bg-white/10 text-[10px]" }, "+ New"), h("button", { type: "button", onClick: saveAddr, className: "ml-auto px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 text-[10px]" }, "Save")), h("input", { type: "email", required: true, placeholder: "Email", value: f.email, onChange: (e: any) => setF({ ...f, email: e.target.value }), className: "w-full p-2 rounded-xl bg-white/5 border border-white/15 text-xs" }), h("select", { value: f.country, onChange: (e: any) => setF({ ...f, country: e.target.value }), className: "w-full p-2 rounded-xl bg-[#111833] border border-white/15 text-xs" }, Object.keys(SHIP).map(c => h("option", { key: c, value: c }, `${c} ($${SHIP[c]} Shipping)`))), h("input", { type: "text", required: true, placeholder: "Full Name", value: f.name, onChange: (e: any) => setF({ ...f, name: e.target.value }), className: "w-full p-2 rounded-xl bg-white/5 border border-white/15 text-xs" }), h("input", { type: "text", required: true, placeholder: "Street Address", value: f.addr, onChange: (e: any) => setF({ ...f, addr: e.target.value }), className: "w-full p-2 rounded-xl bg-white/5 border border-white/15 text-xs" }), h("div", { className: "grid grid-cols-2 gap-2" }, h("input", { type: "text", required: true, placeholder: "City", value: f.city, onChange: (e: any) => setF({ ...f, city: e.target.value }), className: "w-full p-2 rounded-xl bg-white/5 border border-white/15 text-xs" }), h("input", { type: "text", required: true, placeholder: "ZIP", value: f.zip, onChange: (e: any) => setF({ ...f, zip: e.target.value }), className: "w-full p-2 rounded-xl bg-white/5 border border-white/15 text-xs" })), h("input", { type: "tel", required: true, placeholder: "Phone", value: f.phone, onChange: (e: any) => setF({ ...f, phone: e.target.value }), className: "w-full p-2 rounded-xl bg-white/5 border border-white/15 text-xs" }), h("div", { className: "border-t border-white/10 pt-2 text-xs space-y-1" }, h("div", { className: "flex justify-between" }, h("span", null, "Subtotal"), h("span", null, `$${sub.toFixed(2)}`)), h("div", { className: "flex justify-between text-cyan-300" }, h("span", null, "Delivery"), h("span", null, del === 0 ? "FREE" : `$${del.toFixed(2)}`)), h("div", { className: "flex justify-between font-black text-base" }, h("span", null, "Total"), h("span", { className: "text-orange-400" }, `$${tot.toFixed(2)}`))), h("button", { type: "submit", className: "w-full py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs" }, "Pay Now →"), bdg))
-    )),
-    pol && h("div", { className: "fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" }, h("div", { className: "w-full max-w-sm bg-[#0b1026] border border-white/15 rounded-3xl p-5 space-y-2" }, h("div", { className: "flex justify-between" }, h("h3", { className: "font-black text-sm text-cyan-300" }, `${pol} Policy`), h("button", { onClick: () => setPol("") }, "✕")), h("p", { className: "text-xs text-slate-300" }, POL[pol])))
+
+  const saveAddr = () => {
+    if (!f.name || !f.addr) return;
+    const it = { ...f, id: Date.now() };
+    const nx = [it, ...addrs.filter((a) => a.addr !== f.addr)].slice(0, 5);
+    setAddrs(nx);
+    setSelId(it.id);
+    localStorage.setItem("nx_addrs", JSON.stringify(nx));
+  };
+
+  const pay = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (tot <= 0) return;
+    saveAddr();
+    window.open(
+      `${atob(
+        "aHR0cHM6Ly9uZXhvcmEzMjUuZ3Vtcm9hZC5jb20vbC9oZ2FjdA=="
+      )}?price=${tot}&wanted=true&email=${encodeURIComponent(f.email)}`,
+      "_blank"
+    );
+  };
+
+  const PaymentBadges = () => (
+    <div className="flex flex-wrap justify-center gap-1.5 mt-3">
+      {[
+        { n: "VISA", c: "bg-[#1a1f71]" },
+        { n: "Mastercard", c: "bg-[#eb001b]" },
+        { n: "Maestro", c: "bg-[#0066a1]" },
+        { n: "JCB", c: "bg-[#00843d]" },
+        { n: "AMEX", c: "bg-[#006fcf]" },
+        { n: "Diners", c: "bg-[#004c97]" },
+        { n: "DISCOVER", c: "bg-[#ff6000]" },
+        { n: "Klarna.", c: "bg-[#ffb3c7] !text-slate-950" },
+      ].map((b) => (
+        <span
+          key={b.n}
+          className={`px-2 py-0.5 rounded text-[9px] font-extrabold tracking-wide text-white shadow-xs ${b.c}`}
+        >
+          {b.n}
+        </span>
+      ))}
+    </div>
   );
-}
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
+      {/* Top Announcement Bar */}
+      <div className="bg-[#0F172A] text-white text-center text-[11px] sm:text-xs font-semibold py-2 px-4 tracking-wide">
+        🇺🇸 🇨🇦 🇪🇺 EXPRESS DELIVERY: USA $4.99 • EUROPE $5.99 • CANADA $6.99 —{" "}
+        <span className="text-emerald-400 font-bold">FREE ON ORDERS $50+</span>
+      </div>
+
+      {/* Clean Minimalist Header */}
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 flex justify-between items-center">
+        <button
+          onClick={() => {
+            setViewItem(null);
+            setM("");
+          }}
+          className="flex items-center gap-2 text-left"
+        >
+          <span className="w-8 h-8 rounded-lg bg-[#0F172A] text-sky-400 font-black flex items-center justify-center text-base shadow-xs">
+            N
+          </span>
+          <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900">
+            NEXORA{" "}
+            <span className="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full align-middle">
+              GLOBAL
+            </span>
+          </span>
+        </button>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => setM("auth")}
+            className="px-3.5 py-2 rounded-full text-slate-700 hover:bg-slate-100 text-xs font-bold transition"
+          >
+            {usr ? `Hi, ${usr}` : "Sign In"}
+          </button>
+          <button
+            onClick={() => setM("cart")}
+            className="px-4 py-2 rounded-full bg-[#0F172A] hover:bg-indigo-600 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5"
+          >
+            <span>🛒 Cart</span>
+            <span className="bg-emerald-400 text-slate-950 font-black px-1.5 py-0.2 rounded-full text-[11px]">
+              {cnt}
+            </span>
+          </button>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="bg-gradient-to-b from-white to-[#F8FAFC] border-b border-slate-200/70 px-4 pt-10 pb-8 text-center">
+        <div className="max-w-3xl mx-auto">
+          <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold mb-3">
+            ✓ Verified Quality • 30-Day Money-Back Guarantee
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 mb-3">
+            Smart Gadgets Up To{" "}
+            <span className="text-indigo-600">50% Off</span>
+          </h1>
+          <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto mb-4">
+            Trending everyday tech & problem-solving gadgets shipped fast across
+            the USA, Canada & Europe.
+          </p>
+          <PaymentBadges />
+        </div>
+      </section>
+
+      {/* Product Grid */}
+      <main className="max-w-7xl w-full mx-auto px-4 sm:px-8 py-10 flex-1">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-lg sm:text-xl font-black text-slate-900">
+            Trending Gadgets ({items.length})
+          </h2>
+          <span className="text-xs text-slate-500 font-medium">
+            Click any product to view gallery & details
+          </span>
+        </div>
+
+        {items.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center shadow-xs">
