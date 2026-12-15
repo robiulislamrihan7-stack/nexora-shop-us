@@ -691,7 +691,7 @@ export default function Page() {
           </div>
         </div>
         <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} NEXORA GLOBAL. All rights reserved.
+         © {new Date().getFullYear()} NEXORA GLOBAL. All rights reserved.
         </div>
       </footer>
 
