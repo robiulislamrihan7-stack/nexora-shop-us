@@ -219,14 +219,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
-      {/* Top Announcement Bar */}
       <div className="bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] text-white text-center text-[11px] sm:text-xs font-semibold py-2.5 px-4 tracking-wide">
         🇺🇸 🇨🇦 🇬🇧 🇪🇺 INSURED TRACKED DELIVERY (7–12 DAYS): USA $4.99 • UK &amp; EU
         $5.99 • CANADA $6.99 —{" "}
         <span className="text-amber-400 font-extrabold">FREE ON ORDERS $50+</span>
       </div>
 
-      {/* Clean Minimalist Sticky Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5">
         <div className="max-w-7xl mx-auto flex justify-between items-center gap-3">
           <button
@@ -276,3 +274,5 @@ export default function Home() {
               type="button"
               onClick={() => setM("cart")}
               className="px-4 py-2 rounded-full bg-[#0F172A] hover:bg-indigo-600 text-white font-bold text-xs shadow-sm transition flex items-center gap-2"
+            >
+              <span>🛒 Bag</span>
