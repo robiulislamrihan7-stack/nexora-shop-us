@@ -14,6 +14,8 @@ const DELIVERY = "10-15 business days";
 const FREE_SHIP_MIN = 50;
 const SUPPORT_EMAIL = "nexora.usa.help@gmail.com";
 const PAGE_SIZE = 12;
+const WEBHOOK_URL =
+  "https://script.google.com/macros/s/AKfycbzade50rSTzTD_llUIxGD-5L6N1ZwQgrM4lslAvlpJ1alm4SNmnhi_AEwoR2xvtNpX_lg/exec";
 const FIRST_ORDER_NUMBER = 10482;
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -274,6 +276,21 @@ function writeStorage(key: string, value: unknown) {
   }
 }
 
+function sendWebhook(payload: Record<string, string>) {
+  try {
+    fetch(WEBHOOK_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(payload),
+    }).catch(() => {
+      /* silent */
+    });
+  } catch {
+    /* silent */
+  }
+}
+
 function lifecycleStage(createdAt: number, now: number): Stage {
   const elapsed = Math.max(0, now - createdAt);
   if (elapsed < CANCEL_WINDOW_MS) return 1;
@@ -482,7 +499,7 @@ const INFO_COPY: Record<InfoKind, { title: string; body: string[] }> = {
     title: "Privacy policy",
     body: [
       "We collect only what we need to deliver your order: your name, email, phone number and shipping address.",
-      "Saved addresses and your order list are stored in your own browser on this device. We never sell your personal data.",
+      "Saved addresses and your order list are stored in your own browser on this device. Your order details are also shared with our fulfilment team so we can ship, cancel or return your items. We never sell your personal data.",
       `Payments are completed on our secure payment partner's page. Questions? Email ${SUPPORT_EMAIL}.`,
     ],
   },
@@ -589,7 +606,7 @@ export default function Page() {
     return () => window.clearInterval(t);
   }, []);
 
-  /* ---- toast auto-hide ---- */
+  /* ---- toast timeout ---- */
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(""), 2400);
@@ -733,6 +750,17 @@ export default function Page() {
     writeStorage("nx_orders", nextOrders);
     setOrders(nextOrders);
     setNow(createdAt);
+    sendWebhook({
+      action: "new_order",
+      orderId: order.id,
+      name: addr.fullName.trim(),
+      email: addr.email.trim(),
+      phone: addr.phone.trim(),
+      country: addr.country,
+      address: `${addr.address}, ${addr.city}, ${addr.state} ${addr.zip}`,
+      items: order.items.map((i) => `${i.name} x${i.qty}`).join("; "),
+      total: total.toFixed(2),
+    });
 
     setCart([]);
     setCartOpen(false);
@@ -818,6 +846,11 @@ export default function Page() {
       return;
     }
     updateItem(actionFor.orderId, actionFor.index, { state: "cancelled", reason: cancelReason });
+    sendWebhook({
+      action: "update_status",
+      orderId: actionFor.orderId,
+      status: `CANCELLED (Reason: ${cancelReason}) • Item: ${actionItem ? actionItem.name : "Item"}`,
+    });
     setActionFor(null);
     setToast("Item cancelled. Your refund has been initiated.");
   };
@@ -837,6 +870,11 @@ export default function Page() {
       reason: retReason,
       note: retNote.trim(),
       photoName: retPhotoName,
+    });
+    sendWebhook({
+      action: "update_status",
+      orderId: actionFor.orderId,
+      status: `RETURN REQUESTED (Reason: ${retReason}) • Item: ${actionItem ? actionItem.name : "Item"}`,
     });
     setActionFor(null);
     setToast("Return requested. Your prepaid label is on its way.");
@@ -1506,7 +1544,8 @@ export default function Page() {
                         {o.items.map((it, idx) => {
                           const finished = it.state === "cancelled" || it.state === "returned";
                           return (
-                            <li key={`${o.id}-${idx}`} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center">
+                            <li key={`${o.id}-${idx}`} className="py-3">
+                              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                               <div className="flex min-w-0 flex-1 items-center gap-3">
                                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
                                   {it.image ? <img src={it.image} alt="" className="h-full w-full object-cover" /> : null}
@@ -1516,13 +1555,15 @@ export default function Page() {
                                   <p className="text-xs text-slate-500">
                                     Qty {it.qty} · {money(it.price * it.qty)}
                                   </p>
-                                  {finished && it.reason ? <p className="mt-0.5 text-xs text-slate-500">Reason: {it.reason}</p> : null}
+                                  {it.state === "returned" && it.reason ? <p className="mt-0.5 text-xs text-slate-500">Reason: {it.reason}</p> : null}
                                 </div>
                               </div>
                               <div className="flex flex-col items-start gap-1.5 sm:w-56 sm:items-end">
-                                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${itemBadgeCls(it, stage)}`}>
-                                  {itemStatus(it, stage)}
-                                </span>
+                                {it.state !== "cancelled" && (
+                                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${itemBadgeCls(it, stage)}`}>
+                                    {itemStatus(it, stage)}
+                                  </span>
+                                )}
                                 {!finished && stage === 1 && (
                                   <>
                                     <button
@@ -1554,6 +1595,19 @@ export default function Page() {
                                   <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-500">{BADGE_CLOSED}</span>
                                 )}
                               </div>
+                              </div>
+                              {it.state === "cancelled" && (
+                                <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3" role="status">
+                                  <span className="inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">
+                                    {STATUS_CANCELLED}
+                                  </span>
+                                  <p className="mt-2 text-xs font-semibold text-slate-600">Cancellation reason</p>
+                                  <p className="text-sm text-slate-900">{it.reason ? it.reason : "Not specified"}</p>
+                                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                                    Your order item has been cancelled prior to dispatch. Full refund will be credited back to your original payment method within 24–48 hours.
+                                  </p>
+                                </div>
+                              )}
                             </li>
                           );
                         })}
