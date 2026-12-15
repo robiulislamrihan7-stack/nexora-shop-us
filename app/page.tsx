@@ -10,14 +10,32 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 const SHEET_URL =
   "https://docs.google.com/spreadsheets/d/19Q2LDhi4IbikDqnK6d1CJ1QlwWM4QeanBTg7LZ5Z5_k/gviz/tq?tqx=out:csv";
 
-const DELIVERY = "7-12 business days";
+const DELIVERY = "10-15 business days";
 const FREE_SHIP_MIN = 50;
 const SUPPORT_EMAIL = "nexora.usa.help@gmail.com";
 const PAGE_SIZE = 12;
 const FIRST_ORDER_NUMBER = 10482;
-const ORDER_DATE = "Dec 2026";
+
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+const CANCEL_WINDOW_MS = 72 * HOUR_MS;
+const TRANSIT_END_MS = 14 * DAY_MS;
+const RETURN_END_MS = 44 * DAY_MS;
+
 const STATUS_PROCESSING = "Processing & Preparing Dispatch";
+const STATUS_TRANSIT = "In International Transit";
+const STATUS_DELIVERED = "Delivered";
+const STATUS_CANCELLED = "Cancelled • Refund Initiated";
 const STATUS_RETURN = "Return Requested • Label Sent";
+const BADGE_CLOSED = "Return Window Closed (30-Day Policy)";
+
+const CANCEL_REASONS = [
+  "Ordered by mistake",
+  "Found a better price elsewhere",
+  "Need to change the address or item",
+  "Delivery takes too long",
+  "Other reason",
+];
 
 const COUNTRIES: { label: string; rate: number }[] = [
   { label: "United States (USA)", rate: 4.99 },
@@ -46,7 +64,7 @@ const PAY_BADGES = [
 const TRACK_STEPS = [
   "Order Placed",
   "Packed & Dispatched",
-  "In International Transit (7-12 Business Days)",
+  "In International Transit (10–15 Business Days)",
   "Delivered",
 ];
 
@@ -86,12 +104,20 @@ type Addr = {
   zip: string;
 };
 
-type OrderItem = { name: string; qty: number; price: number; image: string };
-
-type ReturnInfo = { reason: string; note: string; photoName: string };
+type OrderItem = {
+  name: string;
+  qty: number;
+  price: number;
+  image: string;
+  state?: "cancelled" | "returned";
+  reason?: string;
+  note?: string;
+  photoName?: string;
+};
 
 type Order = {
   id: string;
+  createdAt: number;
   email: string;
   name: string;
   items: OrderItem[];
@@ -100,11 +126,13 @@ type Order = {
   total: number;
   country: string;
   address: string;
-  status: string;
-  stage: number;
-  date: string;
-  returnInfo?: ReturnInfo;
 };
+
+type StoredOrder = Partial<Omit<Order, "items">> & { items?: Partial<OrderItem>[]; status?: string };
+
+type Stage = 1 | 2 | 3 | 4;
+
+type ActionTarget = { kind: "cancel" | "return"; orderId: string; index: number };
 
 type InfoKind = "return" | "shipping" | "privacy" | "terms";
 type SortKey = "featured" | "low" | "high" | "rated";
@@ -246,6 +274,83 @@ function writeStorage(key: string, value: unknown) {
   }
 }
 
+function lifecycleStage(createdAt: number, now: number): Stage {
+  const elapsed = Math.max(0, now - createdAt);
+  if (elapsed < CANCEL_WINDOW_MS) return 1;
+  if (elapsed < TRANSIT_END_MS) return 2;
+  if (elapsed < RETURN_END_MS) return 3;
+  return 4;
+}
+
+function trackerStage(stage: Stage): number {
+  if (stage === 1) return 1;
+  if (stage === 2) return 2;
+  return 4;
+}
+
+function stageLabel(stage: Stage): string {
+  if (stage === 1) return STATUS_PROCESSING;
+  if (stage === 2) return STATUS_TRANSIT;
+  if (stage === 3) return `${STATUS_DELIVERED} • 30-Day Return Window Active`;
+  return STATUS_DELIVERED;
+}
+
+function itemStatus(item: OrderItem, stage: Stage): string {
+  if (item.state === "cancelled") return STATUS_CANCELLED;
+  if (item.state === "returned") return STATUS_RETURN;
+  if (stage === 1) return STATUS_PROCESSING;
+  if (stage === 2) return STATUS_TRANSIT;
+  return STATUS_DELIVERED;
+}
+
+function itemBadgeCls(item: OrderItem, stage: Stage): string {
+  if (item.state === "cancelled") return "bg-rose-50 text-rose-700";
+  if (item.state === "returned") return "bg-amber-100 text-amber-800";
+  if (stage === 1) return "bg-slate-100 text-slate-700";
+  if (stage === 2) return "bg-indigo-50 text-indigo-800";
+  return "bg-emerald-50 text-emerald-700";
+}
+
+function formatDate(ts: number): string {
+  try {
+    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(ts);
+  } catch {
+    return "";
+  }
+}
+
+function normalizeOrders(raw: unknown, now: number): Order[] {
+  if (!Array.isArray(raw)) return [];
+  const list = raw as StoredOrder[];
+  return list
+    .filter((o) => o && typeof o.id === "string")
+    .map((o) => {
+      const returned = o.status === STATUS_RETURN;
+      const items: OrderItem[] = (o.items ?? []).map((it) => ({
+        name: it.name ?? "Item",
+        qty: it.qty ?? 1,
+        price: it.price ?? 0,
+        image: it.image ?? "",
+        state: it.state ?? (returned ? "returned" : undefined),
+        reason: it.reason,
+        note: it.note,
+        photoName: it.photoName,
+      }));
+      return {
+        id: o.id as string,
+        createdAt: typeof o.createdAt === "number" ? o.createdAt : now,
+        email: o.email ?? "",
+        name: o.name ?? "",
+        items,
+        subtotal: o.subtotal ?? 0,
+        shipping: o.shipping ?? 0,
+        total: o.total ?? 0,
+        country: o.country ?? "",
+        address: o.address ?? "",
+      };
+    });
+}
+
 /* ------------------------------------------------------------------ */
 /* Small UI pieces                                                     */
 /* ------------------------------------------------------------------ */
@@ -358,11 +463,11 @@ function Tracker({ stage }: { stage: number }) {
 
 const INFO_COPY: Record<InfoKind, { title: string; body: string[] }> = {
   return: {
-    title: "Easy returns",
+    title: "Cancellations & easy returns",
     body: [
-      "Changed your mind or got a faulty item? Open My Orders, find your order and press Return / Refund Item. Add a reason and a photo, and we send you a prepaid return label.",
-      "Items must be in original packaging. Refunds go back to your original payment method within 5-7 business days of us receiving the parcel.",
-      `Need a hand? Email ${SUPPORT_EMAIL} with your order ID.`,
+      "Cancel any item for free within 72 hours of ordering: open My Orders, find the item and press Cancel Order. Your refund is started right away.",
+      "Once your parcel is delivered you have 30 days to return an item. Press Return / Refund next to the item, add a reason and a photo, and we send you a prepaid return label.",
+      `Items must be in original packaging. Refunds go back to your original payment method. Need a hand? Email ${SUPPORT_EMAIL} with your order ID.`,
     ],
   },
   shipping: {
@@ -424,7 +529,9 @@ export default function Page() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersOpen, setOrdersOpen] = useState<boolean>(false);
   const [orderSearch, setOrderSearch] = useState<string>("");
-  const [returnFor, setReturnFor] = useState<Order | null>(null);
+  const [actionFor, setActionFor] = useState<ActionTarget | null>(null);
+  const [cancelReason, setCancelReason] = useState<string>(CANCEL_REASONS[0]);
+  const [now, setNow] = useState<number>(0);
   const [retReason, setRetReason] = useState<string>(RETURN_REASONS[0]);
   const [retNote, setRetNote] = useState<string>("");
   const [retPhoto, setRetPhoto] = useState<string>("");
@@ -462,14 +569,24 @@ export default function Page() {
   useEffect(() => {
     const a = readStorage<Addr[]>("nx_addrs");
     if (Array.isArray(a)) setSaved(a);
-    const o = readStorage<Order[]>("nx_orders");
-    if (Array.isArray(o)) setOrders(o);
+    const stored = normalizeOrders(readStorage<unknown>("nx_orders"), Date.now());
+    if (stored.length > 0) {
+      setOrders(stored);
+      writeStorage("nx_orders", stored);
+    }
+    setNow(Date.now());
     try {
       const u = window.localStorage.getItem("nx_user");
       if (u) setUser(u);
     } catch {
       /* ignore */
     }
+  }, []);
+
+  /* ---- order lifecycle clock (client only) ---- */
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 60000);
+    return () => window.clearInterval(t);
   }, []);
 
   /* ---- toast auto-hide ---- */
@@ -485,14 +602,14 @@ export default function Page() {
   }, [query, sort, priceKey]);
 
   /* ---- escape + scroll lock ---- */
-  const anyOpen = cartOpen || detail !== null || signInOpen || info !== null || ordersOpen || returnFor !== null;
+  const anyOpen = cartOpen || detail !== null || signInOpen || info !== null || ordersOpen || actionFor !== null;
   const closeAll = useCallback(() => {
     setCartOpen(false);
     setDetail(null);
     setSignInOpen(false);
     setInfo(null);
     setOrdersOpen(false);
-    setReturnFor(null);
+    setActionFor(null);
   }, []);
 
   useEffect(() => {
@@ -553,6 +670,9 @@ export default function Page() {
     );
   }, [orders, orderSearch]);
 
+  const actionOrder = actionFor ? orders.find((o) => o.id === actionFor.orderId) ?? null : null;
+  const actionItem = actionOrder && actionFor ? actionOrder.items[actionFor.index] ?? null : null;
+
   /* ---- actions ---- */
   const addToCart = (id: string, qty = 1) => {
     setCart((prev) => {
@@ -589,10 +709,12 @@ export default function Page() {
     writeStorage("nx_addrs", nextAddrs);
     setSaved(nextAddrs);
 
-    const existing = readStorage<Order[]>("nx_orders");
-    const base: Order[] = Array.isArray(existing) ? existing : orders;
+    const stored = normalizeOrders(readStorage<unknown>("nx_orders"), Date.now());
+    const base: Order[] = stored.length > 0 ? stored : orders;
+    const createdAt = Date.now();
     const order: Order = {
       id: `NX-${nextOrderNumber(base)}`,
+      createdAt,
       email: addr.email.trim(),
       name: addr.fullName.trim(),
       items: lines.map((l) => ({
@@ -606,13 +728,11 @@ export default function Page() {
       total,
       country: addr.country,
       address: `${addr.address}, ${addr.city}, ${addr.state} ${addr.zip}`,
-      status: STATUS_PROCESSING,
-      stage: 1,
-      date: ORDER_DATE,
     };
     const nextOrders = [order, ...base];
     writeStorage("nx_orders", nextOrders);
     setOrders(nextOrders);
+    setNow(createdAt);
 
     setCart([]);
     setCartOpen(false);
@@ -646,13 +766,22 @@ export default function Page() {
     setSignInOpen(false);
   };
 
-  const openReturn = (o: Order) => {
-    setReturnFor(o);
+  const openAction = (kind: "cancel" | "return", orderId: string, index: number) => {
+    setActionFor({ kind, orderId, index });
+    setCancelReason(CANCEL_REASONS[0]);
     setRetReason(RETURN_REASONS[0]);
     setRetNote("");
     setRetPhoto("");
     setRetPhotoName("");
     setRetError("");
+  };
+
+  const updateItem = (orderId: string, index: number, patch: Partial<OrderItem>) => {
+    const next = orders.map((o) =>
+      o.id !== orderId ? o : { ...o, items: o.items.map((it, i) => (i === index ? { ...it, ...patch } : it)) }
+    );
+    setOrders(next);
+    writeStorage("nx_orders", next);
   };
 
   const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -678,14 +807,38 @@ export default function Page() {
     reader.readAsDataURL(file);
   };
 
+  const submitCancel = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!actionFor || !actionOrder) return;
+    const t = Date.now();
+    setNow(t);
+    if (lifecycleStage(actionOrder.createdAt, t) !== 1) {
+      setActionFor(null);
+      setToast("The 72-hour cancellation window has closed for this order.");
+      return;
+    }
+    updateItem(actionFor.orderId, actionFor.index, { state: "cancelled", reason: cancelReason });
+    setActionFor(null);
+    setToast("Item cancelled. Your refund has been initiated.");
+  };
+
   const submitReturn = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!returnFor) return;
-    const info: ReturnInfo = { reason: retReason, note: retNote.trim(), photoName: retPhotoName };
-    const next = orders.map((o) => (o.id === returnFor.id ? { ...o, status: STATUS_RETURN, returnInfo: info } : o));
-    setOrders(next);
-    writeStorage("nx_orders", next);
-    setReturnFor(null);
+    if (!actionFor || !actionOrder) return;
+    const t = Date.now();
+    setNow(t);
+    if (lifecycleStage(actionOrder.createdAt, t) !== 3) {
+      setActionFor(null);
+      setToast("The 30-day return window is not open for this item.");
+      return;
+    }
+    updateItem(actionFor.orderId, actionFor.index, {
+      state: "returned",
+      reason: retReason,
+      note: retNote.trim(),
+      photoName: retPhotoName,
+    });
+    setActionFor(null);
     setToast("Return requested. Your prepaid label is on its way.");
   };
 
@@ -1329,63 +1482,89 @@ export default function Page() {
             ) : (
               <ul className="mt-5 space-y-5">
                 {shownOrders.map((o) => {
-                  const returned = o.status === STATUS_RETURN;
+                  const stage = lifecycleStage(o.createdAt, now);
+                  const elapsed = Math.max(0, now - o.createdAt);
+                  const hoursLeft = Math.max(1, Math.ceil((CANCEL_WINDOW_MS - elapsed) / HOUR_MS));
+                  const daysLeft = Math.max(1, Math.ceil((RETURN_END_MS - elapsed) / DAY_MS));
                   return (
                     <li key={o.id} className="rounded-xl border border-slate-200 p-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <p className="text-base font-bold">{o.id}</p>
                           <p className="text-xs text-slate-500">
-                            Placed {o.date} · {o.country}
+                            Placed {formatDate(o.createdAt)} · {o.country}
                           </p>
                         </div>
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                            returned ? "bg-amber-100 text-amber-800" : "bg-indigo-50 text-indigo-800"
-                          }`}
-                        >
-                          {o.status}
-                        </span>
+                        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">{stageLabel(stage)}</span>
                       </div>
 
                       <div className="mt-4">
-                        <Tracker stage={o.stage} />
+                        <Tracker stage={trackerStage(stage)} />
                       </div>
 
                       <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
-                        {o.items.map((it, i) => (
-                          <li key={`${it.name}-${i}`} className="flex items-center gap-3 py-2">
-                            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                              {it.image ? <img src={it.image} alt="" className="h-full w-full object-cover" /> : null}
-                            </div>
-                            <p className="line-clamp-2 min-w-0 flex-1 text-sm">{it.name}</p>
-                            <p className="text-xs text-slate-500">x{it.qty}</p>
-                            <p className="text-sm font-semibold">{money(it.price * it.qty)}</p>
-                          </li>
-                        ))}
+                        {o.items.map((it, idx) => {
+                          const finished = it.state === "cancelled" || it.state === "returned";
+                          return (
+                            <li key={`${o.id}-${idx}`} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center">
+                              <div className="flex min-w-0 flex-1 items-center gap-3">
+                                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                                  {it.image ? <img src={it.image} alt="" className="h-full w-full object-cover" /> : null}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <p className="line-clamp-2 text-sm font-semibold leading-snug">{it.name}</p>
+                                  <p className="text-xs text-slate-500">
+                                    Qty {it.qty} · {money(it.price * it.qty)}
+                                  </p>
+                                  {finished && it.reason ? <p className="mt-0.5 text-xs text-slate-500">Reason: {it.reason}</p> : null}
+                                </div>
+                              </div>
+                              <div className="flex flex-col items-start gap-1.5 sm:w-56 sm:items-end">
+                                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${itemBadgeCls(it, stage)}`}>
+                                  {itemStatus(it, stage)}
+                                </span>
+                                {!finished && stage === 1 && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => openAction("cancel", o.id, idx)}
+                                      className="rounded-lg border border-rose-500 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                                    >
+                                      Cancel Order
+                                    </button>
+                                    <p className="text-[11px] text-slate-500">Free cancellation: {hoursLeft}h left</p>
+                                  </>
+                                )}
+                                {!finished && stage === 2 && (
+                                  <p className="text-[11px] text-slate-500">On its way. Returns open after delivery.</p>
+                                )}
+                                {!finished && stage === 3 && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => openAction("return", o.id, idx)}
+                                      className="rounded-lg border border-indigo-600 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                                    >
+                                      Return / Refund
+                                    </button>
+                                    <p className="text-[11px] text-slate-500">Return eligible within 30 days ({daysLeft} days left)</p>
+                                  </>
+                                )}
+                                {!finished && stage === 4 && (
+                                  <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-500">{BADGE_CLOSED}</span>
+                                )}
+                              </div>
+                            </li>
+                          );
+                        })}
                       </ul>
 
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                        <div className="text-sm">
-                          <p className="text-slate-600">
-                            Shipping {o.shipping === 0 ? "FREE" : money(o.shipping)} · Total{" "}
-                            <span className="font-bold text-indigo-700">{money(o.total)}</span>
-                          </p>
-                          <p className="text-xs text-slate-500">Ships to {o.address}</p>
-                        </div>
-                        {returned ? (
-                          <p className="max-w-[16rem] text-xs text-amber-800">
-                            Reason: {o.returnInfo ? o.returnInfo.reason : "Return requested"}. A prepaid label was sent to {o.email}.
-                          </p>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => openReturn(o)}
-                            className="rounded-lg border border-indigo-600 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                          >
-                            Return / Refund Item
-                          </button>
-                        )}
+                      <div className="mt-1 border-t border-slate-100 pt-3 text-sm">
+                        <p className="text-slate-600">
+                          Shipping {o.shipping === 0 ? "FREE" : money(o.shipping)} · Total{" "}
+                          <span className="font-bold text-indigo-700">{money(o.total)}</span>
+                        </p>
+                        <p className="text-xs text-slate-500">Ships to {o.address}</p>
                       </div>
                     </li>
                   );
@@ -1396,14 +1575,44 @@ export default function Page() {
         </Modal>
       )}
 
+      {/* Cancel form */}
+      {actionFor && actionFor.kind === "cancel" && actionOrder && actionItem && (
+        <Modal onClose={() => setActionFor(null)} label="Cancel item" layer={55}>
+          <form onSubmit={submitCancel} className="p-6">
+            <h2 className="pr-10 text-xl font-bold" style={serif}>
+              Cancel Order
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              {actionOrder.id} · {actionItem.name}
+            </p>
+            <label className="mt-4 block text-sm font-semibold" htmlFor="nx-cancel-reason">
+              Reason for cancelling
+            </label>
+            <select id="nx-cancel-reason" className={`${inputCls} mt-1`} value={cancelReason} onChange={(e) => setCancelReason(e.target.value)}>
+              {CANCEL_REASONS.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+            <p className="mt-3 text-xs text-slate-500">Only this item is cancelled. Its status changes to {STATUS_CANCELLED}.</p>
+            <button type="submit" className={`${btnPrimary} mt-5 w-full`}>
+              Confirm cancellation
+            </button>
+          </form>
+        </Modal>
+      )}
+
       {/* Return form */}
-      {returnFor && (
-        <Modal onClose={() => setReturnFor(null)} label="Return or refund item" layer={55}>
+      {actionFor && actionFor.kind === "return" && actionOrder && actionItem && (
+        <Modal onClose={() => setActionFor(null)} label="Return or refund item" layer={55}>
           <form onSubmit={submitReturn} className="p-6">
             <h2 className="pr-10 text-xl font-bold" style={serif}>
-              Return / Refund Item
+              Return / Refund
             </h2>
-            <p className="mt-1 text-sm text-slate-600">Order {returnFor.id}</p>
+            <p className="mt-1 text-sm text-slate-600">
+              {actionOrder.id} · {actionItem.name}
+            </p>
 
             <label className="mt-4 block text-sm font-semibold" htmlFor="nx-ret-reason">
               Reason for return
