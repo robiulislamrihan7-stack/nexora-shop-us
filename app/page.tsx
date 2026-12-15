@@ -1,1969 +1,1520 @@
 /* eslint-disable @next/next/no-img-element */
-'use client';
+"use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
-import {
-  Search,
-  ShoppingCart,
-  User,
-  Star,
-  Truck,
-  ShieldCheck,
-  RotateCcw,
-  ChevronRight,
-  X,
-  Plus,
-  Minus,
-  Trash2,
-  MapPin,
-  Package,
-  CreditCard,
-  CheckCircle2,
-  HelpCircle,
-  Mail,
-  Upload,
-  Camera,
-  Sparkles,
-  Award,
-  Globe,
-  Lock,
-  ArrowRight,
-  SlidersHorizontal,
-} from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
-interface Product {
+/* ------------------------------------------------------------------ */
+/* Config                                                              */
+/* ------------------------------------------------------------------ */
+
+const SHEET_URL =
+  "https://docs.google.com/spreadsheets/d/19Q2LDhi4IbikDqnK6d1CJ1QlwWM4QeanBTg7LZ5Z5_k/gviz/tq?tqx=out:csv";
+
+const DELIVERY = "7-12 business days";
+const FREE_SHIP_MIN = 50;
+const SUPPORT_EMAIL = "nexora.usa.help@gmail.com";
+const PAGE_SIZE = 12;
+const FIRST_ORDER_NUMBER = 10482;
+const ORDER_DATE = "Dec 2026";
+const STATUS_PROCESSING = "Processing & Preparing Dispatch";
+const STATUS_RETURN = "Return Requested • Label Sent";
+
+const COUNTRIES: { label: string; rate: number }[] = [
+  { label: "United States (USA)", rate: 4.99 },
+  { label: "Canada", rate: 6.99 },
+  { label: "United Kingdom (UK)", rate: 5.99 },
+  { label: "Germany (Europe)", rate: 5.99 },
+  { label: "France (Europe)", rate: 5.99 },
+  { label: "Italy (Europe)", rate: 5.99 },
+  { label: "Spain (Europe)", rate: 5.99 },
+  { label: "Netherlands (Europe)", rate: 5.99 },
+];
+
+const PAY_BADGES = [
+  "Apple Pay",
+  "Google Pay",
+  "VISA",
+  "Mastercard",
+  "Maestro",
+  "JCB",
+  "AMEX",
+  "Diners",
+  "DISCOVER",
+  "Klarna",
+];
+
+const TRACK_STEPS = [
+  "Order Placed",
+  "Packed & Dispatched",
+  "In International Transit (7-12 Business Days)",
+  "Delivered",
+];
+
+const RETURN_REASONS = [
+  "Item arrived damaged",
+  "Item is defective or not working",
+  "Wrong item received",
+  "Item does not match the description",
+  "Changed my mind",
+];
+
+/* ------------------------------------------------------------------ */
+/* Types                                                               */
+/* ------------------------------------------------------------------ */
+
+type Product = {
   id: string;
   name: string;
   price: number;
-  originalPrice: number;
-  mainImage: string;
+  image: string;
   gallery: string[];
   description: string;
   rating: number;
-  reviewsCount: number;
-  soldCount: number;
-}
+  reviews: number;
+};
 
-interface CartItem {
-  product: Product;
-  quantity: number;
-}
+type CartItem = { id: string; qty: number };
 
-interface SavedAddress {
-  id: string;
+type Addr = {
   fullName: string;
   email: string;
   phone: string;
-  street: string;
+  country: string;
+  address: string;
   city: string;
   state: string;
   zip: string;
-  country: string;
-}
-
-type InfoModalType =
-  | null
-  | 'track'
-  | 'return'
-  | 'privacy'
-  | 'shipping'
-  | 'refund'
-  | 'terms'
-  | 'account';
-
-const SHEET_CSV_URL =
-  'https://docs.google.com/spreadsheets/d/19Q2LDhi4IbikDqnK6d1CJ1QlwWM4QeanBTg7LZ5Z5_k/gviz/tq?tqx=out:csv';
-
-const SHIPPING_RATES: Record<string, number> = {
-  'United States (USA)': 4.99,
-  Canada: 6.99,
-  'United Kingdom (UK)': 5.99,
-  'Germany (Europe)': 5.99,
-  'France (Europe)': 5.99,
-  'Italy (Europe)': 5.99,
-  'Spain (Europe)': 5.99,
-  'Netherlands (Europe)': 5.99,
 };
 
-const ALLOWED_COUNTRIES = Object.keys(SHIPPING_RATES);
+type OrderItem = { name: string; qty: number; price: number; image: string };
 
-const PAYMENT_METHODS = [
-  'VISA',
-  'Mastercard',
-  'Maestro',
-  'JCB',
-  'AMEX',
-  'Diners',
-  'DISCOVER',
-  'Klarna',
-  'Apple Pay',
-  'Google Pay',
+type ReturnInfo = { reason: string; note: string; photoName: string };
+
+type Order = {
+  id: string;
+  email: string;
+  name: string;
+  items: OrderItem[];
+  subtotal: number;
+  shipping: number;
+  total: number;
+  country: string;
+  address: string;
+  status: string;
+  stage: number;
+  date: string;
+  returnInfo?: ReturnInfo;
+};
+
+type InfoKind = "return" | "shipping" | "privacy" | "terms";
+type SortKey = "featured" | "low" | "high" | "rated";
+type PriceKey = "all" | "u20" | "mid" | "o50";
+
+const EMPTY_ADDR: Addr = {
+  fullName: "",
+  email: "",
+  phone: "",
+  country: COUNTRIES[0].label,
+  address: "",
+  city: "",
+  state: "",
+  zip: "",
+};
+
+const PRICE_FILTERS: { key: PriceKey; label: string }[] = [
+  { key: "all", label: "All prices" },
+  { key: "u20", label: "Under $20" },
+  { key: "mid", label: "$20 - $50" },
+  { key: "o50", label: "$50 & up" },
 ];
 
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
 
 function parseCSV(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
-  let current = '';
+  let cur = "";
   let inQuotes = false;
-
   for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    const nextChar = text[i + 1];
-
-    if (char === '"') {
-      if (inQuotes && nextChar === '"') {
-        current += '"';
-        i++;
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
       } else {
-        inQuotes = !inQuotes;
+        cur += c;
       }
-    } else if (char === ',' && !inQuotes) {
-      row.push(current);
-      current = '';
-    } else if ((char === '\n' || (char === '\r' && nextChar === '\n')) && !inQuotes) {
-      if (char === '\r') i++;
-      row.push(current);
+    } else if (c === '"') {
+      inQuotes = true;
+    } else if (c === ",") {
+      row.push(cur);
+      cur = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur);
+      cur = "";
       rows.push(row);
       row = [];
-      current = '';
     } else {
-      current += char;
+      cur += c;
     }
   }
-
-  if (current.length > 0 || row.length > 0) {
-    row.push(current);
+  if (cur !== "" || row.length > 0) {
+    row.push(cur);
     rows.push(row);
   }
-
   return rows;
 }
 
-function stripHtmlTags(html: string): string {
-  if (!html) return '';
-  return html
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/p>/gi, '\n\n')
-    .replace(/<\/li>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '• ')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
+function stripHtml(input: string): string {
+  return input
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;/gi, "'")
-    .replace(/\n{3,}/g, '\n\n')
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
-export default function NexoraGlobalStorefront() {
+function parsePrice(raw: string | undefined): number {
+  const n = parseFloat((raw ?? "").replace(/[^0-9.]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : 19.99;
+}
+
+function rowsToProducts(rows: string[][]): Product[] {
+  const out: Product[] = [];
+  rows.forEach((r, idx) => {
+    const name = (r[0] ?? "").trim();
+    if (!name) return;
+    if (idx === 0 && Number.isNaN(parseFloat((r[1] ?? "").replace(/[^0-9.]/g, "")))) return;
+    const image = (r[2] ?? "").trim();
+    const galleryRaw = (r[4] ?? "")
+      .split(/[,\n\s]+/)
+      .map((s) => s.trim())
+      .filter((s) => /^https?:\/\//i.test(s));
+    const all = Array.from(new Set([image, ...galleryRaw].filter(Boolean)));
+    const n = out.length;
+    out.push({
+      id: `p${n}`,
+      name,
+      price: parsePrice(r[1]),
+      image: image || all[0] || "",
+      gallery: all.slice(0, 6),
+      description: stripHtml(r[5] ?? ""),
+      rating: [4.9, 4.8, 4.7, 5.0, 4.8, 4.9][n % 6],
+      reviews: 120 + ((n * 37) % 380),
+    });
+  });
+  return out;
+}
+
+const money = (n: number) => `$${n.toFixed(2)}`;
+
+function nextOrderNumber(orders: Order[]): number {
+  let max = FIRST_ORDER_NUMBER - 1;
+  orders.forEach((o) => {
+    const n = parseInt(o.id.replace(/[^0-9]/g, ""), 10);
+    if (Number.isFinite(n) && n > max) max = n;
+  });
+  return max + 1;
+}
+
+function readStorage<T>(key: string): T | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Small UI pieces                                                     */
+/* ------------------------------------------------------------------ */
+
+function Stars({ value }: { value: number }) {
+  const full = Math.round(value);
+  return (
+    <span className="inline-flex items-center gap-0.5 text-amber-500" aria-label={`${value} out of 5 stars`}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg key={i} viewBox="0 0 20 20" className={`h-4 w-4 ${i < full ? "fill-current" : "fill-slate-200"}`}>
+          <path d="M10 1.5l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L1.4 7.8l6-.8z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+function PayBadges({ small = false, dark = false }: { small?: boolean; dark?: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {PAY_BADGES.map((b) => (
+        <span
+          key={b}
+          className={`rounded border font-bold tracking-wide ${
+            dark ? "border-slate-600 bg-slate-800 text-slate-200" : "border-slate-200 bg-white text-slate-600"
+          } ${small ? "px-1.5 py-0.5 text-[10px]" : "px-2.5 py-1 text-xs"}`}
+        >
+          {b}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Modal({
+  onClose,
+  children,
+  size = "sm",
+  label,
+  layer = 50,
+}: {
+  onClose: () => void;
+  children: React.ReactNode;
+  size?: "sm" | "md" | "lg";
+  label: string;
+  layer?: number;
+}) {
+  const width = size === "lg" ? "max-w-4xl" : size === "md" ? "max-w-2xl" : "max-w-md";
+  return (
+    <div
+      className="fixed inset-0 flex items-end justify-center bg-[#0F172A]/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      style={{ zIndex: layer }}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+    >
+      <div
+        className={`relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl ${width}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-lg text-slate-600 hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          ×
+        </button>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Tracker({ stage }: { stage: number }) {
+  return (
+    <ol className="grid grid-cols-4 gap-1">
+      {TRACK_STEPS.map((s, i) => {
+        const done = i < stage;
+        const current = i === stage;
+        return (
+          <li key={s} className="flex flex-col items-center text-center">
+            <div className="flex w-full items-center">
+              <span className={`h-0.5 flex-1 ${i === 0 ? "bg-transparent" : i <= stage ? "bg-indigo-600" : "bg-slate-200"}`} />
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                  done
+                    ? "bg-indigo-600 text-white"
+                    : current
+                    ? "border-2 border-amber-500 bg-amber-50 text-amber-700"
+                    : "border-2 border-slate-200 bg-white text-slate-400"
+                }`}
+              >
+                {done ? "✓" : i + 1}
+              </span>
+              <span
+                className={`h-0.5 flex-1 ${i === TRACK_STEPS.length - 1 ? "bg-transparent" : i < stage ? "bg-indigo-600" : "bg-slate-200"}`}
+              />
+            </div>
+            <span className={`mt-1.5 text-[11px] leading-tight ${done || current ? "font-semibold text-slate-800" : "text-slate-400"}`}>
+              {s}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+const INFO_COPY: Record<InfoKind, { title: string; body: string[] }> = {
+  return: {
+    title: "Easy returns",
+    body: [
+      "Changed your mind or got a faulty item? Open My Orders, find your order and press Return / Refund Item. Add a reason and a photo, and we send you a prepaid return label.",
+      "Items must be in original packaging. Refunds go back to your original payment method within 5-7 business days of us receiving the parcel.",
+      `Need a hand? Email ${SUPPORT_EMAIL} with your order ID.`,
+    ],
+  },
+  shipping: {
+    title: "Shipping policy",
+    body: [
+      `Every order is delivered in ${DELIVERY}. Insured shipping is FREE on orders of $${FREE_SHIP_MIN} or more.`,
+      "We ship to the United States ($4.99), Canada ($6.99), the United Kingdom ($5.99), and Germany, France, Italy, Spain and the Netherlands ($5.99).",
+      "Track every order any time from My Orders.",
+    ],
+  },
+  privacy: {
+    title: "Privacy policy",
+    body: [
+      "We collect only what we need to deliver your order: your name, email, phone number and shipping address.",
+      "Saved addresses and your order list are stored in your own browser on this device. We never sell your personal data.",
+      `Payments are completed on our secure payment partner's page. Questions? Email ${SUPPORT_EMAIL}.`,
+    ],
+  },
+  terms: {
+    title: "Terms of service",
+    body: [
+      "By placing an order you confirm that the details you provide are accurate and that you are authorised to use the chosen payment method.",
+      "Prices are shown in USD. We may cancel and refund any order that cannot be fulfilled.",
+      `Return rights apply as described in our return policy. Contact ${SUPPORT_EMAIL} for help.`,
+    ],
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
+
+export default function Page() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [error, setError] = useState<string>("");
+  const [reloadKey, setReloadKey] = useState<number>(0);
 
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
-  const [selectedCountry, setSelectedCountry] = useState<string>('United States (USA)');
+  const [query, setQuery] = useState<string>("");
+  const [sort, setSort] = useState<SortKey>("featured");
+  const [priceKey, setPriceKey] = useState<PriceKey>("all");
+  const [visible, setVisible] = useState<number>(PAGE_SIZE);
 
-  // Product Detail Modal State
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [activeGalleryImage, setActiveGalleryImage] = useState<string>('');
-  const [modalQty, setModalQty] = useState<number>(1);
-
-  // Cart & Checkout Drawer State
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [cartOpen, setCartOpen] = useState<boolean>(false);
+  const [detail, setDetail] = useState<Product | null>(null);
+  const [activeImg, setActiveImg] = useState<string>("");
+  const [detailQty, setDetailQty] = useState<number>(1);
+  const [signInOpen, setSignInOpen] = useState<boolean>(false);
+  const [info, setInfo] = useState<InfoKind | null>(null);
 
-  // Saved Addresses & Checkout Form State
-  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
-  const [fullName, setFullName] = useState<string>('');
-  const [email, setEmail] = useState<string>('');
-  const [phone, setPhone] = useState<string>('');
-  const [street, setStreet] = useState<string>('');
-  const [city, setCity] = useState<string>('');
-  const [stateRegion, setStateRegion] = useState<string>('');
-  const [zip, setZip] = useState<string>('');
-  const [formError, setFormError] = useState<string>('');
+  const [user, setUser] = useState<string>("");
+  const [signInEmail, setSignInEmail] = useState<string>("");
 
-  // Footer & Utility Modals
-  const [infoModal, setInfoModal] = useState<InfoModalType>(null);
-  const [trackingInput, setTrackingInput] = useState<string>('');
-  const [trackingResult, setTrackingResult] = useState<boolean>(false);
-  const [returnOrderInput, setReturnOrderInput] = useState<string>('');
-  const [returnReason, setReturnReason] = useState<string>('Wrong size / fit');
-  const [returnPhotoName, setReturnPhotoName] = useState<string>('');
-  const [returnSubmitted, setReturnSubmitted] = useState<boolean>(false);
-  const [accountEmail, setAccountEmail] = useState<string>('');
-  const [signedInUser, setSignedInUser] = useState<string | null>(null);
+  const [addr, setAddr] = useState<Addr>(EMPTY_ADDR);
+  const [saved, setSaved] = useState<Addr[]>([]);
+  const [toast, setToast] = useState<string>("");
 
-  // Load saved addresses from localStorage on client mount
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersOpen, setOrdersOpen] = useState<boolean>(false);
+  const [orderSearch, setOrderSearch] = useState<string>("");
+  const [returnFor, setReturnFor] = useState<Order | null>(null);
+  const [retReason, setRetReason] = useState<string>(RETURN_REASONS[0]);
+  const [retNote, setRetNote] = useState<string>("");
+  const [retPhoto, setRetPhoto] = useState<string>("");
+  const [retPhotoName, setRetPhotoName] = useState<string>("");
+  const [retError, setRetError] = useState<string>("");
+
+  /* ---- load products ---- */
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem('nx_addrs');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setSavedAddresses(parsed);
-        }
-      }
-    } catch {
-      // Ignore malformed localStorage entries
-    }
-  }, []);
-
-  // Fetch live products from Google Sheets CSV
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadProducts() {
-      try {
-        setLoading(true);
-        setFetchError(null);
-        const res = await fetch(SHEET_CSV_URL);
-        if (!res.ok) {
-          throw new Error(`Failed to fetch catalog (${res.status})`);
-        }
-        const csvText = await res.text();
-        const rows = parseCSV(csvText);
-
-        if (rows.length <= 1) {
-          if (isMounted) {
-            setProducts([]);
-            setLoading(false);
-          }
-          return;
-        }
-
-        const parsedProducts: Product[] = [];
-
-        for (let i = 1; i < rows.length; i++) {
-          const cols = rows[i];
-          const rawName = (cols[0] || '').trim();
-          if (!rawName) continue;
-
-          const rawPriceStr = (cols[1] || '').replace(/[^0-9.]/g, '');
-          const parsedPrice = parseFloat(rawPriceStr);
-          const price = !isNaN(parsedPrice) && parsedPrice > 0 ? parsedPrice : 19.99;
-
-          const rawMainImg = (cols[2] || '').trim();
-          const rawGalleryStr = (cols[4] || '').trim();
-          const galleryUrls = rawGalleryStr
-            ? rawGalleryStr
-                .split(',')
-                .map((u) => u.trim())
-                .filter((u) => u.startsWith('http'))
-            : [];
-
-          const mainImage = rawMainImg.startsWith('http')
-            ? rawMainImg
-            : galleryUrls[0] || FALLBACK_IMAGE;
-
-          const combinedGallery = Array.from(
-            new Set([mainImage, ...galleryUrls].filter(Boolean))
-          ).slice(0, 6);
-
-          const cleanDescription =
-            stripHtmlTags(cols[5] || '') ||
-            'Engineered for everyday luxury and durability. Backed by NEXORA GLOBAL 100% Buyer Protection and 7-12 business days insured tracked delivery.';
-
-          // Deterministic ratings/sold numbers derived from row index (no Math.random())
-          const rating = Number((4.7 + ((i * 7) % 4) * 0.1).toFixed(1));
-          const reviewsCount = 84 + ((i * 37) % 420);
-          const soldCount = 310 + ((i * 89) % 1850);
-
-          parsedProducts.push({
-            id: `nx-prod-${i}`,
-            name: rawName,
-            price,
-            originalPrice: Number((price * 2).toFixed(2)),
-            mainImage,
-            gallery: combinedGallery.length > 0 ? combinedGallery : [mainImage],
-            description: cleanDescription,
-            rating: rating > 5 ? 5.0 : rating,
-            reviewsCount,
-            soldCount,
-          });
-        }
-
-        if (isMounted) {
-          setProducts(parsedProducts);
-          setLoading(false);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setFetchError(
-            err instanceof Error ? err.message : 'Unable to load products at this moment.'
-          );
-          setLoading(false);
-        }
-      }
-    }
-
-    loadProducts();
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    fetch(SHEET_URL)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((text) => {
+        if (cancelled) return;
+        const list = rowsToProducts(parseCSV(text));
+        setProducts(list);
+        if (list.length === 0) setError("No products were found in the catalog yet.");
+      })
+      .catch(() => {
+        if (!cancelled) setError("We could not load the catalog. Check your connection and try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
-      isMounted = false;
+      cancelled = true;
     };
+  }, [reloadKey]);
+
+  /* ---- load saved data ---- */
+  useEffect(() => {
+    const a = readStorage<Addr[]>("nx_addrs");
+    if (Array.isArray(a)) setSaved(a);
+    const o = readStorage<Order[]>("nx_orders");
+    if (Array.isArray(o)) setOrders(o);
+    try {
+      const u = window.localStorage.getItem("nx_user");
+      if (u) setUser(u);
+    } catch {
+      /* ignore */
+    }
   }, []);
 
-  const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const list = q
-      ? products.filter(
-          (p) =>
-            p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
-        )
-      : [...products];
+  /* ---- toast auto-hide ---- */
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(""), 2400);
+    return () => window.clearTimeout(t);
+  }, [toast]);
 
-    if (sortBy === 'price-asc') {
-      list.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'price-desc') {
-      list.sort((a, b) => b.price - a.price);
-    }
-    return list;
-  }, [products, searchQuery, sortBy]);
+  /* ---- reset pagination on filter change ---- */
+  useEffect(() => {
+    setVisible(PAGE_SIZE);
+  }, [query, sort, priceKey]);
 
-  const cartCount = useMemo(
-    () => cart.reduce((sum, item) => sum + item.quantity, 0),
-    [cart]
-  );
+  /* ---- escape + scroll lock ---- */
+  const anyOpen = cartOpen || detail !== null || signInOpen || info !== null || ordersOpen || returnFor !== null;
+  const closeAll = useCallback(() => {
+    setCartOpen(false);
+    setDetail(null);
+    setSignInOpen(false);
+    setInfo(null);
+    setOrdersOpen(false);
+    setReturnFor(null);
+  }, []);
 
-  const subtotal = useMemo(
-    () => cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0),
-    [cart]
-  );
-
-  const baseShippingRate = SHIPPING_RATES[selectedCountry] ?? 4.99;
-  const isFreeShipping = subtotal >= 50 && subtotal > 0;
-  const shippingCost = subtotal === 0 ? 0 : isFreeShipping ? 0 : baseShippingRate;
-  const total = Number((subtotal + shippingCost).toFixed(2));
-  const amountToFreeShipping = Math.max(0, 50 - subtotal);
-  const freeShippingProgress = Math.min(100, (subtotal / 50) * 100);
-
-  const openProductModal = (product: Product) => {
-    setSelectedProduct(product);
-    setActiveGalleryImage(product.mainImage);
-    setModalQty(1);
-  };
-
-  const addToCart = (product: Product, quantity = 1, openDrawer = false) => {
-    setCart((prev) => {
-      const existingIndex = prev.findIndex((item) => item.product.id === product.id);
-      if (existingIndex > -1) {
-        const updated = [...prev];
-        updated[existingIndex] = {
-          ...updated[existingIndex],
-          quantity: updated[existingIndex].quantity + quantity,
-        };
-        return updated;
-      }
-      return [...prev, { product, quantity }];
-    });
-    if (openDrawer) {
-      setSelectedProduct(null);
-      setIsCartOpen(true);
-    }
-  };
-
-  const updateCartQuantity = (productId: string, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item.product.id === productId
-            ? { ...item, quantity: item.quantity + delta }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
-  };
-
-  const removeFromCart = (productId: string) => {
-    setCart((prev) => prev.filter((item) => item.product.id !== productId));
-  };
-
-  const applySavedAddress = (addr: SavedAddress) => {
-    setFullName(addr.fullName);
-    setEmail(addr.email);
-    setPhone(addr.phone);
-    setStreet(addr.street);
-    setCity(addr.city);
-    setStateRegion(addr.state);
-    setZip(addr.zip);
-    if (ALLOWED_COUNTRIES.includes(addr.country)) {
-      setSelectedCountry(addr.country);
-    }
-    setFormError('');
-  };
-
-  const handleCheckoutSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (cart.length === 0) {
-      setFormError('Your cart is currently empty.');
-      return;
-    }
-    if (
-      !fullName.trim() ||
-      !email.trim() ||
-      !street.trim() ||
-      !city.trim() ||
-      !zip.trim()
-    ) {
-      setFormError('Please fill in all required shipping fields.');
-      return;
-    }
-
-    setFormError('');
-
-    const newAddr: SavedAddress = {
-      id: `${fullName.trim()}-${zip.trim()}-${selectedCountry}`,
-      fullName: fullName.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      street: street.trim(),
-      city: city.trim(),
-      state: stateRegion.trim(),
-      zip: zip.trim(),
-      country: selectedCountry,
+  useEffect(() => {
+    if (!anyOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeAll();
     };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [anyOpen, closeAll]);
 
-    try {
-      const filteredExisting = savedAddresses.filter(
-        (a) =>
-          !(
-            a.street.toLowerCase() === newAddr.street.toLowerCase() &&
-            a.zip.toLowerCase() === newAddr.zip.toLowerCase()
-          )
-      );
-      const updatedAddresses = [newAddr, ...filteredExisting].slice(0, 4);
-      setSavedAddresses(updatedAddresses);
-      window.localStorage.setItem('nx_addrs', JSON.stringify(updatedAddresses));
-    } catch {
-      // Proceed to checkout even if localStorage is blocked
-    }
+  /* ---- derived ---- */
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    let list = products.filter((p) => {
+      if (q && !(p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q))) return false;
+      if (priceKey === "u20" && !(p.price < 20)) return false;
+      if (priceKey === "mid" && !(p.price >= 20 && p.price <= 50)) return false;
+      if (priceKey === "o50" && !(p.price > 50)) return false;
+      return true;
+    });
+    if (sort === "low") list = [...list].sort((a, b) => a.price - b.price);
+    if (sort === "high") list = [...list].sort((a, b) => b.price - a.price);
+    if (sort === "rated") list = [...list].sort((a, b) => b.rating - a.rating);
+    return list;
+  }, [products, query, sort, priceKey]);
 
-    const checkoutUrl = `https://nexora325.gumroad.com/l/hgact?price=${total.toFixed(
-      2
-    )}&wanted=true&email=${encodeURIComponent(email.trim())}`;
-    window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+  const lines = useMemo(
+    () =>
+      cart
+        .map((c) => {
+          const p = products.find((x) => x.id === c.id);
+          return p ? { product: p, qty: c.qty } : null;
+        })
+        .filter((x): x is { product: Product; qty: number } => x !== null),
+    [cart, products]
+  );
+
+  const count = lines.reduce((s, l) => s + l.qty, 0);
+  const subtotal = lines.reduce((s, l) => s + l.qty * l.product.price, 0);
+  const rate = COUNTRIES.find((c) => c.label === addr.country)?.rate ?? COUNTRIES[0].rate;
+  const freeShip = subtotal >= FREE_SHIP_MIN;
+  const shipping = lines.length === 0 ? 0 : freeShip ? 0 : rate;
+  const total = subtotal + shipping;
+  const progress = Math.min(100, (subtotal / FREE_SHIP_MIN) * 100);
+
+  const shownOrders = useMemo(() => {
+    const t = orderSearch.trim().toLowerCase();
+    if (!t) return orders;
+    const digits = t.replace(/[^0-9]/g, "");
+    return orders.filter(
+      (o) => o.email.toLowerCase().includes(t) || o.id.toLowerCase().includes(t) || (digits.length >= 3 && o.id.includes(digits))
+    );
+  }, [orders, orderSearch]);
+
+  /* ---- actions ---- */
+  const addToCart = (id: string, qty = 1) => {
+    setCart((prev) => {
+      const hit = prev.find((c) => c.id === id);
+      if (hit) return prev.map((c) => (c.id === id ? { ...c, qty: c.qty + qty } : c));
+      return [...prev, { id, qty }];
+    });
   };
 
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col font-sans antialiased">
-      {/* 1. TOP UTILITY STRIP */}
-      <div className="bg-[#0F172A] text-slate-200 text-xs border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 font-medium tracking-wide truncate">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span>7-12 Business Days Insured Delivery • Free Shipping $50+</span>
-          </div>
+  const changeQty = (id: string, delta: number) => {
+    setCart((prev) => prev.map((c) => (c.id === id ? { ...c, qty: c.qty + delta } : c)).filter((c) => c.qty > 0));
+  };
 
-          <div className="hidden md:flex items-center gap-5 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setTrackingResult(false);
-                setInfoModal('track');
-              }}
-              className="hover:text-amber-400 transition-colors flex items-center gap-1"
-            >
-              <Package className="w-3.5 h-3.5" />
-              <span>Track Order</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setReturnSubmitted(false);
-                setInfoModal('return');
-              }}
-              className="hover:text-amber-400 transition-colors flex items-center gap-1"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Easy Return</span>
-            </button>
-            <a
-              href="mailto:nexora.usa.help@gmail.com"
-              className="hover:text-amber-400 transition-colors flex items-center gap-1"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>24/7 Help (nexora.usa.help@gmail.com)</span>
-            </a>
-          </div>
+  const openDetail = (p: Product) => {
+    setDetail(p);
+    setActiveImg(p.image || p.gallery[0] || "");
+    setDetailQty(1);
+  };
+
+  const setField = (key: keyof Addr, value: string) => setAddr((a) => ({ ...a, [key]: value }));
+
+  const handleCheckout = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (lines.length === 0) return;
+
+    const totalStr = total.toFixed(2);
+    const url = `https://nexora325.gumroad.com/l/hgact?price=${totalStr}&wanted=true&email=${encodeURIComponent(addr.email)}`;
+    window.open(url, "_blank");
+
+    const nextAddrs = [
+      addr,
+      ...saved.filter((s) => !(s.address === addr.address && s.zip === addr.zip && s.email === addr.email)),
+    ].slice(0, 5);
+    writeStorage("nx_addrs", nextAddrs);
+    setSaved(nextAddrs);
+
+    const existing = readStorage<Order[]>("nx_orders");
+    const base: Order[] = Array.isArray(existing) ? existing : orders;
+    const order: Order = {
+      id: `NX-${nextOrderNumber(base)}`,
+      email: addr.email.trim(),
+      name: addr.fullName.trim(),
+      items: lines.map((l) => ({
+        name: l.product.name,
+        qty: l.qty,
+        price: l.product.price,
+        image: l.product.image,
+      })),
+      subtotal,
+      shipping,
+      total,
+      country: addr.country,
+      address: `${addr.address}, ${addr.city}, ${addr.state} ${addr.zip}`,
+      status: STATUS_PROCESSING,
+      stage: 1,
+      date: ORDER_DATE,
+    };
+    const nextOrders = [order, ...base];
+    writeStorage("nx_orders", nextOrders);
+    setOrders(nextOrders);
+
+    setCart([]);
+    setCartOpen(false);
+    setOrderSearch("");
+    setOrdersOpen(true);
+    setToast(`Order ${order.id} saved. Complete payment in the new tab.`);
+  };
+
+  const handleSignIn = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const em = signInEmail.trim();
+    if (!em) return;
+    setUser(em);
+    try {
+      window.localStorage.setItem("nx_user", em);
+    } catch {
+      /* ignore */
+    }
+    setAddr((a) => ({ ...a, email: a.email || em }));
+    setSignInOpen(false);
+    setToast("Signed in");
+  };
+
+  const handleSignOut = () => {
+    setUser("");
+    try {
+      window.localStorage.removeItem("nx_user");
+    } catch {
+      /* ignore */
+    }
+    setSignInOpen(false);
+  };
+
+  const openReturn = (o: Order) => {
+    setReturnFor(o);
+    setRetReason(RETURN_REASONS[0]);
+    setRetNote("");
+    setRetPhoto("");
+    setRetPhotoName("");
+    setRetError("");
+  };
+
+  const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setRetError("Please choose an image file (JPG, PNG or WEBP).");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setRetError("That photo is larger than 5 MB. Please choose a smaller one.");
+      return;
+    }
+    setRetError("");
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setRetPhoto(reader.result);
+        setRetPhotoName(file.name);
+      }
+    };
+    reader.onerror = () => setRetError("We could not read that photo. Please try another one.");
+    reader.readAsDataURL(file);
+  };
+
+  const submitReturn = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!returnFor) return;
+    const info: ReturnInfo = { reason: retReason, note: retNote.trim(), photoName: retPhotoName };
+    const next = orders.map((o) => (o.id === returnFor.id ? { ...o, status: STATUS_RETURN, returnInfo: info } : o));
+    setOrders(next);
+    writeStorage("nx_orders", next);
+    setReturnFor(null);
+    setToast("Return requested. Your prepaid label is on its way.");
+  };
+
+  const inputCls =
+    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200";
+  const btnPrimary =
+    "inline-flex items-center justify-center rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  const btnGold =
+    "inline-flex items-center justify-center rounded-lg bg-amber-400 px-5 py-3 text-sm font-semibold text-[#0F172A] shadow-sm transition hover:bg-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2";
+  const serif = { fontFamily: "ui-serif, Georgia, 'Times New Roman', serif" } as const;
+
+  const featured = products.slice(0, 3);
+
+  /* ---------------------------------------------------------------- */
+  return (
+    <div
+      className="min-h-screen bg-[#F8FAFC] text-[#0F172A]"
+      style={{ fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" }}
+    >
+      {/* Announcement bar */}
+      <div className="bg-[#0F172A] text-slate-200">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2 text-xs">
+          <p>
+            <span className="font-semibold text-amber-400">FREE insured shipping on orders ${FREE_SHIP_MIN}+</span>
+            <span className="text-slate-400"> · Delivery in {DELIVERY}</span>
+          </p>
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-white">
+            {SUPPORT_EMAIL}
+          </a>
         </div>
       </div>
 
-      {/* 2. STICKY MAIN HEADER */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-4">
-          {/* Brand Logo */}
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b border-slate-800 bg-[#0F172A] text-white">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-5">
+          <a href="#" className="shrink-0 text-lg font-extrabold tracking-[0.18em] sm:text-xl" style={serif}>
+            NEXORA <span className="text-amber-400">GLOBAL</span>
+          </a>
+          <div className="relative min-w-0 flex-1">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search smart gadgets"
+              aria-label="Search products"
+              className="w-full rounded-full border border-slate-700 bg-white py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+            <svg viewBox="0 0 20 20" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 fill-none stroke-slate-400" strokeWidth="2">
+              <circle cx="9" cy="9" r="6" />
+              <path d="M14 14l4 4" strokeLinecap="round" />
+            </svg>
+          </div>
           <button
             type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setSortBy('featured');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="flex items-center gap-2.5 text-left group shrink-0"
+            onClick={() => setOrdersOpen(true)}
+            className="hidden shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:block"
           >
-            <div className="w-10 h-10 rounded-xl bg-[#0F172A] flex items-center justify-center text-white font-black text-lg tracking-tighter shadow-md group-hover:bg-indigo-600 transition-colors">
-              NX
-            </div>
-            <div>
-              <div className="text-lg sm:text-xl font-black tracking-tight text-[#0F172A] leading-none">
-                NEXORA <span className="text-orange-500">GLOBAL</span>
-              </div>
-              <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mt-0.5">
-                International VIP Flagship
-              </div>
-            </div>
+            My Orders
           </button>
-
-          {/* Daraz-Style Wide Live Search Bar */}
-          <div className="order-3 md:order-2 w-full md:flex-1 max-w-2xl">
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="flex items-center w-full rounded-xl border-2 border-[#0F172A] bg-slate-50 focus-within:bg-white focus-within:border-orange-500 transition-all overflow-hidden shadow-xs"
-            >
-              <div className="pl-3.5 text-slate-400">
-                <Search className="w-4 h-4" />
-              </div>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search NEXORA GLOBAL flash deals, luxury essentials, gadgets..."
-                className="w-full px-3 py-2.5 text-sm bg-transparent text-[#0F172A] placeholder:text-slate-400 focus:outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="px-2 text-slate-400 hover:text-slate-700"
-                  aria-label="Clear search"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-              <button
-                type="submit"
-                className="bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm px-5 py-2.5 transition-colors shrink-0"
-              >
-                Search
-              </button>
-            </form>
-          </div>
-
-          {/* Account & Cart Controls */}
-          <div className="order-2 md:order-3 flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Country Quick Selector */}
-            <div className="hidden xl:flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
-              <Globe className="w-3.5 h-3.5 text-indigo-600" />
-              <select
-                value={selectedCountry}
-                onChange={(e) => setSelectedCountry(e.target.value)}
-                aria-label="Deliver to country"
-                className="bg-transparent focus:outline-none cursor-pointer pr-1"
-              >
-                {ALLOWED_COUNTRIES.map((country) => (
-                  <option key={country} value={country}>
-                    {country}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setInfoModal('account')}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-sm font-semibold text-[#0F172A] transition-colors"
-            >
-              <User className="w-4 h-4 text-indigo-600" />
-              <span className="hidden sm:inline">
-                {signedInUser ? signedInUser.split('@')[0] : 'Sign In / Account'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsCartOpen(true)}
-              className="relative flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition-all"
-            >
-              <ShoppingCart className="w-4 h-4 text-orange-400" />
-              <span>Cart</span>
-              <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-orange-500 text-white text-xs font-extrabold">
-                {cartCount}
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setSignInOpen(true)}
+            className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            {user ? "Account" : "Sign In"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="shrink-0 rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-[#0F172A] hover:bg-amber-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F172A]"
+          >
+            Cart ({count})
+          </button>
+        </div>
+        <div className="border-t border-slate-800 sm:hidden">
+          <button type="button" onClick={() => setOrdersOpen(true)} className="w-full px-4 py-2 text-left text-sm font-semibold text-slate-200">
+            My Orders / Track &amp; Return
+          </button>
         </div>
       </header>
 
-      {/* 3. HERO PROMO BANNER & TRUST STRIP */}
-      <section className="bg-[#F8FAFC] border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
-          <div className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-              {/* Left Promo Copy */}
-              <div className="lg:col-span-7 p-6 sm:p-10 space-y-5">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-extrabold uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-                  <span>Global VIP Event • Limited Stock</span>
-                </div>
-
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#0F172A] leading-[1.1]">
-                  Flash Deals{' '}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-indigo-600">
-                    Up To 50% OFF
-                  </span>
-                </h1>
-
-                <p className="text-slate-600 text-sm sm:text-base max-w-xl leading-relaxed">
-                  Direct-from-flagship luxury goods &amp; everyday innovations shipped to{' '}
-                  <strong className="text-[#0F172A]">{selectedCountry}</strong> in{' '}
-                  <strong className="text-[#0F172A]">7-12 business days</strong>. Enjoy
-                  FREE Insured Shipping on orders $50+.
-                </p>
-
-                {/* Amber Star Rating Social Proof */}
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <div className="flex items-center gap-1 text-amber-400">
-                    {[...Array(5)].map((_, idx) => (
-                      <Star key={idx} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                    ))}
-                  </div>
-                  <span className="text-sm font-bold text-[#0F172A]">4.9 / 5.0</span>
-                  <span className="text-xs text-slate-500">
-                    Trusted by 48,000+ verified international shoppers
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <a
-                    href="#catalog"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm shadow-md shadow-orange-500/20 transition-all"
-                  >
-                    <span>Shop Flash Deals</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTrackingResult(false);
-                      setInfoModal('track');
-                    }}
-                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition-all"
-                  >
-                    <Truck className="w-4 h-4" />
-                    <span>Track Live Shipment</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Dark Navy VIP Highlight Card */}
-              <div className="lg:col-span-5 bg-[#0F172A] text-white p-6 sm:p-10 h-full flex flex-col justify-between space-y-6">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                    <span className="text-xs font-bold uppercase tracking-widest text-amber-400">
-                      NEXORA VIP Guarantee
-                    </span>
-                    <span className="px-2.5 py-1 rounded-md bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold">
-                      7-12 Business Days
-                    </span>
-                  </div>
-
-                  <div className="space-y-3.5">
-                    <div className="flex items-start gap-3">
-                      <div className="p-2 rounded-lg bg-slate-800 text-emerald-400 shrink-0">
-                        <ShieldCheck className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="font-bold text-sm">100% Buyer Protection</div>
-                        <div className="text-xs text-slate-400">
-                          Full refund if item is not delivered or not as described.
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                      <div className="p-2 rounded-lg bg-slate-800 text-orange-400 shrink-0">
-                        <Truck className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="font-bold text-sm">7-12 Day Tracked Delivery</div>
-                        <div className="text-xs text-slate-400">
-                          End-to-end insured air freight to USA, Canada, UK &amp; Europe.
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                      <div className="p-2 rounded-lg bg-slate-800 text-indigo-400 shrink-0">
-                        <RotateCcw className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="font-bold text-sm">30-Day Easy Returns</div>
-                        <div className="text-xs text-slate-400">
-                          Hassle-free international return portal with instant RMA support.
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Supported Payment Method Badges */}
-                <div className="pt-4 border-t border-slate-800">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>256-Bit SSL Encrypted Global Checkout</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {PAYMENT_METHODS.map((pm) => (
-                      <span
-                        key={pm}
-                        className="px-2 py-1 rounded bg-slate-800/90 border border-slate-700 text-[11px] font-bold text-slate-200 tracking-tight"
-                      >
-                        {pm}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
+      {/* Hero */}
+      <section className="bg-[#0F172A] text-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-10 pt-8 lg:grid-cols-5 lg:items-center">
+          <div className="lg:col-span-2">
+            <h1 className="text-3xl font-bold leading-tight sm:text-4xl" style={serif}>
+              Smart gadgets, delivered to your door.
+            </h1>
+            <p className="mt-3 max-w-md text-base leading-relaxed text-slate-300">
+              Hand-picked devices shipped to the USA, Canada, the UK and five European countries in {DELIVERY}. Track every order and return items with a photo, right here.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href="#shop" className={btnGold}>
+                Shop all products
+              </a>
+              <button
+                type="button"
+                onClick={() => setOrdersOpen(true)}
+                className="inline-flex items-center justify-center rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                Track &amp; Return
+              </button>
+            </div>
+            <div className="mt-6">
+              <p className="mb-2 text-xs font-semibold text-slate-400">Pay your way</p>
+              <PayBadges small dark />
             </div>
           </div>
-
-          {/* Trust Badges Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-            <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center gap-3">
-              <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
-              <div>
-                <div className="text-xs font-extrabold text-[#0F172A]">
-                  100% Buyer Protection
-                </div>
-                <div className="text-[11px] text-slate-500">
-                  Verified authentic flagship inventory
-                </div>
-              </div>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center gap-3">
-              <Truck className="w-5 h-5 text-orange-500 shrink-0" />
-              <div>
-                <div className="text-xs font-extrabold text-[#0F172A]">
-                  7-12 Day Tracked Delivery
-                </div>
-                <div className="text-[11px] text-slate-500">
-                  FREE Insured Shipping on orders $50+
-                </div>
-              </div>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center gap-3">
-              <RotateCcw className="w-5 h-5 text-indigo-600 shrink-0" />
-              <div>
-                <div className="text-xs font-extrabold text-[#0F172A]">
-                  30-Day Easy Returns
-                </div>
-                <div className="text-[11px] text-slate-500">
-                  Dedicated 24/7 global customer care
-                </div>
-              </div>
-            </div>
+          <div className="grid grid-cols-3 gap-3 lg:col-span-3">
+            {featured.length > 0
+              ? featured.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => openDetail(p)}
+                    className="group overflow-hidden rounded-xl bg-white text-left text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  >
+                    <div className="aspect-square overflow-hidden bg-slate-100">
+                      {p.image ? (
+                        <img src={p.image} alt={p.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                      ) : null}
+                    </div>
+                    <div className="p-2.5">
+                      <p className="line-clamp-1 text-xs font-semibold">{p.name}</p>
+                      <p className="text-sm font-bold text-indigo-700">{money(p.price)}</p>
+                    </div>
+                  </button>
+                ))
+              : [0, 1, 2].map((i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-xl bg-slate-800" />)}
           </div>
         </div>
       </section>
 
-      {/* 4. PRODUCT CATALOG & FILTER/SORT BAR */}
-      <main id="catalog" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Filter & Sort Bar */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
-              <SlidersHorizontal className="w-4 h-4" />
+      {/* Service strip */}
+      <section className="border-b border-slate-200 bg-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-4 text-sm md:grid-cols-4">
+          {[
+            { icon: "🚚", t: `Delivery in ${DELIVERY}`, s: "USA, Canada, UK and Europe" },
+            { icon: "🛡️", t: "Free insured shipping", s: `On orders $${FREE_SHIP_MIN}+` },
+            { icon: "↩️", t: "Easy photo returns", s: "Start from My Orders" },
+            { icon: "🔒", t: "Secure payment", s: "Cards, wallets and Klarna" },
+          ].map((x) => (
+            <div key={x.t} className="flex items-center gap-3">
+              <span className="text-2xl" aria-hidden="true">
+                {x.icon}
+              </span>
+              <div>
+                <p className="font-semibold leading-tight">{x.t}</p>
+                <p className="text-xs text-slate-500">{x.s}</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-black text-[#0F172A]">
-                Flash Deals &amp; Flagship Collection
-              </h2>
-              <p className="text-xs text-slate-500">
-                Showing {filteredProducts.length}{' '}
-                {filteredProducts.length === 1 ? 'item' : 'items'} • Delivering to{' '}
-                <span className="font-semibold text-[#0F172A]">{selectedCountry}</span> in{' '}
-                <span className="font-semibold text-emerald-700">7-12 business days</span>
-              </p>
-            </div>
-          </div>
+          ))}
+        </div>
+      </section>
 
+      {/* Products */}
+      <main id="shop" className="mx-auto max-w-7xl px-4 py-8">
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-xl font-bold" style={serif}>
+              All products
+            </h2>
+            {!loading && !error && <p className="text-sm text-slate-500">{filtered.length} items</p>}
+          </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-slate-500 mr-1">Sort By:</span>
-            <button
-              type="button"
-              onClick={() => setSortBy('featured')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                sortBy === 'featured'
-                  ? 'bg-[#0F172A] text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+            {PRICE_FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setPriceKey(f.key)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  priceKey === f.key
+                    ? "border-indigo-600 bg-indigo-600 text-white"
+                    : "border-slate-300 bg-white text-slate-700 hover:border-indigo-400"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+            <select
+              aria-label="Sort products"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortKey)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
             >
-              Featured
-            </button>
-            <button
-              type="button"
-              onClick={() => setSortBy('price-asc')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                sortBy === 'price-asc'
-                  ? 'bg-[#0F172A] text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              Price: Low to High
-            </button>
-            <button
-              type="button"
-              onClick={() => setSortBy('price-desc')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                sortBy === 'price-desc'
-                  ? 'bg-[#0F172A] text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              Price: High to Low
-            </button>
+              <option value="featured">Sort: Featured</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+              <option value="rated">Top rated</option>
+            </select>
           </div>
         </div>
 
-        {/* Product Grid States */}
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[...Array(8)].map((_, i) => (
-              <div
-                key={i}
-                className="bg-white border border-slate-200 rounded-2xl overflow-hidden animate-pulse"
-              >
-                <div className="aspect-square bg-slate-200" />
-                <div className="p-4 space-y-3">
-                  <div className="h-4 bg-slate-200 rounded w-3/4" />
-                  <div className="h-4 bg-slate-200 rounded w-1/2" />
-                  <div className="h-6 bg-slate-200 rounded w-1/3" />
-                  <div className="grid grid-cols-2 gap-2 pt-2">
-                    <div className="h-9 bg-slate-200 rounded-xl" />
-                    <div className="h-9 bg-slate-200 rounded-xl" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : fetchError ? (
-          <div className="bg-white border border-red-200 rounded-2xl p-8 text-center max-w-lg mx-auto my-8">
-            <p className="text-red-600 font-bold text-base mb-2">
-              Catalog Synchronization Notice
-            </p>
-            <p className="text-slate-600 text-sm mb-4">{fetchError}</p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="px-5 py-2.5 rounded-xl bg-[#0F172A] text-white text-sm font-bold hover:bg-slate-800"
-            >
-              Retry Connection
-            </button>
-          </div>
-        ) : filteredProducts.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
-            <p className="text-lg font-bold text-[#0F172A] mb-1">No matching products</p>
-            <p className="text-sm text-slate-500 mb-4">
-              Try adjusting your search keywords to explore all NEXORA GLOBAL deals.
-            </p>
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="px-5 py-2.5 rounded-xl bg-orange-500 text-white text-sm font-bold hover:bg-orange-600"
-            >
-              Reset Search
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {filteredProducts.map((product) => (
-              <div
-                key={product.id}
-                className="group bg-white border border-slate-200/90 hover:border-orange-400 rounded-2xl overflow-hidden shadow-2xs hover:shadow-xl transition-all duration-200 flex flex-col"
-              >
-                {/* Clickable Image Container */}
-                <div
-                  onClick={() => openProductModal(product)}
-                  className="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer"
-                >
-                  <img
-                    src={product.mainImage}
-                    alt={product.name}
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = FALLBACK_IMAGE;
-                    }}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-
-                  {/* -50% OFF Badge */}
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-orange-500 text-white text-xs font-black tracking-wide shadow-sm">
-                    -50% OFF
-                  </span>
-
-                  {/* Photo Count Pill */}
-                  <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-[#0F172A]/85 backdrop-blur-xs text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs">
-                    <span>📷 {product.gallery.length} Photos</span>
-                  </span>
-                </div>
-
-                {/* Card Details */}
-                <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                  <div className="space-y-2">
-                    <h3
-                      onClick={() => openProductModal(product)}
-                      className="text-sm font-bold text-[#0F172A] group-hover:text-indigo-600 transition-colors line-clamp-2 cursor-pointer leading-snug min-h-[2.5rem]"
-                      title={product.name}
-                    >
-                      {product.name}
-                    </h3>
-
-                    {/* Star Rating + Sold/Review Count */}
-                    <div className="flex items-center gap-1.5 text-xs">
-                      <div className="flex items-center text-amber-400">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      </div>
-                      <span className="font-bold text-[#0F172A]">{product.rating}</span>
-                      <span className="text-slate-400">({product.reviewsCount})</span>
-                      <span className="text-slate-300">•</span>
-                      <span className="text-slate-500 font-medium">
-                        {product.soldCount} sold
-                      </span>
-                    </div>
-
-                    {/* Discounted Price + Strikethrough Original Price (2x) */}
-                    <div className="flex items-baseline gap-2 pt-0.5">
-                      <span className="text-xl font-black text-orange-600">
-                        ${product.price.toFixed(2)}
-                      </span>
-                      <span className="text-xs font-medium text-slate-400 line-through">
-                        ${product.originalPrice.toFixed(2)}
-                      </span>
-                    </div>
-
-                    <div className="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
-                      <Truck className="w-3 h-3 shrink-0" />
-                      <span>7-12 business days • Free shipping $50+</span>
-                    </div>
-                  </div>
-
-                  {/* Two Action Buttons: Add to Cart + Buy Now */}
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                    <button
-                      type="button"
-                      onClick={() => addToCart(product, 1, false)}
-                      className="px-2.5 py-2.5 rounded-xl border border-[#0F172A] text-[#0F172A] hover:bg-slate-100 text-xs font-extrabold transition-colors"
-                    >
-                      Add to Cart
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => addToCart(product, 1, true)}
-                      className="px-2.5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold shadow-xs transition-colors"
-                    >
-                      Buy Now
-                    </button>
-                  </div>
+        {loading && (
+          <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="animate-pulse overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div className="aspect-square bg-slate-100" />
+                <div className="space-y-2 p-3">
+                  <div className="h-3 w-4/5 rounded bg-slate-100" />
+                  <div className="h-3 w-1/3 rounded bg-slate-100" />
                 </div>
               </div>
             ))}
           </div>
         )}
-      </main>
 
-      {/* 5. FULL PRODUCT DETAIL MODAL (DARAZ PRODUCT PAGE EXPERIENCE) */}
-      {selectedProduct && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
-          onClick={() => setSelectedProduct(null)}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-5xl w-full overflow-hidden shadow-2xl border border-slate-200 my-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Top Bar */}
-            <div className="px-5 py-3.5 bg-[#0F172A] text-white flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold tracking-wide">
-                <Award className="w-4 h-4 text-amber-400" />
-                <span>NEXORA GLOBAL FLAGSHIP VERIFIED LISTING</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedProduct(null)}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
-                aria-label="Close product modal"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+        {!loading && error && (
+          <div className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center">
+            <p className="text-sm text-slate-600">{error}</p>
+            <button type="button" className={`${btnPrimary} mt-4`} onClick={() => setReloadKey((k) => k + 1)}>
+              Reload catalog
+            </button>
+          </div>
+        )}
 
-            {/* Two-Column Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* Left Column: Main Image + 4-6 Thumbnail Gallery */}
-              <div className="lg:col-span-6 p-5 sm:p-7 bg-[#F8FAFC] border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between">
-                <div className="relative aspect-square rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-xs">
-                  <img
-                    src={activeGalleryImage || selectedProduct.mainImage}
-                    alt={selectedProduct.name}
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = FALLBACK_IMAGE;
-                    }}
-                    className="w-full h-full object-cover"
-                  />
-                  <span className="absolute top-3 left-3 px-3 py-1 rounded-lg bg-orange-500 text-white text-xs font-black shadow-sm">
-                    -50% FLASH DEAL
-                  </span>
-                </div>
+        {!loading && !error && filtered.length === 0 && (
+          <p className="py-16 text-center text-slate-500">No products match your search and filters. Try a different word or price range.</p>
+        )}
 
-                {/* Clickable Thumbnail Strip */}
-                <div className="mt-4">
-                  <div className="text-xs font-bold text-slate-500 mb-2 flex items-center justify-between">
-                    <span>Product Gallery ({selectedProduct.gallery.length} Photos)</span>
-                    <span>Click thumbnail to inspect</span>
-                  </div>
-                  <div className="grid grid-cols-5 sm:grid-cols-6 gap-2">
-                    {selectedProduct.gallery.map((imgUrl, index) => {
-                      const isActive =
-                        (activeGalleryImage || selectedProduct.mainImage) === imgUrl;
-                      return (
-                        <button
-                          key={`${imgUrl}-${index}`}
-                          type="button"
-                          onClick={() => setActiveGalleryImage(imgUrl)}
-                          className={`aspect-square rounded-xl overflow-hidden border-2 transition-all bg-white ${
-                            isActive
-                              ? 'border-orange-500 ring-2 ring-orange-500/30 scale-[1.02]'
-                              : 'border-slate-200 opacity-75 hover:opacity-100'
-                          }`}
-                        >
-                          <img
-                            src={imgUrl}
-                            alt={`${selectedProduct.name} view ${index + 1}`}
-                            onError={(e) => {
-                              (e.currentTarget as HTMLImageElement).src = FALLBACK_IMAGE;
-                            }}
-                            className="w-full h-full object-cover"
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: Title, Rating, Price, Delivery Estimator, Actions, Specs */}
-              <div className="lg:col-span-6 p-5 sm:p-7 flex flex-col justify-between max-h-[85vh] overflow-y-auto space-y-5">
-                <div className="space-y-4">
-                  <h2 className="text-xl sm:text-2xl font-black text-[#0F172A] leading-snug">
-                    {selectedProduct.name}
-                  </h2>
-
-                  {/* Verified Star Rating */}
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <div className="flex items-center gap-0.5 text-amber-400">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                      ))}
+        {!loading && !error && filtered.length > 0 && (
+          <>
+            <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+              {filtered.slice(0, visible).map((p) => (
+                <article
+                  key={p.id}
+                  className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-indigo-300 hover:shadow-lg"
+                >
+                  <button
+                    type="button"
+                    onClick={() => openDetail(p)}
+                    className="block text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
+                    aria-label={`View ${p.name}`}
+                  >
+                    <div className="aspect-square overflow-hidden bg-slate-100">
+                      {p.image ? (
+                        <img
+                          src={p.image}
+                          alt={p.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          onError={(e) => {
+                            e.currentTarget.style.visibility = "hidden";
+                          }}
+                        />
+                      ) : null}
                     </div>
-                    <span className="font-extrabold text-[#0F172A]">
-                      {selectedProduct.rating}
-                    </span>
-                    <span className="text-indigo-600 font-semibold">
-                      ({selectedProduct.reviewsCount} Verified Reviews)
-                    </span>
-                    <span className="text-slate-300">|</span>
-                    <span className="text-slate-600 font-semibold">
-                      {selectedProduct.soldCount}+ Sold
-                    </span>
-                  </div>
-
-                  {/* Price + 50% OFF Badge */}
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between flex-wrap gap-3">
-                    <div>
-                      <div className="flex items-baseline gap-2.5">
-                        <span className="text-3xl font-black text-orange-600">
-                          ${selectedProduct.price.toFixed(2)}
-                        </span>
-                        <span className="text-base text-slate-400 line-through font-semibold">
-                          ${selectedProduct.originalPrice.toFixed(2)}
-                        </span>
+                    <div className="space-y-1.5 p-3">
+                      <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug">{p.name}</h3>
+                      <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                        <Stars value={p.rating} />
+                        <span>({p.reviews})</span>
                       </div>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Tax-inclusive VIP pricing • Instant digital receipt
+                      <p className="text-lg font-bold text-indigo-700">{money(p.price)}</p>
+                      <p className="text-xs font-medium text-emerald-700">
+                        {p.price >= FREE_SHIP_MIN ? "FREE insured shipping" : `Delivery in ${DELIVERY}`}
                       </p>
                     </div>
-                    <span className="px-3 py-1.5 rounded-xl bg-orange-500 text-white text-xs font-black uppercase tracking-wider">
-                      50% OFF APPLIED
-                    </span>
-                  </div>
-
-                  {/* Delivery Estimator to Selected Country */}
-                  <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5">
-                        <MapPin className="w-4 h-4 text-indigo-600" />
-                        <span>Deliver To:</span>
-                      </span>
-                      <select
-                        value={selectedCountry}
-                        onChange={(e) => setSelectedCountry(e.target.value)}
-                        className="text-xs font-bold bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-[#0F172A] focus:outline-none"
-                      >
-                        {ALLOWED_COUNTRIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="flex items-center justify-between text-xs text-slate-700 pt-1 border-t border-indigo-100">
-                      <span className="flex items-center gap-1.5 font-semibold">
-                        <Truck className="w-4 h-4 text-emerald-600" />
-                        <span>Estimated Delivery: 7-12 business days</span>
-                      </span>
-                      <span className="font-extrabold text-[#0F172A]">
-                        {selectedProduct.price * modalQty >= 50
-                          ? 'FREE Insured'
-                          : `$${(SHIPPING_RATES[selectedCountry] ?? 4.99).toFixed(2)}`}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500">
-                      FREE Insured Shipping on orders $50+ • Full parcel tracking included
-                    </p>
-                  </div>
-
-                  {/* Quantity Selector */}
-                  <div className="flex items-center gap-4">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                      Quantity:
-                    </span>
-                    <div className="inline-flex items-center border border-slate-300 rounded-xl bg-white overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={() => setModalQty((q) => Math.max(1, q - 1))}
-                        className="p-2.5 hover:bg-slate-100 text-slate-700 transition-colors"
-                        aria-label="Decrease quantity"
-                      >
-                        <Minus className="w-4 h-4" />
-                      </button>
-                      <span className="px-4 py-1.5 text-sm font-black text-[#0F172A] min-w-10 text-center">
-                        {modalQty}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setModalQty((q) => q + 1)}
-                        className="p-2.5 hover:bg-slate-100 text-slate-700 transition-colors"
-                        aria-label="Increase quantity"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Add to Cart & Buy Now Buttons */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  </button>
+                  <div className="mt-auto px-3 pb-3">
                     <button
                       type="button"
                       onClick={() => {
-                        addToCart(selectedProduct, modalQty, false);
-                        setSelectedProduct(null);
+                        addToCart(p.id);
+                        setToast("Added to cart");
                       }}
-                      className="py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
+                      className="w-full rounded-lg border border-indigo-600 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                     >
-                      <ShoppingCart className="w-4 h-4" />
-                      <span>Add to Cart</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => addToCart(selectedProduct, modalQty, true)}
-                      className="py-3.5 px-5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm shadow-md shadow-orange-500/20 transition-all flex items-center justify-center gap-2"
-                    >
-                      <span>Buy Now</span>
-                      <ChevronRight className="w-4 h-4" />
+                      Add to Cart
                     </button>
                   </div>
-
-                  {/* Full Scrollable Product Specifications / Description */}
-                  <div className="pt-4 border-t border-slate-200">
-                    <h3 className="text-xs font-black uppercase tracking-wider text-[#0F172A] mb-2">
-                      Product Specifications &amp; Description
-                    </h3>
-                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed whitespace-pre-line max-h-48 overflow-y-auto">
-                      {selectedProduct.description}
-                    </div>
-                  </div>
-                </div>
-              </div>
+                </article>
+              ))}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* 6. SLIDE-OVER CART & CHECKOUT DRAWER */}
-      {isCartOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex justify-end"
-          onClick={() => setIsCartOpen(false)}
-        >
-          <div
-            className="bg-white w-full max-w-lg h-full flex flex-col shadow-2xl border-l border-slate-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Drawer Header */}
-            <div className="px-5 py-4 bg-[#0F172A] text-white flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2.5">
-                <ShoppingCart className="w-5 h-5 text-orange-400" />
-                <h2 className="text-base font-black tracking-tight">
-                  Your VIP Cart ({cartCount})
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsCartOpen(false)}
-                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
-                aria-label="Close cart drawer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Live Free-Shipping Progress Bar */}
-            <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 shrink-0">
-              <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                {isFreeShipping ? (
-                  <span className="text-emerald-700 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <span>Congrats! You unlocked FREE Insured Shipping!</span>
-                  </span>
-                ) : (
-                  <span className="text-[#0F172A]">
-                    Add{' '}
-                    <span className="text-orange-600 font-black">
-                      ${amountToFreeShipping.toFixed(2)}
-                    </span>{' '}
-                    more for <span className="text-emerald-700">FREE Shipping</span>
-                  </span>
-                )}
-                <span className="text-slate-500">{Math.round(freeShippingProgress)}%</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-                <div
-                  className={`h-full transition-all duration-300 ${
-                    isFreeShipping ? 'bg-emerald-500' : 'bg-orange-500'
-                  }`}
-                  style={{ width: `${freeShippingProgress}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Drawer Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-6">
-              {cart.length === 0 ? (
-                <div className="text-center py-12 space-y-3">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-                    <ShoppingCart className="w-7 h-7" />
-                  </div>
-                  <p className="text-base font-bold text-[#0F172A]">Your cart is empty</p>
-                  <p className="text-xs text-slate-500 max-w-xs mx-auto">
-                    Explore our 50% OFF Flash Deals and qualify for FREE Insured Shipping on
-                    orders $50+.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsCartOpen(false)}
-                    className="px-5 py-2.5 rounded-xl bg-orange-500 text-white text-xs font-extrabold hover:bg-orange-600"
-                  >
-                    Continue Shopping
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {/* Cart Item List */}
-                  <div className="space-y-3">
-                    {cart.map(({ product, quantity }) => (
-                      <div
-                        key={product.id}
-                        className="flex gap-3.5 p-3 rounded-2xl border border-slate-200 bg-white"
-                      >
-                        <img
-                          src={product.mainImage}
-                          alt={product.name}
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = FALLBACK_IMAGE;
-                          }}
-                          className="w-18 h-18 rounded-xl object-cover bg-slate-100 shrink-0"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="text-xs font-bold text-[#0F172A] line-clamp-2">
-                              {product.name}
-                            </h4>
-                            <button
-                              type="button"
-                              onClick={() => removeFromCart(product.id)}
-                              className="text-slate-400 hover:text-red-600 p-1"
-                              aria-label="Remove item"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-
-                          <div className="flex items-center justify-between mt-2.5">
-                            <div className="inline-flex items-center border border-slate-200 rounded-lg bg-slate-50">
-                              <button
-                                type="button"
-                                onClick={() => updateCartQuantity(product.id, -1)}
-                                className="p-1.5 hover:bg-slate-200 text-slate-700"
-                                aria-label="Decrease item quantity"
-                              >
-                                <Minus className="w-3 h-3" />
-                              </button>
-                              <span className="px-2.5 text-xs font-extrabold text-[#0F172A]">
-                                {quantity}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => updateCartQuantity(product.id, 1)}
-                                className="p-1.5 hover:bg-slate-200 text-slate-700"
-                                aria-label="Increase item quantity"
-                              >
-                                <Plus className="w-3 h-3" />
-                              </button>
-                            </div>
-
-                            <span className="text-sm font-black text-orange-600">
-                              ${(product.price * quantity).toFixed(2)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Saved Address Quick-Select Chips */}
-                  {savedAddresses.length > 0 && (
-                    <div className="space-y-2">
-                      <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                        Saved Addresses (Quick Fill)
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {savedAddresses.map((addr) => (
-                          <button
-                            key={addr.id}
-                            type="button"
-                            onClick={() => applySavedAddress(addr)}
-                            className="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-bold flex items-center gap-1.5 transition-colors"
-                          >
-                            <MapPin className="w-3 h-3" />
-                            <span>
-                              {addr.fullName} • {addr.city}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Complete Shipping Form */}
-                  <form id="nx-checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-black uppercase tracking-wider text-[#0F172A]">
-                        International Shipping Destination
-                      </h3>
-                      <span className="text-[11px] font-semibold text-emerald-700">
-                        7-12 business days
-                      </span>
-                    </div>
-
-                    {formError && (
-                      <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
-                        {formError}
-                      </div>
-                    )}
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Destination Country *
-                      </label>
-                      <select
-                        value={selectedCountry}
-                        onChange={(e) => setSelectedCountry(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-[#0F172A] focus:outline-none focus:border-indigo-600"
-                      >
-                        {ALLOWED_COUNTRIES.map((country) => (
-                          <option key={country} value={country}>
-                            {country} — ${SHIPPING_RATES[country].toFixed(2)} (FREE $50+)
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                          Full Name *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={fullName}
-                          onChange={(e) => setFullName(e.target.value)}
-                          placeholder="Alex Morgan"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                          Email for Tracking &amp; Receipt *
-                        </label>
-                        <input
-                          type="email"
-                          required
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="alex@example.com"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Street Address &amp; Apt/Suite *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={street}
-                        onChange={(e) => setStreet(e.target.value)}
-                        placeholder="742 Evergreen Terrace, Apt 4B"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2.5">
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                          City *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={city}
-                          onChange={(e) => setCity(e.target.value)}
-                          placeholder="New York"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                          State / Province
-                        </label>
-                        <input
-                          type="text"
-                          value={stateRegion}
-                          onChange={(e) => setStateRegion(e.target.value)}
-                          placeholder="NY"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                          Postal / ZIP *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={zip}
-                          onChange={(e) => setZip(e.target.value)}
-                          placeholder="10001"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                        Phone Number (For Courier SMS Updates)
-                      </label>
-                      <input
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+1 (555) 234-5678"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"
-                      />
-                    </div>
-                  </form>
-                </>
-              )}
-            </div>
-
-            {/* Drawer Footer Summary & Checkout Button */}
-            {cart.length > 0 && (
-              <div className="p-5 bg-slate-50 border-t border-slate-200 space-y-3 shrink-0">
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex justify-between text-slate-600">
-                    <span>Subtotal ({cartCount} items)</span>
-                    <span className="font-bold text-[#0F172A]">${subtotal.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between text-slate-600">
-                    <span>Insured Shipping (7-12 business days)</span>
-                    <span className="font-bold text-emerald-700">
-                      {shippingCost === 0 ? 'FREE ($0.00)' : `$${shippingCost.toFixed(2)}`}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-base font-black text-[#0F172A] pt-2 border-t border-slate-200">
-                    <span>Total Due</span>
-                    <span className="text-orange-600">${total.toFixed(2)}</span>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  form="nx-checkout-form"
-                  className="w-full py-3.5 px-5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-sm shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2"
-                >
-                  <Lock className="w-4 h-4" />
-                  <span>Proceed to Secure Payment (${total.toFixed(2)})</span>
+            {visible < filtered.length && (
+              <div className="mt-8 text-center">
+                <button type="button" className={btnPrimary} onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+                  Show more products
                 </button>
               </div>
             )}
+          </>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="mt-10 bg-[#0F172A] text-slate-300">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-3">
+          <div>
+            <p className="text-lg font-extrabold tracking-[0.18em] text-white" style={serif}>
+              NEXORA <span className="text-amber-400">GLOBAL</span>
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-400">
+              Smart gadgets with delivery in {DELIVERY}. FREE insured shipping on orders ${FREE_SHIP_MIN}+.
+            </p>
+            <p className="mt-3 text-sm">
+              Support:{" "}
+              <a className="font-semibold text-amber-400 underline" href={`mailto:${SUPPORT_EMAIL}`}>
+                {SUPPORT_EMAIL}
+              </a>
+            </p>
+            <p className="mt-1 text-xs text-slate-500">nexora-shop-us.vercel.app</p>
           </div>
+          <nav aria-label="Customer care">
+            <p className="text-sm font-bold text-white">Customer care</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li>
+                <button type="button" className="hover:text-white hover:underline" onClick={() => setOrdersOpen(true)}>
+                  My Orders / Track &amp; Return
+                </button>
+              </li>
+              <li>
+                <button type="button" className="hover:text-white hover:underline" onClick={() => setInfo("return")}>
+                  Easy Return policy
+                </button>
+              </li>
+              <li>
+                <button type="button" className="hover:text-white hover:underline" onClick={() => setInfo("shipping")}>
+                  Shipping Policy
+                </button>
+              </li>
+              <li>
+                <button type="button" className="hover:text-white hover:underline" onClick={() => setInfo("privacy")}>
+                  Privacy Policy
+                </button>
+              </li>
+              <li>
+                <button type="button" className="hover:text-white hover:underline" onClick={() => setInfo("terms")}>
+                  Terms of Service
+                </button>
+              </li>
+            </ul>
+          </nav>
+          <div>
+            <p className="text-sm font-bold text-white">We ship to</p>
+            <ul className="mt-3 space-y-1 text-sm">
+              {COUNTRIES.map((c) => (
+                <li key={c.label} className="flex justify-between gap-4 sm:max-w-xs">
+                  <span>{c.label}</span>
+                  <span className="font-semibold text-white">{money(c.rate)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4">
+              <PayBadges small dark />
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-slate-800 py-4 text-center text-xs text-slate-500">© 2026 NEXORA GLOBAL. All rights reserved.</div>
+      </footer>
+
+      {/* Toast */}
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-5 left-1/2 z-[70] max-w-[90vw] -translate-x-1/2 rounded-full bg-[#0F172A] px-5 py-2.5 text-center text-sm font-semibold text-white shadow-xl"
+        >
+          {toast}
         </div>
       )}
 
-      {/* 7. COMPLETE DARAZ/AMAZON-STYLE MULTI-COLUMN FOOTER */}
-      <footer className="bg-[#0F172A] text-slate-300 border-t border-slate-800 mt-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {/* Column 1: Brand & Contact */}
-            <div className="space-y-3">
-              <div className="text-xl font-black tracking-tight text-white">
-                NEXORA <span className="text-orange-500">GLOBAL</span>
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Premier international e-commerce flagship bringing curated luxury and
-                high-demand innovations directly to your doorstep in 7-12 business days.
-              </p>
-              <div className="pt-1 space-y-1.5 text-xs">
-                <a
-                  href="mailto:nexora.usa.help@gmail.com"
-                  className="flex items-center gap-2 text-amber-400 hover:underline font-semibold"
-                >
-                  <Mail className="w-4 h-4" />
-                  <span>nexora.usa.help@gmail.com</span>
-                </a>
-                <p className="text-slate-400">24/7 VIP Customer Support Desk</p>
-              </div>
-            </div>
-
-            {/* Column 2: Customer Care Modals */}
+      {/* Product detail modal */}
+      {detail && (
+        <Modal onClose={() => setDetail(null)} size="lg" label={detail.name}>
+          <div className="grid gap-6 p-4 sm:p-6 md:grid-cols-2">
             <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-white mb-3.5">
-                Customer Care
-              </h3>
-              <ul className="space-y-2.5 text-xs">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTrackingResult(false);
-                      setInfoModal('track');
-                    }}
-                    className="hover:text-orange-400 transition-colors"
-                  >
-                    Track Order (Live Parcel Lookup)
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setReturnSubmitted(false);
-                      setInfoModal('return');
-                    }}
-                    className="hover:text-orange-400 transition-colors"
-                  >
-                    Easy Return Portal (30-Day Guarantee)
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setInfoModal('shipping')}
-                    className="hover:text-orange-400 transition-colors"
-                  >
-                    Shipping Policy (7-12 Business Days)
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setInfoModal('refund')}
-                    className="hover:text-orange-400 transition-colors"
-                  >
-                    Refund &amp; Buyer Protection Policy
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setInfoModal('privacy')}
-                    className="hover:text-orange-400 transition-colors"
-                  >
-                    Privacy Policy
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setInfoModal('terms')}
-                    className="hover:text-orange-400 transition-colors"
-                  >
-                    Terms of Service
-                  </button>
-                </li>
-              </ul>
+              <div className="aspect-square overflow-hidden rounded-xl bg-slate-100">
+                {activeImg ? <img src={activeImg} alt={detail.name} className="h-full w-full object-cover" /> : null}
+              </div>
+              {detail.gallery.length > 1 && (
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {detail.gallery.map((g, i) => (
+                    <button
+                      key={`${g}-${i}`}
+                      type="button"
+                      onClick={() => setActiveImg(g)}
+                      aria-label={`Show photo ${i + 1}`}
+                      className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                        activeImg === g ? "border-indigo-600" : "border-transparent hover:border-slate-300"
+                      }`}
+                    >
+                      <img src={g} alt="" className="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-
-            {/* Column 3: Supported Countries & Rates */}
-            <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-white mb-3.5">
-                Supported Countries (7-12 Business Days)
-              </h3>
-              <ul className="space-y-1.5 text-xs text-slate-400">
-                {ALLOWED_COUNTRIES.map((country) => (
-                  <li key={country} className="flex items-center justify-between">
-                    <span>{country}</span>
-                    <span className="text-slate-200 font-semibold">
-                      ${SHIPPING_RATES[country].toFixed(2)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-[11px] text-emerald-400 font-semibold mt-2">
-                FREE Insured Shipping on orders $50+
+            <div className="flex flex-col">
+              <h2 className="pr-10 text-2xl font-bold leading-snug" style={serif}>
+                {detail.name}
+              </h2>
+              <div className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+                <Stars value={detail.rating} />
+                <span className="font-semibold">{detail.rating.toFixed(1)}</span>
+                <span>({detail.reviews} reviews)</span>
+              </div>
+              <p className="mt-3 text-3xl font-bold text-indigo-700">{money(detail.price)}</p>
+              <p className="mt-1 text-sm font-medium text-emerald-700">
+                {detail.price * detailQty >= FREE_SHIP_MIN ? "FREE insured shipping" : `FREE insured shipping on orders $${FREE_SHIP_MIN}+`} · Delivery in {DELIVERY}
               </p>
-            </div>
+              <div className="mt-4 max-h-44 overflow-y-auto text-sm leading-relaxed text-slate-700">
+                {detail.description || "A premium smart gadget from the NEXORA GLOBAL collection."}
+              </div>
 
-            {/* Column 4: Verified Payment Icons */}
-            <div className="space-y-3">
-              <h3 className="text-xs font-black uppercase tracking-wider text-white mb-3.5">
-                Accepted Payment Methods
-              </h3>
-              <div className="flex flex-wrap gap-1.5">
-                {PAYMENT_METHODS.map((method) => (
-                  <span
-                    key={method}
-                    className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-100 flex items-center gap-1"
+              <div className="mt-5 flex items-center gap-3">
+                <span className="text-sm font-semibold">Quantity</span>
+                <div className="inline-flex items-center rounded-lg border border-slate-300">
+                  <button
+                    type="button"
+                    onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
+                    aria-label="Decrease quantity"
+                    className="h-9 w-9 text-lg leading-none hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                   >
-                    <CreditCard className="w-3 h-3 text-orange-400" />
-                    <span>{method}</span>
+                    -
+                  </button>
+                  <span className="w-10 text-center text-sm font-semibold" aria-live="polite">
+                    {detailQty}
                   </span>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setDetailQty((q) => Math.min(99, q + 1))}
+                    aria-label="Increase quantity"
+                    className="h-9 w-9 text-lg leading-none hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
-              <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/80 text-[11px] text-slate-400">
-                All transactions are encrypted and backed by NEXORA GLOBAL 100% Buyer
-                Protection.
+
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  className={btnPrimary}
+                  onClick={() => {
+                    addToCart(detail.id, detailQty);
+                    setToast("Added to cart");
+                  }}
+                >
+                  Add to Cart
+                </button>
+                <button
+                  type="button"
+                  className={btnGold}
+                  onClick={() => {
+                    addToCart(detail.id, detailQty);
+                    setDetail(null);
+                    setCartOpen(true);
+                  }}
+                >
+                  Buy Now
+                </button>
+              </div>
+              <div className="mt-5">
+                <PayBadges small />
               </div>
             </div>
           </div>
+        </Modal>
+      )}
 
-          <div className="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-            <p>© 2026 NEXORA GLOBAL. All rights reserved.</p>
-            <p>Insured International Delivery • 7-12 Business Days • Free Shipping $50+</p>
-          </div>
-        </div>
-      </footer>
-
-      {/* 8. CUSTOMER CARE, TRACKING, RETURN & ACCOUNT MODALS */}
-      {infoModal && (
+      {/* Cart drawer */}
+      {cartOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setInfoModal(null)}
+          className="fixed inset-0 z-50 flex justify-end bg-[#0F172A]/60 backdrop-blur-sm"
+          onClick={() => setCartOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Shopping cart"
         >
-          <div
-            className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-lg font-black text-[#0F172A]">
-                {infoModal === 'track' && 'Track Your NEXORA Order'}
-                {infoModal === 'return' && 'Easy 30-Day Return Portal'}
-                {infoModal === 'shipping' && 'Shipping Policy'}
-                {infoModal === 'refund' && 'Refund & Buyer Protection Policy'}
-                {infoModal === 'privacy' && 'Privacy Policy'}
-                {infoModal === 'terms' && 'Terms of Service'}
-                {infoModal === 'account' && 'NEXORA VIP Account'}
-              </h3>
+          <aside className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <h2 className="text-lg font-bold">Your cart ({count})</h2>
               <button
                 type="button"
-                onClick={() => setInfoModal(null)}
-                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
+                onClick={() => setCartOpen(false)}
+                aria-label="Close cart"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-lg hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
-                <X className="w-4 h-4" />
+                ×
               </button>
             </div>
 
-            {infoModal === 'track' && (
-              <div className="space-y-4">
-                <p className="text-xs text-slate-600">
-                  Enter your NEXORA Tracking ID or Order Email to inspect live insured
-                  transit milestones (standard transit: 7-12 business days).
-                </p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (trackingInput.trim()) {
-                      setTrackingResult(true);
-                    }
-                  }}
-                  className="flex gap-2"
-                >
-                  <input
-                    type="text"
-                    required
-                    value={trackingInput}
-                    onChange={(e) => setTrackingInput(e.target.value)}
-                    placeholder="e.g. NX-884920-US"
-                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-indigo-600"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold"
-                  >
-                    Track
+            <div className="flex-1 overflow-y-auto">
+              {lines.length === 0 ? (
+                <div className="px-5 py-16 text-center">
+                  <p className="text-slate-600">Your cart is empty.</p>
+                  <button type="button" className={`${btnPrimary} mt-4`} onClick={() => setCartOpen(false)}>
+                    Browse products
                   </button>
-                </form>
-
-                {trackingResult && (
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-black text-[#0F172A]">
-                        ID: {trackingInput.toUpperCase()}
-                      </span>
-                      <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
-                        In Insured Transit
-                      </span>
+                </div>
+              ) : (
+                <form onSubmit={handleCheckout} className="space-y-6 px-5 py-4">
+                  <div className="rounded-xl bg-slate-50 p-3">
+                    <p className="text-xs font-semibold text-slate-700">
+                      {freeShip
+                        ? "You unlocked FREE insured shipping."
+                        : `Add ${money(FREE_SHIP_MIN - subtotal)} more for FREE insured shipping.`}
+                    </p>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
+                      <div className="h-full rounded-full bg-amber-400 transition-all" style={{ width: `${progress}%` }} />
                     </div>
-                    <p className="text-slate-600">
-                      • Customs &amp; Export Clearance Completed — Dispatched to{' '}
-                      <strong>{selectedCountry}</strong>
-                    </p>
-                    <p className="text-slate-600">
-                      • Estimated Arrival: <strong>7-12 business days</strong> from dispatch
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      Need priority assistance? Email nexora.usa.help@gmail.com
-                    </p>
                   </div>
-                )}
-              </div>
-            )}
 
-            {infoModal === 'return' && (
-              <div className="space-y-4">
-                {returnSubmitted ? (
-                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-2 text-xs">
-                    <div className="font-black text-sm flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      <span>Return Request Registered</span>
-                    </div>
-                    <p>
-                      Our 24/7 support team (nexora.usa.help@gmail.com) will send your
-                      prepaid return instructions within 12 hours.
-                    </p>
-                  </div>
-                ) : (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      setReturnSubmitted(true);
-                    }}
-                    className="space-y-3 text-xs"
-                  >
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">
-                        Order ID / Receipt Email *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={returnOrderInput}
-                        onChange={(e) => setReturnOrderInput(e.target.value)}
-                        placeholder="Order # or email used at checkout"
-                        className="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-600"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">
-                        Reason for Return
-                      </label>
-                      <select
-                        value={returnReason}
-                        onChange={(e) => setReturnReason(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-indigo-600"
-                      >
-                        <option>Wrong size / fit</option>
-                        <option>Arrived damaged in transit</option>
-                        <option>Changed my mind (30-Day Easy Return)</option>
-                        <option>Other inquiry</option>
+                  <ul className="divide-y divide-slate-100">
+                    {lines.map(({ product, qty }) => (
+                      <li key={product.id} className="flex gap-3 py-3">
+                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                          {product.image ? <img src={product.image} alt="" className="h-full w-full object-cover" /> : null}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="line-clamp-2 text-sm font-semibold leading-snug">{product.name}</p>
+                          <p className="mt-0.5 text-sm text-indigo-700">{money(product.price)}</p>
+                          <div className="mt-2 inline-flex items-center rounded-lg border border-slate-300">
+                            <button
+                              type="button"
+                              onClick={() => changeQty(product.id, -1)}
+                              aria-label={`Decrease quantity of ${product.name}`}
+                              className="h-8 w-8 text-lg leading-none hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                            >
+                              -
+                            </button>
+                            <span className="w-8 text-center text-sm font-semibold" aria-live="polite">
+                              {qty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => changeQty(product.id, 1)}
+                              aria-label={`Increase quantity of ${product.name}`}
+                              className="h-8 w-8 text-lg leading-none hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                        <p className="text-sm font-bold">{money(product.price * qty)}</p>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <section>
+                    <h3 className="text-sm font-bold">Shipping address</h3>
+                    {saved.length > 0 && (
+                      <div className="mt-2">
+                        <p className="text-xs text-slate-500">Saved addresses</p>
+                        <div className="mt-1.5 flex flex-wrap gap-2">
+                          {saved.map((s, i) => (
+                            <button
+                              key={`${s.address}-${s.zip}-${i}`}
+                              type="button"
+                              onClick={() => setAddr(s)}
+                              className="max-w-full truncate rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                            >
+                              {s.fullName || "Address"} · {s.city || s.country}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      <input className={`${inputCls} col-span-2`} required placeholder="Full name" autoComplete="name" value={addr.fullName} onChange={(e) => setField("fullName", e.target.value)} />
+                      <input className={inputCls} required type="email" placeholder="Email" autoComplete="email" value={addr.email} onChange={(e) => setField("email", e.target.value)} />
+                      <input className={inputCls} required type="tel" placeholder="Phone" autoComplete="tel" value={addr.phone} onChange={(e) => setField("phone", e.target.value)} />
+                      <select className={`${inputCls} col-span-2`} required aria-label="Country" value={addr.country} onChange={(e) => setField("country", e.target.value)}>
+                        {COUNTRIES.map((c) => (
+                          <option key={c.label} value={c.label}>
+                            {c.label} - {money(c.rate)}
+                          </option>
+                        ))}
                       </select>
+                      <input className={`${inputCls} col-span-2`} required placeholder="Street address" autoComplete="street-address" value={addr.address} onChange={(e) => setField("address", e.target.value)} />
+                      <input className={inputCls} required placeholder="City" autoComplete="address-level2" value={addr.city} onChange={(e) => setField("city", e.target.value)} />
+                      <input className={inputCls} required placeholder="State / Region" autoComplete="address-level1" value={addr.state} onChange={(e) => setField("state", e.target.value)} />
+                      <input className={`${inputCls} col-span-2`} required placeholder="ZIP / Postal code" autoComplete="postal-code" value={addr.zip} onChange={(e) => setField("zip", e.target.value)} />
                     </div>
-                    <div>
-                      <label className="block font-bold text-slate-700 mb-1">
-                        Upload Item Photo (Optional)
-                      </label>
-                      <label className="flex items-center justify-center gap-2 p-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-indigo-500 cursor-pointer bg-slate-50 text-slate-600 font-semibold">
-                        <Camera className="w-4 h-4 text-indigo-600" />
-                        <span>
-                          {returnPhotoName
-                            ? returnPhotoName
-                            : 'Click to attach photo (JPG, PNG)'}
-                        </span>
-                        <Upload className="w-3.5 h-3.5" />
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            setReturnPhotoName(file ? file.name : '');
-                          }}
-                        />
-                      </label>
+                  </section>
+
+                  <section className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Subtotal</span>
+                      <span className="font-semibold">{money(subtotal)}</span>
                     </div>
-                    <button
-                      type="submit"
-                      className="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold"
-                    >
-                      Submit Easy Return Request
+                    <div className="flex justify-between">
+                      <span className="text-slate-600">Shipping ({DELIVERY})</span>
+                      <span className={`font-semibold ${freeShip ? "text-emerald-600" : ""}`}>{freeShip ? "FREE" : money(shipping)}</span>
+                    </div>
+                    <div className="flex justify-between border-t border-slate-200 pt-2 text-base">
+                      <span className="font-bold">Total</span>
+                      <span className="font-bold text-indigo-700">{money(total)}</span>
+                    </div>
+                  </section>
+
+                  <div>
+                    <button type="submit" className={`${btnGold} w-full py-3.5 text-base`}>
+                      Secure checkout · {money(total)}
                     </button>
-                  </form>
-                )}
-              </div>
-            )}
-
-            {infoModal === 'shipping' && (
-              <div className="space-y-2.5 text-xs text-slate-600 leading-relaxed">
-                <p>
-                  All NEXORA GLOBAL orders ship via insured air priority with end-to-end
-                  tracking. Standard delivery time across all supported regions is{' '}
-                  <strong className="text-[#0F172A]">7-12 business days</strong>.
-                </p>
-                <p>
-                  <strong className="text-[#0F172A]">
-                    FREE Insured Shipping on orders $50+.
-                  </strong>{' '}
-                  For orders under $50, flat-rate insured shipping applies: USA ($4.99),
-                  Canada ($6.99), UK ($5.99), Germany ($5.99), France ($5.99), Italy
-                  ($5.99), Spain ($5.99), Netherlands ($5.99).
-                </p>
-              </div>
-            )}
-
-            {infoModal === 'refund' && (
-              <div className="space-y-2.5 text-xs text-slate-600 leading-relaxed">
-                <p>
-                  Every order is protected by our{' '}
-                  <strong className="text-[#0F172A]">
-                    30-Day Easy Returns &amp; 100% Buyer Protection
-                  </strong>
-                  . If your item arrives damaged, defective, or does not arrive within the
-                  insured delivery window, you qualify for a full refund or free
-                  replacement.
-                </p>
-                <p>
-                  Contact <strong className="text-[#0F172A]">nexora.usa.help@gmail.com</strong>{' '}
-                  anytime for 24/7 resolution.
-                </p>
-              </div>
-            )}
-
-            {infoModal === 'privacy' && (
-              <div className="space-y-2.5 text-xs text-slate-600 leading-relaxed">
-                <p>
-                  NEXORA GLOBAL respects your privacy. Saved shipping addresses are stored
-                  locally in your browser (<code>nx_addrs</code>) for convenience and are
-                  only transmitted securely during checkout to fulfill your order.
-                </p>
-                <p>We never sell or rent customer information to third parties.</p>
-              </div>
-            )}
-
-            {infoModal === 'terms' && (
-              <div className="space-y-2.5 text-xs text-slate-600 leading-relaxed">
-                <p>
-                  By placing an order on NEXORA GLOBAL, you agree to our insured
-                  international fulfillment terms (7-12 business days estimated transit)
-                  and 30-day return guidelines.
-                </p>
-                <p>
-                  All promotional 50% OFF flash pricing is valid while live inventory lasts.
-                </p>
-              </div>
-            )}
-
-            {infoModal === 'account' && (
-              <div className="space-y-4 text-xs">
-                {signedInUser ? (
-                  <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 space-y-3">
-                    <p className="font-bold text-[#0F172A]">
-                      Signed in as {signedInUser}
+                    <p className="mt-2 text-center text-xs text-slate-500">
+                      Your order is saved in My Orders. Payment opens in a new tab on our secure partner page.
                     </p>
-                    <p className="text-slate-600">
-                      VIP Tier Active • Free Insured Shipping on $50+ orders unlocked.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setSignedInUser(null)}
-                      className="px-4 py-2 rounded-xl bg-slate-800 text-white font-bold"
-                    >
-                      Sign Out
-                    </button>
+                    <div className="mt-3 flex justify-center">
+                      <PayBadges small />
+                    </div>
                   </div>
+                </form>
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* My Orders / Track & Return */}
+      {ordersOpen && (
+        <Modal onClose={() => setOrdersOpen(false)} size="md" label="My orders, track and return">
+          <div className="p-5 sm:p-6">
+            <h2 className="pr-10 text-xl font-bold" style={serif}>
+              My Orders / Track &amp; Return
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">Orders placed on this device appear here. Search by order ID or email.</p>
+            <input
+              className={`${inputCls} mt-4`}
+              placeholder="Search by order ID (NX-10482) or email"
+              aria-label="Search orders"
+              value={orderSearch}
+              onChange={(e) => setOrderSearch(e.target.value)}
+            />
+
+            {shownOrders.length === 0 ? (
+              <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-600">
+                {orders.length === 0 ? (
+                  <p>You have no orders on this device yet. Orders appear here as soon as you check out.</p>
                 ) : (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (accountEmail.trim()) {
-                        setSignedInUser(accountEmail.trim());
-                        setInfoModal(null);
-                      }
-                    }}
-                    className="space-y-3"
-                  >
-                    <p className="text-slate-600">
-                      Sign in with your email to sync your VIP flash deal alerts and saved
-                      addresses.
-                    </p>
-                    <input
-                      type="email"
-                      required
-                      value={accountEmail}
-                      onChange={(e) => setAccountEmail(e.target.value)}
-                      placeholder="Enter your email address"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-600"
-                    />
-                    <button
-                      type="submit"
-                      className="w-full py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold"
-                    >
-                      Continue to VIP Account
-                    </button>
-                  </form>
+                  <p>No order on this device matches that ID or email.</p>
                 )}
+                <p className="mt-2">
+                  Ordered on another device? Email{" "}
+                  <a className="font-semibold text-indigo-700 underline" href={`mailto:${SUPPORT_EMAIL}`}>
+                    {SUPPORT_EMAIL}
+                  </a>{" "}
+                  with your order ID.
+                </p>
               </div>
+            ) : (
+              <ul className="mt-5 space-y-5">
+                {shownOrders.map((o) => {
+                  const returned = o.status === STATUS_RETURN;
+                  return (
+                    <li key={o.id} className="rounded-xl border border-slate-200 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <p className="text-base font-bold">{o.id}</p>
+                          <p className="text-xs text-slate-500">
+                            Placed {o.date} · {o.country}
+                          </p>
+                        </div>
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                            returned ? "bg-amber-100 text-amber-800" : "bg-indigo-50 text-indigo-800"
+                          }`}
+                        >
+                          {o.status}
+                        </span>
+                      </div>
+
+                      <div className="mt-4">
+                        <Tracker stage={o.stage} />
+                      </div>
+
+                      <ul className="mt-4 divide-y divide-slate-100 border-t border-slate-100">
+                        {o.items.map((it, i) => (
+                          <li key={`${it.name}-${i}`} className="flex items-center gap-3 py-2">
+                            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                              {it.image ? <img src={it.image} alt="" className="h-full w-full object-cover" /> : null}
+                            </div>
+                            <p className="line-clamp-2 min-w-0 flex-1 text-sm">{it.name}</p>
+                            <p className="text-xs text-slate-500">x{it.qty}</p>
+                            <p className="text-sm font-semibold">{money(it.price * it.qty)}</p>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                        <div className="text-sm">
+                          <p className="text-slate-600">
+                            Shipping {o.shipping === 0 ? "FREE" : money(o.shipping)} · Total{" "}
+                            <span className="font-bold text-indigo-700">{money(o.total)}</span>
+                          </p>
+                          <p className="text-xs text-slate-500">Ships to {o.address}</p>
+                        </div>
+                        {returned ? (
+                          <p className="max-w-[16rem] text-xs text-amber-800">
+                            Reason: {o.returnInfo ? o.returnInfo.reason : "Return requested"}. A prepaid label was sent to {o.email}.
+                          </p>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openReturn(o)}
+                            className="rounded-lg border border-indigo-600 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-600 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                          >
+                            Return / Refund Item
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
-        </div>
+        </Modal>
+      )}
+
+      {/* Return form */}
+      {returnFor && (
+        <Modal onClose={() => setReturnFor(null)} label="Return or refund item" layer={55}>
+          <form onSubmit={submitReturn} className="p-6">
+            <h2 className="pr-10 text-xl font-bold" style={serif}>
+              Return / Refund Item
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">Order {returnFor.id}</p>
+
+            <label className="mt-4 block text-sm font-semibold" htmlFor="nx-ret-reason">
+              Reason for return
+            </label>
+            <select id="nx-ret-reason" className={`${inputCls} mt-1`} value={retReason} onChange={(e) => setRetReason(e.target.value)}>
+              {RETURN_REASONS.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+
+            <label className="mt-4 block text-sm font-semibold" htmlFor="nx-ret-note">
+              Details (optional)
+            </label>
+            <textarea
+              id="nx-ret-note"
+              rows={3}
+              className={`${inputCls} mt-1`}
+              placeholder="Tell us what happened"
+              value={retNote}
+              onChange={(e) => setRetNote(e.target.value)}
+            />
+
+            <label className="mt-4 block text-sm font-semibold" htmlFor="nx-ret-photo">
+              Upload a photo of the item
+            </label>
+            <input
+              id="nx-ret-photo"
+              type="file"
+              accept="image/*"
+              onChange={handlePhoto}
+              className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+            />
+            {retPhoto && (
+              <div className="mt-3 flex items-center gap-3">
+                <img src={retPhoto} alt="Return photo preview" className="h-24 w-24 rounded-lg border border-slate-200 object-cover" />
+                <p className="min-w-0 truncate text-xs text-slate-500">{retPhotoName}</p>
+              </div>
+            )}
+            {retError && (
+              <p className="mt-3 text-sm text-red-600" role="alert">
+                {retError}
+              </p>
+            )}
+
+            <button type="submit" className={`${btnPrimary} mt-6 w-full`}>
+              Submit return request
+            </button>
+          </form>
+        </Modal>
+      )}
+
+      {/* Sign in modal */}
+      {signInOpen && (
+        <Modal onClose={() => setSignInOpen(false)} label="Sign in">
+          <div className="p-6">
+            <h2 className="pr-10 text-xl font-bold" style={serif}>
+              {user ? "Your account" : "Sign in"}
+            </h2>
+            {user ? (
+              <div className="mt-4 space-y-4">
+                <p className="text-sm text-slate-600">
+                  Signed in as <span className="font-semibold text-slate-900">{user}</span>
+                </p>
+                <button
+                  type="button"
+                  className={`${btnPrimary} w-full`}
+                  onClick={() => {
+                    setSignInOpen(false);
+                    setOrderSearch(user);
+                    setOrdersOpen(true);
+                  }}
+                >
+                  View my orders
+                </button>
+                <button
+                  type="button"
+                  className="w-full rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  onClick={handleSignOut}
+                >
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSignIn} className="mt-4 space-y-3">
+                <p className="text-sm text-slate-600">Enter your email to speed up checkout and find your orders.</p>
+                <input className={inputCls} type="email" required placeholder="Email" autoComplete="email" value={signInEmail} onChange={(e) => setSignInEmail(e.target.value)} />
+                <button type="submit" className={`${btnPrimary} w-full`}>
+                  Sign in
+                </button>
+              </form>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {/* Policy modals */}
+      {info !== null && (
+        <Modal onClose={() => setInfo(null)} label={INFO_COPY[info].title}>
+          <div className="p-6">
+            <h2 className="pr-10 text-xl font-bold" style={serif}>
+              {INFO_COPY[info].title}
+            </h2>
+            <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700">
+              {INFO_COPY[info].body.map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+          </div>
+        </Modal>
       )}
     </div>
   );
