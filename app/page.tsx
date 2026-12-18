@@ -1,4 +1,3 @@
-```tsx
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -123,7 +122,7 @@ export default function NexoraGlobalStorePage() {
   const [activePolicy, setActivePolicy] = useState<PolicyType>(null);
   const [toastMsg, setToastMsg] = useState<string>("");
 
-  // 24/7 AI Support Chat Widget
+  // 24/7 Floating Live AI Concierge Chat Widget
   const [chatOpen, setChatOpen] = useState<boolean>(false);
   const [chatInput, setChatInput] = useState<string>("");
   const [chatSending, setChatSending] = useState<boolean>(false);
@@ -131,7 +130,7 @@ export default function NexoraGlobalStorePage() {
     {
       id: "welcome-msg",
       sender: "ai",
-      text: "Welcome to NEXORA GLOBAL! I'm your Live AI Concierge. Ask me about our 50% OFF tech gadgets, tracked USA & global shipping, 12-hour instant cancellation, or 7-day returns.",
+      text: "Welcome to NEXORA GLOBAL! I am your 24/7 Live AI Concierge. Ask about our 50% OFF flagship tech drops, tracked USA & global shipping, 12-hour instant cancellation, or 7-day returns.",
     },
   ]);
 
@@ -320,8 +319,7 @@ export default function NexoraGlobalStorePage() {
     if (!checkoutProduct || submittingCheckout) return;
     setSubmittingCheckout(true);
 
-    const randomCode = Math.floor(100000 + Math.random() * 900000);
-    const orderId = "NX-" + randomCode;
+    const orderId = "NX-" + Math.floor(100000 + Math.random() * 900000);
     const orderDate = new Date().toISOString();
     const numericPrice = Number(checkoutProduct.price) || 0;
 
@@ -366,7 +364,7 @@ export default function NexoraGlobalStorePage() {
         body: JSON.stringify(payload),
       });
     } catch {
-      // Redirect to Gumroad even if background POST reports network error
+      // Proceed to Gumroad checkout even if background POST reports network error
     } finally {
       window.location.href = GUMROAD_CHECKOUT_URL;
     }
@@ -563,7 +561,7 @@ export default function NexoraGlobalStorePage() {
         {
           id: `${msgId}-fallback`,
           sender: "ai",
-          text: "Our Live AI concierge is momentarily reconnecting—enjoy 50% OFF today with tracked shipping (5–9 business days), 12-hour instant cancellation, and 7-day returns!",
+          text: "Our 24/7 Live AI Concierge is momentarily reconnecting—enjoy 50% OFF today with tracked shipping (5–9 business days), 12-hour instant cancellation, and 7-day returns!",
         },
       ]);
     } finally {
@@ -587,7 +585,7 @@ export default function NexoraGlobalStorePage() {
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
           <span className="inline-flex items-center gap-1.5 font-semibold tracking-wider uppercase text-amber-300">
             <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
-            50% OFF Exclusive Flash Sale
+            50% OFF EXCLUSIVE FLASH SALE
           </span>
           <span className="text-slate-500 hidden sm:inline">•</span>
           <span className="text-slate-300">Ends in</span>
@@ -608,7 +606,7 @@ export default function NexoraGlobalStorePage() {
               <span className="block font-bold tracking-[0.14em] text-base sm:text-lg bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-transparent">
                 NEXORA GLOBAL
               </span>
-              <span className="block text-[9px] uppercase tracking-[0.26em] text-slate-400">
+              <span className="block text-[9px] uppercase tracking-[0.24em] text-slate-400">
                 OFFICIAL FLAGSHIP STORE
               </span>
             </div>
@@ -669,12 +667,12 @@ export default function NexoraGlobalStorePage() {
       <section className="relative overflow-hidden border-b border-amber-400/10 bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.14),rgba(11,19,40,0.45)_48%,rgba(5,8,17,1)_80%)] pt-12 pb-12 sm:pt-20 sm:pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0c152b]/80 backdrop-blur-md border border-amber-400/30 text-amber-300 text-xs font-semibold tracking-wider uppercase mb-5">
-            <span>✦</span> Official NEXORA GLOBAL Flagship Storefront
+            <span>✦</span> OFFICIAL FLAGSHIP STORE
           </div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12] mb-5">
             Precision Luxury Tech.{" "}
             <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-transparent">
-              50% OFF Exclusive Access.
+              50% OFF Exclusive Access
             </span>
           </h1>
           <p className="max-w-2xl mx-auto text-slate-300 text-sm sm:text-lg leading-relaxed mb-8">
@@ -931,14 +929,14 @@ export default function NexoraGlobalStorePage() {
                 Flagship Concierge
               </h3>
               <p className="text-xs sm:text-sm text-slate-400 mb-3">
-                Need help before or after placing an order? Chat with our 24/7 AI assistant anytime.
+                Need help before or after placing an order? Chat with our 24/7 Live AI Concierge anytime.
               </p>
               <button
                 type="button"
                 onClick={() => setChatOpen(true)}
                 className="px-4 py-2 rounded-full text-xs font-bold border border-amber-400/40 text-amber-300 hover:bg-amber-400/10 transition"
               >
-                Launch AI Support Chat
+                Launch 24/7 Live AI Concierge
               </button>
             </div>
           </div>
@@ -1195,7 +1193,7 @@ export default function NexoraGlobalStorePage() {
         </div>
       )}
 
-      {/* 3. Customer Auth Modal */}
+      {/* 3. Customer Account Modal */}
       {authModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="relative w-full max-w-md rounded-3xl bg-[#091022] border border-amber-400/30 p-6 sm:p-8 shadow-2xl">
@@ -1548,7 +1546,7 @@ export default function NexoraGlobalStorePage() {
         </div>
       )}
 
-      {/* 7. 24/7 Floating Live AI Chat Widget */}
+      {/* 7. 24/7 Floating Live AI Concierge Chat Widget */}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
         {chatOpen && (
           <div className="mb-3 w-[calc(100vw-2.5rem)] sm:w-96 h-[450px] rounded-3xl bg-[#091022]/95 backdrop-blur-xl border border-amber-400/35 shadow-2xl flex flex-col overflow-hidden">
@@ -1558,7 +1556,7 @@ export default function NexoraGlobalStorePage() {
                   AI
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white leading-tight">NEXORA Live AI Concierge</p>
+                  <p className="text-sm font-bold text-white leading-tight">24/7 Live AI Concierge</p>
                   <p className="text-[11px] text-emerald-400">● Online 24/7</p>
                 </div>
               </div>
@@ -1617,8 +1615,8 @@ export default function NexoraGlobalStorePage() {
         <button
           type="button"
           onClick={() => setChatOpen((prev) => !prev)}
-          aria-label="Toggle 24/7 Live AI Support Chat"
-          className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 text-[#050811] font-extrabold text-sm shadow-2xl shadow-amber-500/35 hover:scale-105 active:scale-95 transition flex items-center justify-center"
+          aria-label="Toggle 24/7 Live AI Concierge"
+          className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 text-[#050811] font-extrabold text-xs shadow-2xl shadow-amber-500/35 hover:scale-105 active:scale-95 transition flex items-center justify-center"
         >
           {chatOpen ? "✕" : "AI"}
         </button>
@@ -1626,5 +1624,3 @@ export default function NexoraGlobalStorePage() {
     </div>
   );
 }
-
-```
