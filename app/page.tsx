@@ -73,13 +73,14 @@ function formatOriginalPrice(val: number | string): string {
 }
 
 export default function NexoraGlobalStorePage() {
+  // Prerender-safe clock & flash timer state (updated strictly inside useEffect)
+  const [nowMs, setNowMs] = useState<number>(0);
+  const [secondsLeft, setSecondsLeft] = useState<number>(6 * 3600);
+
   // Catalog & Search
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>("");
-
-  // Countdown Timer (6-hour rolling VIP flash sale)
-  const [secondsLeft, setSecondsLeft] = useState<number>(6 * 3600 - 1);
 
   // User Session & Orders
   const [currentUser, setCurrentUser] = useState<StoredAccount | null>(null);
@@ -88,7 +89,10 @@ export default function NexoraGlobalStorePage() {
 
   // Quick-View Modal
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
-  const [activeMedia, setActiveMedia] = useState<{ type: "image" | "video"; src: string } | null>(null);
+  const [activeMedia, setActiveMedia] = useState<{
+    type: "image" | "video";
+    src: string;
+  } | null>(null);
 
   // Checkout Modal
   const [checkoutProduct, setCheckoutProduct] = useState<ProductItem | null>(null);
@@ -124,7 +128,7 @@ export default function NexoraGlobalStorePage() {
   const [chatSending, setChatSending] = useState<boolean>(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
-      id: "welcome-1",
+      id: "welcome-msg",
       sender: "ai",
       text: "Welcome to NEXORA GLOBAL! I'm your VIP AI Concierge. Ask me about our 50% OFF tech gadgets, tracked USA & global shipping, 12-hour instant cancellation, or 7-day returns.",
     },
@@ -137,8 +141,9 @@ export default function NexoraGlobalStorePage() {
     }, 3600);
   };
 
-  // Load local session + orders + countdown + products
   useEffect(() => {
+    setNowMs(Date.now());
+
     try {
       const savedUserRaw = localStorage.getItem(STORAGE_KEYS.USER);
       if (savedUserRaw) {
@@ -159,11 +164,12 @@ export default function NexoraGlobalStorePage() {
         }
       }
     } catch {
-      // Ignore storage parsing errors
+      // Ignore storage access errors
     }
 
-    const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 6 * 3600 - 1));
+    const interval = window.setInterval(() => {
+      setNowMs(Date.now());
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 6 * 3600));
     }, 1000);
 
     const fetchProducts = async () => {
@@ -187,7 +193,7 @@ export default function NexoraGlobalStorePage() {
     };
 
     fetchProducts();
-    return () => window.clearInterval(timer);
+    return () => window.clearInterval(interval);
   }, []);
 
   const fetchRemoteOrders = async (email: string) => {
@@ -209,8 +215,12 @@ export default function NexoraGlobalStorePage() {
         .map((item, idx) => {
           const obj = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
           return {
-            orderId: String(obj.orderId || obj.OrderID || obj.order_id || `NX-${100000 + idx}`),
-            orderDate: String(obj.orderDate || obj.OrderDate || obj.date || obj.Date || new Date().toISOString()),
+            orderId: String(
+              obj.orderId || obj.OrderID || obj.order_id || `NX-${100000 + idx}`
+            ),
+            orderDate: String(
+              obj.orderDate || obj.OrderDate || obj.date || obj.Date || "2026-01-01T00:00:00.000Z"
+            ),
             name: String(obj.name || obj.Name || currentUser?.name || "VIP Customer"),
             email: String(obj.email || obj.Email || email),
             phone: String(obj.phone || obj.Phone || ""),
@@ -229,9 +239,7 @@ export default function NexoraGlobalStorePage() {
           map.set(r.orderId, r);
         }
         for (const loc of prevLocal) {
-          if (!map.has(loc.orderId)) {
-            map.set(loc.orderId, loc);
-          } else if (loc.email.toLowerCase() !== email.toLowerCase()) {
+          if (!map.has(loc.orderId) || loc.email.toLowerCase() !== email.toLowerCase()) {
             map.set(loc.orderId, loc);
           }
         }
@@ -242,7 +250,7 @@ export default function NexoraGlobalStorePage() {
         return merged;
       });
     } catch {
-      // Keep local orders if remote query fails
+      // Preserve local orders if remote fetch fails
     } finally {
       setLoadingOrders(false);
     }
@@ -308,10 +316,11 @@ export default function NexoraGlobalStorePage() {
 
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!checkoutProduct) return;
+    if (!checkoutProduct || submittingCheckout) return;
     setSubmittingCheckout(true);
 
-    const orderId = "NX-" + Math.floor(100000 + Math.random() * 900000);
+    const randomCode = Math.floor(100000 + Math.random() * 900000);
+    const orderId = "NX-" + randomCode;
     const orderDate = new Date().toISOString();
     const numericPrice = Number(checkoutProduct.price) || 0;
 
@@ -329,7 +338,7 @@ export default function NexoraGlobalStorePage() {
 
     const newOrder: OrderRecord = {
       ...payload,
-      status: "Pending Payment / Order Logged",
+      status: "Order Logged / Awaiting Payment",
     };
 
     try {
@@ -356,13 +365,12 @@ export default function NexoraGlobalStorePage() {
         body: JSON.stringify(payload),
       });
     } catch {
-      // Proceed to Gumroad checkout seamlessly
+      // Redirect to Gumroad even if background POST reports network error
     } finally {
       window.location.href = GUMROAD_CHECKOUT_URL;
     }
   };
 
-  // Auth Handlers
   const handleAuthSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError("");
@@ -389,8 +397,7 @@ export default function NexoraGlobalStorePage() {
           email: normalizedEmail,
           password: trimmedPass,
         };
-        const nextAccounts = [...accounts, newAcc];
-        localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(nextAccounts));
+        localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify([...accounts, newAcc]));
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(newAcc));
         setCurrentUser(newAcc);
         setCoName(newAcc.name);
@@ -438,13 +445,12 @@ export default function NexoraGlobalStorePage() {
     }
   };
 
-  // Time-gated Order Actions
   const handleInstantCancel = async (order: OrderRecord) => {
     const reason = window.prompt(
       `Enter reason to cancel Order ${order.orderId} (within 12-hour instant cancel window):`
     );
     if (reason === null) return;
-    const finalReason = reason.trim() || "Changed mind within 12-hour window";
+    const finalReason = reason.trim() || "Cancelled within 12-hour window";
 
     setActionBusyId(order.orderId);
     try {
@@ -468,7 +474,7 @@ export default function NexoraGlobalStorePage() {
       );
       setOrders(updated);
       localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(updated));
-      showToast(`Cancellation request sent for ${order.orderId}.`);
+      showToast(`Cancellation sent for ${order.orderId}.`);
     } catch {
       showToast("Failed to send cancellation request. Please try again.");
     } finally {
@@ -478,7 +484,7 @@ export default function NexoraGlobalStorePage() {
 
   const handleReturnSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!returnTargetOrder) return;
+    if (!returnTargetOrder || submittingReturn) return;
     setSubmittingReturn(true);
 
     try {
@@ -513,18 +519,13 @@ export default function NexoraGlobalStorePage() {
     }
   };
 
-  // 24/7 AI Support Chat Handler
   const handleChatSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const userText = chatInput.trim();
     if (!userText || chatSending) return;
 
-    const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
-      sender: "user",
-      text: userText,
-    };
-    setChatMessages((prev) => [...prev, userMsg]);
+    const msgId = `msg-${nowMs}-${chatMessages.length}`;
+    setChatMessages((prev) => [...prev, { id: msgId, sender: "user", text: userText }]);
     setChatInput("");
     setChatSending(true);
 
@@ -548,20 +549,20 @@ export default function NexoraGlobalStorePage() {
 
       if (!replyText) {
         replyText =
-          "Thanks for reaching out to NEXORA GLOBAL! Enjoy 50% OFF today, tracked USA & global shipping (5–9 business days), 12-hour instant cancellation, and 7-day hassle-free returns.";
+          "Thanks for contacting NEXORA GLOBAL! We offer 50% OFF today, tracked USA & global shipping (5–9 business days), 12-hour instant cancellation, and 7-day hassle-free returns.";
       }
 
       setChatMessages((prev) => [
         ...prev,
-        { id: `ai-${Date.now()}`, sender: "ai", text: replyText },
+        { id: `${msgId}-ai`, sender: "ai", text: replyText },
       ]);
     } catch {
       setChatMessages((prev) => [
         ...prev,
         {
-          id: `ai-err-${Date.now()}`,
+          id: `${msgId}-fallback`,
           sender: "ai",
-          text: "Our VIP concierge line is momentarily busy—enjoy 50% OFF today with tracked shipping (5–9 business days), 12-hour instant cancellation, and 7-day returns!",
+          text: "Our VIP AI concierge is momentarily reconnecting—enjoy 50% OFF today with tracked shipping (5–9 business days), 12-hour instant cancellation, and 7-day returns!",
         },
       ]);
     } finally {
@@ -580,12 +581,12 @@ export default function NexoraGlobalStorePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#050811] text-slate-100 font-sans selection:bg-amber-400/30 selection:text-amber-200">
-      {/* Top VIP Flash Sale Bar */}
+      {/* Top VIP Flash Sale Countdown Bar */}
       <div className="bg-gradient-to-r from-[#070d1d] via-[#131f3d] to-[#070d1d] border-b border-amber-400/20 px-4 py-2 text-xs">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
           <span className="inline-flex items-center gap-1.5 font-semibold tracking-wider uppercase text-amber-300">
             <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
-            50% OFF VIP Flash Sale Live
+            50% OFF VIP Flash Sale
           </span>
           <span className="text-slate-500 hidden sm:inline">•</span>
           <span className="text-slate-300">Ends in</span>
@@ -595,10 +596,9 @@ export default function NexoraGlobalStorePage() {
         </div>
       </div>
 
-      {/* Sticky Luxury Glassmorphism Navbar */}
+      {/* Sticky Glassmorphism Navbar */}
       <header className="sticky top-0 z-40 bg-[#070d1d]/80 backdrop-blur-xl border-b border-amber-400/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          {/* Brand Logo */}
           <a href="#" className="flex items-center gap-2.5 shrink-0">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 flex items-center justify-center text-[#050811] font-extrabold text-lg shadow-lg shadow-amber-500/20">
               N
@@ -613,7 +613,6 @@ export default function NexoraGlobalStorePage() {
             </div>
           </a>
 
-          {/* Desktop Live Search */}
           <div className="hidden md:flex flex-1 max-w-md relative">
             <input
               type="text"
@@ -633,7 +632,6 @@ export default function NexoraGlobalStorePage() {
             )}
           </div>
 
-          {/* Right Action Buttons */}
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
@@ -655,7 +653,6 @@ export default function NexoraGlobalStorePage() {
           </div>
         </div>
 
-        {/* Mobile Live Search */}
         <div className="md:hidden px-4 pb-3">
           <input
             type="text"
@@ -667,20 +664,20 @@ export default function NexoraGlobalStorePage() {
         </div>
       </header>
 
-      {/* Hero Section + Trust Badges */}
+      {/* Hero + Trust Badges */}
       <section className="relative overflow-hidden border-b border-amber-400/10 bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.14),rgba(11,19,40,0.45)_48%,rgba(5,8,17,1)_80%)] pt-12 pb-12 sm:pt-20 sm:pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0c152b]/80 backdrop-blur-md border border-amber-400/30 text-amber-300 text-xs font-semibold tracking-wider uppercase mb-5">
             <span>✦</span> Official NEXORA GLOBAL Flagship Storefront
           </div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12] mb-5">
-            Next-Gen Luxury Tech.{" "}
+            Precision Luxury Tech.{" "}
             <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-transparent">
               50% OFF VIP Access.
             </span>
           </h1>
           <p className="max-w-2xl mx-auto text-slate-300 text-sm sm:text-lg leading-relaxed mb-8">
-            Engineered for sleek performance and everyday convenience. Watch real product usage demos, lock in 50% OFF flash pricing, and shop with tracked USA &amp; global shipping.
+            Sleek design meets real-world utility. Preview real usage videos, unlock 50% OFF flash pricing, and order with tracked USA &amp; global shipping.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3.5">
             <a
@@ -699,7 +696,6 @@ export default function NexoraGlobalStorePage() {
           </div>
         </div>
 
-        {/* 4 Mandatory Trust Badges */}
         <div className="max-w-7xl mx-auto mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           <div className="rounded-2xl bg-[#0b1328]/80 backdrop-blur-xl border border-amber-400/20 p-4 flex items-start sm:items-center gap-3">
             <span className="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-sm shrink-0">
@@ -717,7 +713,7 @@ export default function NexoraGlobalStorePage() {
             </span>
             <div>
               <p className="text-xs sm:text-sm font-bold text-white">Tracked USA &amp; Global Shipping</p>
-              <p className="text-[11px] text-slate-400">End-to-end delivery tracking</p>
+              <p className="text-[11px] text-slate-400">Fast 5–9 business days</p>
             </div>
           </div>
 
@@ -751,7 +747,7 @@ export default function NexoraGlobalStorePage() {
               VIP Featured Drops
             </h2>
             <p className="text-sm text-slate-400 mt-1">
-              Inspect product gallery &amp; real usage videos or checkout at 50% OFF.
+              Click any item for high-res gallery &amp; real usage video demo.
             </p>
           </div>
           <span className="self-start sm:self-auto text-xs font-semibold text-amber-300 bg-[#0c152b] border border-amber-400/25 px-3.5 py-1.5 rounded-full">
@@ -794,7 +790,6 @@ export default function NexoraGlobalStorePage() {
                   key={`${product.title}-${idx}`}
                   className="group rounded-3xl bg-gradient-to-b from-[#0e1833]/90 to-[#070d1d]/95 backdrop-blur-xl border border-amber-400/15 hover:border-amber-400/50 transition-all duration-300 hover:-translate-y-1.5 shadow-xl overflow-hidden flex flex-col"
                 >
-                  {/* Image Box */}
                   <div
                     onClick={() => openQuickView(product)}
                     className="relative aspect-square bg-[#050811] overflow-hidden cursor-pointer"
@@ -811,12 +806,10 @@ export default function NexoraGlobalStorePage() {
                       </div>
                     )}
 
-                    {/* 50% OFF Badge */}
                     <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-amber-200 to-amber-500 text-[#050811] shadow">
                       50% OFF
                     </span>
 
-                    {/* Video Indicator */}
                     {hasVideo && (
                       <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#050811]/85 backdrop-blur-md text-amber-300 border border-amber-400/35">
                         ▶ Usage Video
@@ -824,7 +817,6 @@ export default function NexoraGlobalStorePage() {
                     )}
                   </div>
 
-                  {/* Card Body */}
                   <div className="p-5 flex-1 flex flex-col">
                     <button
                       type="button"
@@ -840,7 +832,6 @@ export default function NexoraGlobalStorePage() {
                       </p>
                     )}
 
-                    {/* Daraz/Amazon Style Strikethrough + Active Price */}
                     <div className="flex items-baseline gap-2.5 mt-auto mb-4">
                       <span className="text-xl font-extrabold text-amber-300">
                         ${formatPrice(product.price)}
@@ -952,20 +943,20 @@ export default function NexoraGlobalStorePage() {
           </div>
 
           <div className="border-t border-slate-800/80 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <span>© {new Date().getFullYear()} NEXORA GLOBAL. All rights reserved.</span>
+            <span>© 2026 NEXORA GLOBAL</span>
             <span>https://nexora-shop-us.vercel.app</span>
           </div>
         </div>
       </footer>
 
-      {/* Toast Banner */}
+      {/* Toast */}
       {toastMsg && (
         <div className="fixed top-20 right-4 z-[80] max-w-xs rounded-2xl bg-[#0d1730]/95 backdrop-blur-xl border border-amber-400/40 px-4 py-3 text-xs sm:text-sm font-medium text-amber-200 shadow-2xl">
           {toastMsg}
         </div>
       )}
 
-      {/* ===================== 1. PRODUCT QUICK-VIEW MODAL ===================== */}
+      {/* 1. Product Quick-View Modal */}
       {selectedProduct && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#091022] border border-amber-400/30 p-6 sm:p-8 shadow-2xl">
@@ -979,7 +970,6 @@ export default function NexoraGlobalStorePage() {
             </button>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-              {/* Left: Video + Gallery Stage & Thumbnails */}
               <div className="space-y-3">
                 <div className="aspect-square w-full rounded-2xl overflow-hidden bg-[#050811] border border-amber-400/20 flex items-center justify-center">
                   {activeMedia?.type === "video" ? (
@@ -1004,7 +994,6 @@ export default function NexoraGlobalStorePage() {
                   )}
                 </div>
 
-                {/* Thumbnails Row */}
                 <div className="flex items-center gap-2 overflow-x-auto pb-1">
                   {selectedProduct.Video && String(selectedProduct.Video).trim() && (
                     <button
@@ -1023,15 +1012,16 @@ export default function NexoraGlobalStorePage() {
                   )}
 
                   {galleryForSelected.map((imgUrl, idx) => {
-                    const isSelected =
-                      activeMedia?.type === "image" && activeMedia.src === imgUrl;
+                    const isSelected = activeMedia?.type === "image" && activeMedia.src === imgUrl;
                     return (
                       <button
                         key={`${imgUrl}-${idx}`}
                         type="button"
                         onClick={() => setActiveMedia({ type: "image", src: imgUrl })}
                         className={`w-14 h-14 rounded-xl overflow-hidden shrink-0 border-2 transition ${
-                          isSelected ? "border-amber-400" : "border-slate-800 opacity-75 hover:opacity-100"
+                          isSelected
+                            ? "border-amber-400"
+                            : "border-slate-800 opacity-75 hover:opacity-100"
                         }`}
                       >
                         <img
@@ -1045,7 +1035,6 @@ export default function NexoraGlobalStorePage() {
                 </div>
               </div>
 
-              {/* Right: Product Info & Buy CTA */}
               <div className="flex flex-col">
                 <span className="inline-block self-start px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-3">
                   VIP 50% OFF FLASH DEAL
@@ -1088,7 +1077,7 @@ export default function NexoraGlobalStorePage() {
         </div>
       )}
 
-      {/* ===================== 2. SEAMLESS 2-STEP CHECKOUT MODAL ===================== */}
+      {/* 2. Seamless 2-Step Checkout Modal */}
       {checkoutProduct && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-[#091022] border border-amber-400/30 p-6 sm:p-8 shadow-2xl">
@@ -1106,7 +1095,6 @@ export default function NexoraGlobalStorePage() {
             </span>
             <h2 className="text-2xl font-extrabold text-white mt-1 mb-4">VIP Express Checkout</h2>
 
-            {/* Summary Bar */}
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#050811] border border-amber-400/20 p-3.5 mb-5">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-white truncate">{checkoutProduct.title}</p>
@@ -1206,7 +1194,7 @@ export default function NexoraGlobalStorePage() {
         </div>
       )}
 
-      {/* ===================== 3. CUSTOMER AUTH MODAL ===================== */}
+      {/* 3. Customer Auth Modal */}
       {authModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="relative w-full max-w-md rounded-3xl bg-[#091022] border border-amber-400/30 p-6 sm:p-8 shadow-2xl">
@@ -1330,7 +1318,7 @@ export default function NexoraGlobalStorePage() {
         </div>
       )}
 
-      {/* ===================== 4. MY ORDERS PORTAL MODAL ===================== */}
+      {/* 4. My Orders Portal Modal */}
       {ordersModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl bg-[#091022] border border-amber-400/30 p-6 sm:p-8 shadow-2xl">
@@ -1365,10 +1353,12 @@ export default function NexoraGlobalStorePage() {
                 </div>
               ) : (
                 visibleOrders.map((order) => {
-                  const elapsedMs = Date.now() - new Date(order.orderDate).getTime();
+                  const orderTimeMs = new Date(order.orderDate).getTime();
+                  const elapsedMs = nowMs > 0 && !Number.isNaN(orderTimeMs) ? nowMs - orderTimeMs : 0;
                   const isCancelled = order.status.toLowerCase().includes("cancel");
-                  const canCancel = !isCancelled && elapsedMs <= 12 * 3600 * 1000;
-                  const canReturn = elapsedMs <= 7 * 86400 * 1000;
+                  const canCancel =
+                    nowMs > 0 && !isCancelled && elapsedMs <= 12 * 3600 * 1000;
+                  const canReturn = nowMs > 0 && elapsedMs <= 7 * 86400 * 1000;
                   const isBusy = actionBusyId === order.orderId;
 
                   return (
@@ -1381,9 +1371,7 @@ export default function NexoraGlobalStorePage() {
                           <span className="text-xs font-mono font-bold text-amber-300">
                             {order.orderId}
                           </span>
-                          <span className="text-xs text-slate-500 ml-2.5">
-                            {new Date(order.orderDate).toLocaleString()}
-                          </span>
+                          <span className="text-xs text-slate-500 ml-2.5">{order.orderDate}</span>
                         </div>
                         <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
                           {order.status}
@@ -1401,7 +1389,6 @@ export default function NexoraGlobalStorePage() {
                         {order.name} • {order.email} {order.country ? `• ${order.country}` : ""}
                       </p>
 
-                      {/* Time-Gated Action Buttons */}
                       <div className="pt-2 flex flex-wrap items-center gap-2.5">
                         {canCancel ? (
                           <button
@@ -1452,7 +1439,7 @@ export default function NexoraGlobalStorePage() {
         </div>
       )}
 
-      {/* ===================== 5. 7-DAY RETURN REASON MODAL ===================== */}
+      {/* 5. 7-Day Return Reason Modal */}
       {returnTargetOrder && (
         <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="relative w-full max-w-md rounded-3xl bg-[#091022] border border-amber-400/35 p-6 sm:p-7 shadow-2xl">
@@ -1497,7 +1484,7 @@ export default function NexoraGlobalStorePage() {
         </div>
       )}
 
-      {/* ===================== 6. POLICY MODAL ===================== */}
+      {/* 6. Policy Modal */}
       {activePolicy && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="relative w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl bg-[#091022] border border-amber-400/30 p-6 sm:p-8 shadow-2xl">
@@ -1514,10 +1501,11 @@ export default function NexoraGlobalStorePage() {
               <div className="space-y-3 text-sm text-slate-300 leading-relaxed">
                 <h2 className="text-2xl font-extrabold text-amber-300">Shipping Policy</h2>
                 <p>
-                  NEXORA GLOBAL provides tracked USA and worldwide shipping. Orders are processed swiftly and typically arrive within <strong>5–9 business days</strong> depending on destination and customs clearance.
+                  NEXORA GLOBAL ships with tracked USA and worldwide delivery, typically arriving in{" "}
+                  <strong>5–9 business days</strong> depending on destination.
                 </p>
                 <p>
-                  Please verify your full shipping address and phone number during checkout so carrier tracking updates reach you without delay.
+                  Please verify your full street address, country, and phone number at checkout so tracking updates reach you accurately.
                 </p>
               </div>
             )}
@@ -1528,10 +1516,10 @@ export default function NexoraGlobalStorePage() {
                   12-Hour Cancellation Policy
                 </h2>
                 <p>
-                  Customers may request an instant order cancellation within <strong>12 hours</strong> of placing an order directly inside the <strong>My Orders</strong> portal.
+                  You can request an instant cancellation within <strong>12 hours</strong> of placing an order directly inside <strong>My Orders</strong>.
                 </p>
                 <p>
-                  Once the 12-hour window passes, orders enter fulfillment dispatch and the self-service cancellation option automatically closes.
+                  Once 12 hours pass, orders advance toward fulfillment dispatch and the self-service cancellation button closes.
                 </p>
               </div>
             )}
@@ -1542,10 +1530,7 @@ export default function NexoraGlobalStorePage() {
                   7-Day Return &amp; Refund Policy
                 </h2>
                 <p>
-                  We offer a <strong>7-day return &amp; refund window</strong> for damaged, defective, or eligible items. Submit your return details inside <strong>My Orders</strong> while the 7-day window is active.
-                </p>
-                <p>
-                  Our support team reviews every request promptly to coordinate a replacement or refund.
+                  We provide a <strong>7-day return &amp; refund window</strong> for damaged, defective, or eligible orders submitted through <strong>My Orders</strong> within 7 days.
                 </p>
               </div>
             )}
@@ -1554,10 +1539,7 @@ export default function NexoraGlobalStorePage() {
               <div className="space-y-3 text-sm text-slate-300 leading-relaxed">
                 <h2 className="text-2xl font-extrabold text-amber-300">Privacy Policy</h2>
                 <p>
-                  NEXORA GLOBAL collects only the contact and shipping details necessary to process orders, provide customer support, and deliver your purchases.
-                </p>
-                <p>
-                  Payment processing is completed securely via Gumroad, and account preferences or order history may also be stored locally on your device for convenience.
+                  NEXORA GLOBAL uses your submitted contact and shipping details to log orders, coordinate delivery, and support your account. Payments are processed securely via Gumroad.
                 </p>
               </div>
             )}
@@ -1565,11 +1547,10 @@ export default function NexoraGlobalStorePage() {
         </div>
       )}
 
-      {/* ===================== 7. 24/7 FLOATING VIP AI CHAT WIDGET ===================== */}
+      {/* 7. 24/7 Floating VIP AI Chat Widget */}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
         {chatOpen && (
           <div className="mb-3 w-[calc(100vw-2.5rem)] sm:w-96 h-[450px] rounded-3xl bg-[#091022]/95 backdrop-blur-xl border border-amber-400/35 shadow-2xl flex flex-col overflow-hidden">
-            {/* Chat Header */}
             <div className="px-4 py-3.5 bg-gradient-to-r from-[#0d1834] to-[#132247] border-b border-amber-400/20 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-200 to-amber-500 text-[#050811] font-extrabold text-xs flex items-center justify-center">
@@ -1590,7 +1571,6 @@ export default function NexoraGlobalStorePage() {
               </button>
             </div>
 
-            {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm">
               {chatMessages.map((m) => (
                 <div
@@ -1611,7 +1591,6 @@ export default function NexoraGlobalStorePage() {
               )}
             </div>
 
-            {/* Input Form */}
             <form
               onSubmit={handleChatSubmit}
               className="p-3 bg-[#050811]/90 border-t border-amber-400/15 flex items-center gap-2"
@@ -1634,7 +1613,6 @@ export default function NexoraGlobalStorePage() {
           </div>
         )}
 
-        {/* Floating Golden Bubble */}
         <button
           type="button"
           onClick={() => setChatOpen((prev) => !prev)}
