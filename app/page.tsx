@@ -1,3 +1,4 @@
+```tsx
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
@@ -15,9 +16,9 @@ const WEB_SUPPORT_API_URL =
 const GUMROAD_CHECKOUT_URL = "https://nexoraglobal.gumroad.com/l/nexorapay";
 
 const STORAGE_KEYS = {
-  USER: "nexora_vip_user",
-  ACCOUNTS: "nexora_vip_accounts",
-  ORDERS: "nexora_vip_orders",
+  USER: "nexora_flagship_user",
+  ACCOUNTS: "nexora_flagship_accounts",
+  ORDERS: "nexora_flagship_orders",
 };
 
 interface ProductItem {
@@ -130,7 +131,7 @@ export default function NexoraGlobalStorePage() {
     {
       id: "welcome-msg",
       sender: "ai",
-      text: "Welcome to NEXORA GLOBAL! I'm your VIP AI Concierge. Ask me about our 50% OFF tech gadgets, tracked USA & global shipping, 12-hour instant cancellation, or 7-day returns.",
+      text: "Welcome to NEXORA GLOBAL! I'm your Live AI Concierge. Ask me about our 50% OFF tech gadgets, tracked USA & global shipping, 12-hour instant cancellation, or 7-day returns.",
     },
   ]);
 
@@ -221,12 +222,12 @@ export default function NexoraGlobalStorePage() {
             orderDate: String(
               obj.orderDate || obj.OrderDate || obj.date || obj.Date || "2026-01-01T00:00:00.000Z"
             ),
-            name: String(obj.name || obj.Name || currentUser?.name || "VIP Customer"),
+            name: String(obj.name || obj.Name || currentUser?.name || "Customer"),
             email: String(obj.email || obj.Email || email),
             phone: String(obj.phone || obj.Phone || ""),
             country: String(obj.country || obj.Country || ""),
             address: String(obj.address || obj.Address || ""),
-            product: String(obj.product || obj.Product || "NEXORA VIP Item"),
+            product: String(obj.product || obj.Product || "NEXORA Item"),
             price: (obj.price ?? obj.Price ?? 0) as number | string,
             status: String(obj.status || obj.Status || "Order Placed"),
           };
@@ -403,7 +404,7 @@ export default function NexoraGlobalStorePage() {
         setCoName(newAcc.name);
         setCoEmail(newAcc.email);
         setAuthModalOpen(false);
-        showToast("Welcome to NEXORA GLOBAL VIP!");
+        showToast("Welcome to NEXORA GLOBAL!");
         fetchRemoteOrders(newAcc.email);
       } else {
         const matched = accounts.find(
@@ -434,7 +435,7 @@ export default function NexoraGlobalStorePage() {
     localStorage.removeItem(STORAGE_KEYS.USER);
     setCurrentUser(null);
     setAuthModalOpen(false);
-    showToast("Signed out of VIP account.");
+    showToast("Signed out of your account.");
   };
 
   const handleOpenOrders = () => {
@@ -562,7 +563,7 @@ export default function NexoraGlobalStorePage() {
         {
           id: `${msgId}-fallback`,
           sender: "ai",
-          text: "Our VIP AI concierge is momentarily reconnecting—enjoy 50% OFF today with tracked shipping (5–9 business days), 12-hour instant cancellation, and 7-day returns!",
+          text: "Our Live AI concierge is momentarily reconnecting—enjoy 50% OFF today with tracked shipping (5–9 business days), 12-hour instant cancellation, and 7-day returns!",
         },
       ]);
     } finally {
@@ -581,12 +582,12 @@ export default function NexoraGlobalStorePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#050811] text-slate-100 font-sans selection:bg-amber-400/30 selection:text-amber-200">
-      {/* Top VIP Flash Sale Countdown Bar */}
+      {/* Top Exclusive Flash Sale Countdown Bar */}
       <div className="bg-gradient-to-r from-[#070d1d] via-[#131f3d] to-[#070d1d] border-b border-amber-400/20 px-4 py-2 text-xs">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
           <span className="inline-flex items-center gap-1.5 font-semibold tracking-wider uppercase text-amber-300">
             <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
-            50% OFF VIP Flash Sale
+            50% OFF Exclusive Flash Sale
           </span>
           <span className="text-slate-500 hidden sm:inline">•</span>
           <span className="text-slate-300">Ends in</span>
@@ -608,7 +609,7 @@ export default function NexoraGlobalStorePage() {
                 NEXORA GLOBAL
               </span>
               <span className="block text-[9px] uppercase tracking-[0.26em] text-slate-400">
-                Luxury Tech VIP
+                OFFICIAL FLAGSHIP STORE
               </span>
             </div>
           </a>
@@ -648,7 +649,7 @@ export default function NexoraGlobalStorePage() {
               }}
               className="px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-200 via-amber-400 to-amber-500 text-[#050811] hover:brightness-110 transition shadow-lg shadow-amber-500/20 truncate max-w-[140px] sm:max-w-[190px]"
             >
-              {currentUser ? currentUser.name : "VIP Login"}
+              {currentUser ? currentUser.name : "Account"}
             </button>
           </div>
         </div>
@@ -658,7 +659,7 @@ export default function NexoraGlobalStorePage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search NEXORA VIP collection..."
+            placeholder="Search NEXORA flagship collection..."
             className="w-full rounded-full bg-[#050811]/95 border border-slate-700/80 focus:border-amber-400/70 px-4 py-2 text-sm text-white placeholder-slate-400 outline-none transition"
           />
         </div>
@@ -673,7 +674,7 @@ export default function NexoraGlobalStorePage() {
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12] mb-5">
             Precision Luxury Tech.{" "}
             <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 bg-clip-text text-transparent">
-              50% OFF VIP Access.
+              50% OFF Exclusive Access.
             </span>
           </h1>
           <p className="max-w-2xl mx-auto text-slate-300 text-sm sm:text-lg leading-relaxed mb-8">
@@ -691,7 +692,7 @@ export default function NexoraGlobalStorePage() {
               onClick={() => setChatOpen(true)}
               className="px-7 py-3.5 rounded-full bg-[#0c152b]/85 backdrop-blur-md border border-amber-400/35 text-amber-300 font-semibold text-sm sm:text-base hover:bg-[#132040] transition"
             >
-              24/7 VIP AI Concierge
+              24/7 Live AI Concierge
             </button>
           </div>
         </div>
@@ -703,7 +704,7 @@ export default function NexoraGlobalStorePage() {
             </span>
             <div>
               <p className="text-xs sm:text-sm font-bold text-white">50% OFF Flash Sale</p>
-              <p className="text-[11px] text-slate-400">Instant VIP markdowns</p>
+              <p className="text-[11px] text-slate-400">Instant flagship markdowns</p>
             </div>
           </div>
 
@@ -744,7 +745,7 @@ export default function NexoraGlobalStorePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              VIP Featured Drops
+              Featured Tech Drops
             </h2>
             <p className="text-sm text-slate-400 mt-1">
               Click any item for high-res gallery &amp; real usage video demo.
@@ -927,7 +928,7 @@ export default function NexoraGlobalStorePage() {
 
             <div>
               <h3 className="text-xs font-bold uppercase tracking-widest text-white mb-3">
-                VIP Concierge
+                Flagship Concierge
               </h3>
               <p className="text-xs sm:text-sm text-slate-400 mb-3">
                 Need help before or after placing an order? Chat with our 24/7 AI assistant anytime.
@@ -1037,7 +1038,7 @@ export default function NexoraGlobalStorePage() {
 
               <div className="flex flex-col">
                 <span className="inline-block self-start px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-400/15 text-amber-300 border border-amber-400/30 mb-3">
-                  VIP 50% OFF FLASH DEAL
+                  50% OFF EXCLUSIVE FLASH SALE
                 </span>
 
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug mb-3">
@@ -1093,12 +1094,12 @@ export default function NexoraGlobalStorePage() {
             <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
               Step 1 of 2 • Shipping &amp; Order Log
             </span>
-            <h2 className="text-2xl font-extrabold text-white mt-1 mb-4">VIP Express Checkout</h2>
+            <h2 className="text-2xl font-extrabold text-white mt-1 mb-4">Express Checkout</h2>
 
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#050811] border border-amber-400/20 p-3.5 mb-5">
               <div className="min-w-0">
                 <p className="text-sm font-bold text-white truncate">{checkoutProduct.title}</p>
-                <p className="text-xs text-slate-400">50% OFF VIP Price</p>
+                <p className="text-xs text-slate-400">50% OFF Flagship Price</p>
               </div>
               <div className="text-right shrink-0">
                 <span className="block text-base font-extrabold text-amber-300">
@@ -1309,7 +1310,7 @@ export default function NexoraGlobalStorePage() {
                     type="submit"
                     className="w-full py-3 rounded-full bg-gradient-to-r from-amber-200 via-amber-400 to-amber-500 text-[#050811] font-extrabold text-sm hover:brightness-110 transition"
                   >
-                    {authMode === "login" ? "Log In" : "Create VIP Account"}
+                    {authMode === "login" ? "Log In" : "Create Account"}
                   </button>
                 </form>
               </div>
@@ -1334,7 +1335,7 @@ export default function NexoraGlobalStorePage() {
             <div className="flex flex-wrap items-center justify-between gap-2 mb-5 pr-8">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-widest text-amber-400">
-                  VIP Order Management
+                  Flagship Order Management
                 </span>
                 <h2 className="text-2xl font-extrabold text-white">My Orders</h2>
               </div>
@@ -1547,7 +1548,7 @@ export default function NexoraGlobalStorePage() {
         </div>
       )}
 
-      {/* 7. 24/7 Floating VIP AI Chat Widget */}
+      {/* 7. 24/7 Floating Live AI Chat Widget */}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
         {chatOpen && (
           <div className="mb-3 w-[calc(100vw-2.5rem)] sm:w-96 h-[450px] rounded-3xl bg-[#091022]/95 backdrop-blur-xl border border-amber-400/35 shadow-2xl flex flex-col overflow-hidden">
@@ -1557,7 +1558,7 @@ export default function NexoraGlobalStorePage() {
                   AI
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-white leading-tight">NEXORA VIP Concierge</p>
+                  <p className="text-sm font-bold text-white leading-tight">NEXORA Live AI Concierge</p>
                   <p className="text-[11px] text-emerald-400">● Online 24/7</p>
                 </div>
               </div>
@@ -1616,12 +1617,14 @@ export default function NexoraGlobalStorePage() {
         <button
           type="button"
           onClick={() => setChatOpen((prev) => !prev)}
-          aria-label="Toggle 24/7 VIP AI Support Chat"
+          aria-label="Toggle 24/7 Live AI Support Chat"
           className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 text-[#050811] font-extrabold text-sm shadow-2xl shadow-amber-500/35 hover:scale-105 active:scale-95 transition flex items-center justify-center"
         >
-          {chatOpen ? "✕" : "VIP AI"}
+          {chatOpen ? "✕" : "AI"}
         </button>
       </div>
     </div>
   );
 }
+
+```
