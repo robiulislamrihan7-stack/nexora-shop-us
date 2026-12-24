@@ -25,21 +25,21 @@ const SUPPORTED_COUNTRIES = [
 ];
 
 const INITIAL_REVIEWS = [
-{ id: "rev-1", author: "Marcus T. • Seattle, WA", rating: 5, timeLabel: "2 mins ago", product: "Viral Smart Tech Drop", comment: "Arrived in 6 days via tracked courier. The build quality feels way above its 50% flash sale price." },
-{ id: "rev-2", author: "Chloe B. • London, UK", rating: 5, timeLabel: "5 mins ago", product: "Trending Viral Drops", comment: "Saw it on a short video and ordered right away. Smooth unboxing and super helpful support." },
-{ id: "rev-3", author: "Liam O. • Toronto, CA", rating: 5, timeLabel: "9 mins ago", product: "Smart Everyday Gear", comment: "Picked up the 2x Duo Pack for my desk and travel bag. Fast delivery to Canada." },
-{ id: "rev-4", author: "Hannah W. • Sydney, AU", rating: 5, timeLabel: "14 mins ago", product: "Trending Viral Drops", comment: "Super clean design and easy setup. Tracking updates were accurate from dispatch to doorstep." },
-{ id: "rev-5", author: "Ethan K. • Denver, CO", rating: 5, timeLabel: "19 mins ago", product: "Viral Smart Tech Drop", comment: "Best gadget pickup this season. Solid battery life and compact footprint." },
-{ id: "rev-6", author: "Sophia R. • Miami, FL", rating: 5, timeLabel: "24 mins ago", product: "Smart Everyday Gear", comment: "Packaging arrived intact and everything works right out of the box. Great value." },
-{ id: "rev-7", author: "Noah G. • Chicago, IL", rating: 5, timeLabel: "31 mins ago", product: "Trending Viral Drops", comment: "Ordered during the flash sale and got a tracking number quickly. Very happy with it." },
-{ id: "rev-8", author: "Amelia P. • Manchester, UK", rating: 5, timeLabel: "37 mins ago", product: "Viral Smart Tech Drop", comment: "Sleek look, intuitive controls, and delivered within the estimated window." },
-{ id: "rev-9", author: "Lucas V. • Vancouver, CA", rating: 5, timeLabel: "44 mins ago", product: "Smart Everyday Gear", comment: "Grabbed the family bundle and everyone loves how practical it is daily." },
-{ id: "rev-10", author: "Isabella C. • Dallas, TX", rating: 5, timeLabel: "52 mins ago", product: "Trending Viral Drops", comment: "Genuine flagship quality. Checked the 24/7 live concierge a question and got instant help." },
-{ id: "rev-11", author: "Mason D. • Phoenix, AZ", rating: 5, timeLabel: "1 hr ago", product: "Viral Smart Tech Drop", comment: "Fast US shipping and zero hassle. Definitely looks just like the short video demo." },
-{ id: "rev-12", author: "Zoe H. • Melbourne, AU", rating: 5, timeLabel: "1 hr ago", product: "Smart Everyday Gear", comment: "Lightweight, sturdy, and easy to pack. Worth every cent at half price." },
-{ id: "rev-13", author: "Caleb W. • Boston, MA", rating: 5, timeLabel: "2 hrs ago", product: "Trending Viral Drops", comment: "Clean finish and reliable everyday performance. Tracking worked smoothly." },
-{ id: "rev-14", author: "Nora L. • Dublin, IE", rating: 5, timeLabel: "2 hrs ago", product: "Viral Smart Tech Drop", comment: "Thoughtful design and great everyday utility. Arrived safely packed." },
-{ id: "rev-15", author: "Owen S. • Calgary, CA", rating: 5, timeLabel: "3 hrs ago", product: "Smart Everyday Gear", comment: "Impressed by how fast it shipped and how well it performs daily." }
+{ id: "rev-1", author: "Marcus T. • Seattle, WA", rating: 5, timeLabel: "Just now", product: "Viral Smart Tech Drop", comment: "Arrived in 6 days via tracked courier. The build quality feels way above its 50% flash sale price." },
+{ id: "rev-2", author: "Chloe B. • London, UK", rating: 5, timeLabel: "1 min ago", product: "Trending Viral Drops", comment: "Saw it on a short video and ordered right away. Smooth unboxing and super helpful support." },
+{ id: "rev-3", author: "Liam O. • Toronto, CA", rating: 5, timeLabel: "2 mins ago", product: "Smart Everyday Gear", comment: "Picked up the 2x Duo Pack for my desk and travel bag. Fast delivery to Canada." },
+{ id: "rev-4", author: "Hannah W. • Sydney, AU", rating: 5, timeLabel: "4 mins ago", product: "Trending Viral Drops", comment: "Super clean design and easy setup. Tracking updates were accurate from dispatch to doorstep." },
+{ id: "rev-5", author: "Ethan K. • Denver, CO", rating: 5, timeLabel: "7 mins ago", product: "Viral Smart Tech Drop", comment: "Best gadget pickup this season. Solid battery life and compact footprint." },
+{ id: "rev-6", author: "Sophia R. • Miami, FL", rating: 5, timeLabel: "11 mins ago", product: "Smart Everyday Gear", comment: "Packaging arrived intact and everything works right out of the box. Great value." },
+{ id: "rev-7", author: "Noah G. • Chicago, IL", rating: 5, timeLabel: "15 mins ago", product: "Trending Viral Drops", comment: "Ordered during the flash sale and got a tracking number quickly. Very happy with it." },
+{ id: "rev-8", author: "Amelia P. • Manchester, UK", rating: 5, timeLabel: "19 mins ago", product: "Viral Smart Tech Drop", comment: "Sleek look, intuitive controls, and delivered within the estimated window." },
+{ id: "rev-9", author: "Lucas V. • Vancouver, CA", rating: 5, timeLabel: "24 mins ago", product: "Smart Everyday Gear", comment: "Grabbed the family bundle and everyone loves how practical it is daily." },
+{ id: "rev-10", author: "Isabella C. • Dallas, TX", rating: 5, timeLabel: "29 mins ago", product: "Trending Viral Drops", comment: "Genuine flagship quality. Checked the 24/7 live concierge a question and got instant help." },
+{ id: "rev-11", author: "Mason D. • Phoenix, AZ", rating: 5, timeLabel: "35 mins ago", product: "Viral Smart Tech Drop", comment: "Fast US shipping and zero hassle. Definitely looks just like the short video demo." },
+{ id: "rev-12", author: "Zoe H. • Melbourne, AU", rating: 5, timeLabel: "42 mins ago", product: "Smart Everyday Gear", comment: "Lightweight, sturdy, and easy to pack. Worth every cent at half price." },
+{ id: "rev-13", author: "Caleb W. • Boston, MA", rating: 5, timeLabel: "50 mins ago", product: "Trending Viral Drops", comment: "Clean finish and reliable everyday performance. Tracking worked smoothly." },
+{ id: "rev-14", author: "Nora L. • Dublin, IE", rating: 5, timeLabel: "1 hr ago", product: "Viral Smart Tech Drop", comment: "Thoughtful design and great everyday utility. Arrived safely packed." },
+{ id: "rev-15", author: "Owen S. • Calgary, CA", rating: 5, timeLabel: "1 hr ago", product: "Smart Everyday Gear", comment: "Impressed by how fast it shipped and how well it performs daily." }
 ];
 
 const LIVE_ROTATION_REVIEWS = [
@@ -47,21 +47,22 @@ const LIVE_ROTATION_REVIEWS = [
 { author: "Hannah W. • Sydney, AU", rating: 5, timeLabel: "Just now", product: "Viral Smart Tech Drop", comment: "Looks crisp on the counter and works seamlessly right out of the box." },
 { author: "Marcus T. • Seattle, WA", rating: 5, timeLabel: "1 min ago", product: "Smart Everyday Gear", comment: "Still holding up great after daily use. Flash sale pricing is hard to beat." },
 { author: "Chloe B. • London, UK", rating: 5, timeLabel: "1 min ago", product: "Trending Viral Drops", comment: "Smooth checkout experience and clear tracking from warehouse to door." },
-{ author: "Sophia R. • Miami, FL", rating: 5, timeLabel: "2 mins ago", product: "Viral Smart Tech Drop", comment: "Compact, modern, and super practical for everyday routines." }
+{ author: "Sophia R. • Miami, FL", rating: 5, timeLabel: "Just now", product: "Viral Smart Tech Drop", comment: "Compact, modern, and super practical for everyday routines." }
 ];
 
 const PURCHASE_TOAST_POOL = [
-{ buyer: "Daniel M. • Austin, TX", item: "1x Single — 50% OFF", ago: "28 seconds ago" },
-{ buyer: "Grace K. • Melbourne, AU", item: "2x Duo Pack — Extra 10% OFF", ago: "1 minute ago" },
-{ buyer: "Oliver H. • Birmingham, UK", item: "1x Single — 50% OFF", ago: "2 minutes ago" },
-{ buyer: "Aria N. • Ottawa, CA", item: "3x Family Pack — Extra 15% OFF", ago: "3 minutes ago" },
-{ buyer: "Julian F. • San Diego, CA", item: "1x Single — 50% OFF", ago: "4 minutes ago" },
-{ buyer: "Maya S. • Dubai, AE", item: "2x Duo Pack — Extra 10% OFF", ago: "5 minutes ago" },
-{ buyer: "Leo B. • Zurich, CH", item: "1x Single — 50% OFF", ago: "6 minutes ago" },
-{ buyer: "Elena P. • Amsterdam, NL", item: "2x Duo Pack — Extra 10% OFF", ago: "7 minutes ago" }
+{ buyer: "Daniel M. • Austin, TX", item: "1x Single — 50% OFF", ago: "24 seconds ago" },
+{ buyer: "Grace K. • Melbourne, AU", item: "2x Duo Pack — Extra 10% OFF", ago: "1 min ago" },
+{ buyer: "Oliver H. • Birmingham, UK", item: "1x Single — 50% OFF", ago: "2 mins ago" },
+{ buyer: "Aria N. • Ottawa, CA", item: "3x Family Pack — Extra 15% OFF", ago: "3 mins ago" },
+{ buyer: "Julian F. • San Diego, CA", item: "1x Single — 50% OFF", ago: "4 mins ago" },
+{ buyer: "Maya S. • Dubai, AE", item: "2x Duo Pack — Extra 10% OFF", ago: "5 mins ago" },
+{ buyer: "Leo B. • Zurich, CH", item: "1x Single — 50% OFF", ago: "6 mins ago" },
+{ buyer: "Elena P. • Amsterdam, NL", item: "2x Duo Pack — Extra 10% OFF", ago: "7 mins ago" }
 ];
 
 const [nowMs, setNowMs] = useState(0);
+const [brandShift, setBrandShift] = useState(0);
 const [products, setProducts] = useState([] as any[]);
 const [loadingProducts, setLoadingProducts] = useState(true);
 const [productError, setProductError] = useState("");
@@ -124,6 +125,18 @@ const clockTimer = setInterval(() => {
 setNowMs(Date.now());
 }, 1000);
 return () => clearInterval(clockTimer);
+}, []);
+
+useEffect(() => {
+let dir = 1;
+const shiftTimer = setInterval(() => {
+setBrandShift((prev) => {
+if (prev >= 28) dir = -1;
+if (prev <= -28) dir = 1;
+return prev + dir * 2;
+});
+}, 120);
+return () => clearInterval(shiftTimer);
 }, []);
 
 useEffect(() => {
@@ -600,7 +613,7 @@ return (
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         className="flex items-center gap-2.5 text-left group cursor-pointer"
       >
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-lg shadow-md group-hover:bg-emerald-600 transition-all duration-300">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-950 text-white flex items-center justify-center font-extrabold text-lg shadow-md group-hover:bg-emerald-600 transition-all duration-500">
           N
         </div>
         <div>
@@ -658,7 +671,7 @@ return (
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-950 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md transition-all duration-300"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-950 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-md transition-all duration-500"
         >
           <span>Cart</span>
           <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold">
@@ -711,7 +724,7 @@ return (
         <div className="flex flex-wrap items-center gap-4 pt-2">
           <a
             href="#trending-drops"
-            className="inline-flex items-center justify-center px-7 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-lg hover:-translate-y-0.5 transition-all duration-300"
+            className="inline-flex items-center justify-center px-7 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-lg hover:-translate-y-1 transition-all duration-500"
           >
             Shop Trending Viral Drops
           </a>
@@ -729,9 +742,9 @@ return (
       </div>
 
       <div className="lg:col-span-5">
-        <div className="relative rounded-3xl bg-slate-900 p-4 sm:p-5 shadow-2xl border border-slate-800 hover:-translate-y-1 transition-all duration-500">
+        <div className="group relative rounded-3xl bg-slate-950 p-4 sm:p-5 border border-slate-800 shadow-2xl hover:shadow-emerald-500/20 hover:-translate-y-3 hover:scale-[1.03] transition-all duration-700">
           <div className="flex items-center justify-between mb-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold tracking-wide shadow">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold tracking-wide shadow animate-pulse">
               🔥 Viral #1 Bestseller
             </span>
             <span className="text-xs font-semibold text-emerald-400">
@@ -739,7 +752,7 @@ return (
             </span>
           </div>
 
-          <div className="aspect-[4/4] w-full rounded-2xl overflow-hidden bg-slate-800 relative">
+          <div className="aspect-square w-full rounded-2xl overflow-hidden bg-slate-900 relative">
             {heroProduct && hasProductVideo(heroProduct) ? (
               <video
                 src={String(heroProduct.Video).trim()}
@@ -747,13 +760,13 @@ return (
                 muted
                 loop
                 playsInline
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-1 transition-all duration-700"
               />
             ) : (
               <img
                 src={getPrimaryImage(heroProduct)}
                 alt={heroProduct && heroProduct.title ? String(heroProduct.title) : "Viral #1 Bestseller"}
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                className="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-1 transition-all duration-700"
               />
             )}
           </div>
@@ -842,7 +855,9 @@ return (
         </h2>
       </div>
       <div className="text-sm text-slate-600 font-medium">
-        Showing <span className="font-bold text-slate-950">{filteredProducts.length}</span> flagship items
+        <span>{"Showing "}</span>
+        <span className="font-bold text-slate-950">{filteredProducts.length}</span>
+        <span>{" flagship items"}</span>
       </div>
     </div>
 
@@ -884,7 +899,7 @@ return (
           return (
             <div
               key={titleText + "-" + idx}
-              className="group bg-white rounded-3xl border border-slate-200 shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all duration-500 overflow-hidden flex flex-col justify-between"
+              className="group bg-white rounded-3xl border border-slate-200 shadow-sm hover:-translate-y-2.5 hover:shadow-2xl hover:border-emerald-400 transition-all duration-500 overflow-hidden flex flex-col justify-between"
             >
               <div>
                 <div className="relative aspect-square w-full bg-slate-100 overflow-hidden">
@@ -897,7 +912,7 @@ return (
                       setBundleTier("1x");
                       setModalTab("overview");
                     }}
-                    className="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover cursor-pointer group-hover:scale-110 group-hover:rotate-1 transition-all duration-700 ease-out"
                   />
 
                   <div className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold tracking-wide shadow">
@@ -1089,6 +1104,34 @@ return (
       </div>
     </section>
   </main>
+
+  <section className="bg-slate-100 border-t border-slate-200 py-8 overflow-hidden select-none">
+    <div
+      onMouseMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const ratio = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 0.5;
+        setBrandShift(Math.round((ratio - 0.5) * 64));
+      }}
+      style={{ transform: "translateX(" + brandShift + "px)" }}
+      className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-center gap-6 sm:gap-10 transition-transform duration-300 ease-out"
+    >
+      <span className="text-2xl sm:text-4xl font-black tracking-tighter text-slate-950 whitespace-nowrap">
+        NEXORA GLOBAL
+      </span>
+      <span className="text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent whitespace-nowrap">
+        NEXORA GLOBAL
+      </span>
+      <span className="text-2xl sm:text-4xl font-serif italic font-bold text-slate-700 whitespace-nowrap">
+        NEXORA GLOBAL
+      </span>
+      <span className="text-lg sm:text-2xl font-mono uppercase tracking-[0.35em] text-slate-500 whitespace-nowrap">
+        NEXORA GLOBAL
+      </span>
+      <span className="text-2xl sm:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-slate-300 to-slate-100 whitespace-nowrap">
+        NEXORA GLOBAL
+      </span>
+    </div>
+  </section>
 
   <footer className="bg-slate-950 text-slate-300 border-t border-slate-800">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -1879,7 +1922,7 @@ return (
       <button
         type="button"
         onClick={() => setChatOpen(true)}
-        className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-slate-950 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-2xl transition-all duration-300"
+        className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-slate-950 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-2xl transition-all duration-500"
       >
         <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
         <span>24/7 Live AI Concierge</span>
