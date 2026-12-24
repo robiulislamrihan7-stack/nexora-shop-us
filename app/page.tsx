@@ -23,6 +23,19 @@ const WEB_SUPPORT_API_URL =
   "AKfycbznpbWxv28FzvR1pXkwm1_L6d2A8I2TXorvOwk8qadVdhEU2dL1KjErjob1uuOvlYjl/exec";
 const GUMROAD_CHECKOUT_URL = "https://nexora325.gumroad.com/l/hgact";
 
+const SUPPORTED_COUNTRIES = [
+  "United States",
+  "Canada",
+  "United Kingdom",
+  "Australia",
+  "Germany",
+  "France",
+  "Netherlands",
+  "Sweden",
+  "Switzerland",
+  "United Arab Emirates",
+];
+
 // ==========================================
 // TYPES & INTERFACES
 // ==========================================
@@ -53,21 +66,43 @@ interface CartItem {
   quantity: number;
 }
 
-interface OrderRecord {
-  orderId: string;
-  orderDate: string;
+interface RawOrderRow {
+  orderId?: string;
+  "Order ID"?: string;
+  id?: string;
+  orderDate?: string;
+  Date?: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  country?: string;
+  address?: string;
+  product?: string;
+  "Product Name"?: string;
+  price?: string | number;
+  "Selling Price"?: string | number;
+  status?: string;
+  Status?: string;
+  tracking?: string;
+  "Tracking Number"?: string;
+  [key: string]: unknown;
+}
+
+interface NormalizedOrder {
+  id: string;
+  product: string;
+  price: string;
+  date: string;
+  status: string;
+  tracking: string;
   name: string;
   email: string;
   phone: string;
   country: string;
   address: string;
-  product: string;
-  price: string;
-  status?: string;
-  trackingNumber?: string;
 }
 
-interface UserProfile {
+interface AccountUser {
   name: string;
   email: string;
   password?: string;
@@ -78,102 +113,83 @@ interface ChatMessage {
   text: string;
 }
 
-type PolicyKey = "shipping" | "cancel" | "return" | "privacy" | null;
+type PolicyType = "shipping" | "cancel" | "return" | "privacy" | null;
 
 // ==========================================
 // STATIC DATA & HELPERS
 // ==========================================
-const COUNTRIES = [
-  "United States",
-  "Canada",
-  "United Kingdom",
-  "Australia",
-  "Germany",
-  "France",
-  "Netherlands",
-  "Switzerland",
-  "United Arab Emirates",
-  "Singapore",
-  "Japan",
-  "New Zealand",
+const SOCIAL_PROOF_POPUPS = [
+  { name: "Daniel M.", city: "Austin, TX", ago: "4 mins ago" },
+  { name: "Sophia R.", city: "New York, NY", ago: "7 mins ago" },
+  { name: "Marcus K.", city: "Los Angeles, CA", ago: "11 mins ago" },
+  { name: "Elena V.", city: "Miami, FL", ago: "15 mins ago" },
+  { name: "Liam T.", city: "Seattle, WA", ago: "19 mins ago" },
 ];
 
-const SOCIAL_PROOF_ITEMS = [
-  { name: "Daniel M.", location: "Austin, TX", time: "4 mins ago" },
-  { name: "Sophia R.", location: "New York, NY", time: "7 mins ago" },
-  { name: "Marcus K.", location: "Los Angeles, CA", time: "11 mins ago" },
-  { name: "Elena V.", location: "Miami, FL", time: "15 mins ago" },
-  { name: "Liam T.", location: "Seattle, WA", time: "19 mins ago" },
-];
-
-const TESTIMONIALS = [
+const VERIFIED_REVIEWS = [
   {
-    name: "Jonathan H.",
+    reviewer: "Jonathan H.",
     location: "San Francisco, CA",
-    headline: "Machined precision beyond expectations.",
+    title: "Looks clean on camera and works right out of the box.",
     quote:
-      "The build quality rivals flagship studio hardware at twice the price. Tracked dispatch arrived in 6 days with flawless presentation packaging.",
+      "Saw it in a quick demo, ordered during the 50% OFF EXCLUSIVE FLASH SALE, and received tracked delivery in 6 days.",
   },
   {
-    name: "Claire D.",
+    reviewer: "Claire D.",
     location: "Chicago, IL",
-    headline: "Seamless checkout & instant concierge.",
+    title: "Fast concierge help and smooth checkout.",
     quote:
-      "I asked about setup before ordering and the 24/7 Live AI Concierge replied right away. The 50% OFF Exclusive Access value is unmatched.",
+      "Asked the 24/7 Live AI Concierge about delivery speed before buying. Super straightforward and well packed.",
   },
   {
-    name: "David W.",
+    reviewer: "David W.",
     location: "Boston, MA",
-    headline: "Effortless daily mastery.",
+    title: "Practical everyday upgrade at half price.",
     quote:
-      "From acoustic clarity to responsive thermal design, every detail feels engineered without compromise. Already ordered a second unit.",
+      "Crisp studio build, zero clutter, and reliable performance for daily routines.",
   },
 ];
 
-const POLICY_DETAILS: Record<
-  Exclude<PolicyKey, null>,
-  { title: string; subtitle: string; paragraphs: string[] }
+const POLICY_DOCS: Record<
+  Exclude<PolicyType, null>,
+  { heading: string; tag: string; items: string[] }
 > = {
   shipping: {
-    title: "Tracked USA & Global Shipping",
-    subtitle: "Insured Priority Fulfillment • 5–9 Business Days",
-    paragraphs: [
-      "Every order placed through the NEXORA GLOBAL Official Flagship Store includes complimentary insured, tracked shipping during our 50% OFF EXCLUSIVE FLASH SALE.",
-      "Orders dispatch within 24 hours with typical delivery in 5–9 business days across the United States and major international destinations.",
-      "Use the Track Order button in the header at any time to check live order and tracking status by email.",
+    heading: "5–9 Day Tracked Shipping",
+    tag: "Insured Delivery • Supported Regions",
+    items: [
+      "NEXORA GLOBAL provides free insured tracked shipping during our 50% OFF EXCLUSIVE FLASH SALE across supported countries including the USA, UK, Canada, Australia, UAE, and select European nations.",
+      "Standard delivery typically arrives within 5–9 business days with live tracking updates available via Track Order.",
     ],
   },
   cancel: {
-    title: "12-Hour Instant Cancellation Policy",
-    subtitle: "Direct Self-Service Order Control",
-    paragraphs: [
-      "Orders qualify for a 12-Hour Instant Cancel request within 12 hours of the order timestamp.",
-      "Open Account, sign in, go to My Orders, and select 12-Hour Instant Cancel to submit your cancellation reason directly.",
-      "After 12 hours, orders move into active fulfillment and may be eligible for our 7-Day Hassle-Free Return window.",
+    heading: "12-Hour Instant Cancel Policy",
+    tag: "Self-Service Order Window",
+    items: [
+      "Orders placed within the past 12 hours qualify for Cancel Order (12h) directly inside My Orders in your Account portal.",
+      "Select Cancel Order (12h), share your cancellation reason, and submit your request immediately.",
     ],
   },
   return: {
-    title: "7-Day Hassle-Free Return & Refund",
-    subtitle: "Protected Flagship Guarantee",
-    paragraphs: [
-      "You may submit a 7-Day Return & Refund request within 7 days of your order date directly inside My Orders in your Account portal.",
-      "Returned items must include original accessories and undamaged packaging.",
-      "Refunds are processed back to the original payment method upon inspection.",
+    heading: "7-Day Hassle-Free Return Policy",
+    tag: "Post-Dispatch Protection Window",
+    items: [
+      "Once an order is between 12 hours and 7 days old and has not been cancelled or already requested for return, Return / Refund (7d) becomes available in My Orders.",
+      "Items should be returned in original condition with all accessories intact.",
     ],
   },
   privacy: {
-    title: "Privacy & 256-Bit Security",
-    subtitle: "Encrypted Flagship Architecture",
-    paragraphs: [
-      "Checkout connections are protected with 256-bit SSL encryption and supported payment networks including Visa, Mastercard, Apple Pay, and PayPal.",
-      "Account details, bag items, and local order history are stored in browser localStorage for fast access and self-service requests.",
-      "We respect customer privacy and never sell personal contact information.",
+    heading: "Privacy & Payment Security",
+    tag: "256-Bit Encrypted Checkout",
+    items: [
+      "Checkout flows are protected with 256-bit SSL encryption and trusted payment support.",
+      "Account details, bag items, and order history are stored in browser localStorage for convenient access and order self-service.",
     ],
   },
 };
 
-function formatCountdown(totalSeconds: number): string {
-  const safe = Math.max(0, totalSeconds);
+function formatTimerHHMMSS(totalSec: number): string {
+  const safe = Math.max(0, totalSec);
   const hours = Math.floor(safe / 3600);
   const minutes = Math.floor((safe % 3600) / 60);
   const seconds = safe % 60;
@@ -186,190 +202,217 @@ function formatCountdown(totalSeconds: number): string {
   );
 }
 
-function splitImageList(primary: string, extraRaw?: string): string[] {
-  const result: string[] = [];
-  if (primary && primary.trim()) {
-    result.push(primary.trim());
+function parseGallery(mainImg: string, imagesCsv?: string): string[] {
+  const list: string[] = [];
+  if (mainImg && mainImg.trim()) {
+    list.push(mainImg.trim());
   }
-  if (extraRaw && typeof extraRaw === "string") {
-    const items = extraRaw
+  if (imagesCsv && typeof imagesCsv === "string") {
+    const splitItems = imagesCsv
       .split(",")
       .map((s) => s.trim())
-      .filter((s) => s.length > 0 && !result.includes(s));
-    result.push(...items);
+      .filter((s) => s.length > 0 && !list.includes(s));
+    list.push(...splitItems);
   }
-  return result.length > 0 ? result : [""];
+  return list.length > 0 ? list : [""];
+}
+
+function normalizeOrder(raw: RawOrderRow, fallbackIndex: number): NormalizedOrder {
+  const rawPrice = raw.price ?? raw["Selling Price"] ?? "0.00";
+  const priceStr = String(rawPrice).replace(/[^0-9.]/g, "") || "0.00";
+  return {
+    id:
+      String(
+        raw.orderId || raw["Order ID"] || raw.id || "NX-" + String(100000 + fallbackIndex)
+      ).trim(),
+    product: String(raw.product || raw["Product Name"] || "NEXORA Gadget").trim(),
+    price: priceStr,
+    date: String(raw.orderDate || raw.Date || "").trim(),
+    status: String(raw.status || raw.Status || "Pending").trim(),
+    tracking: String(raw.tracking || raw["Tracking Number"] || "Pending").trim(),
+    name: String(raw.name || "").trim(),
+    email: String(raw.email || "").trim(),
+    phone: String(raw.phone || "").trim(),
+    country: String(raw.country || "United States").trim(),
+    address: String(raw.address || "").trim(),
+  };
 }
 
 // ==========================================
-// MAIN CLIENT COMPONENT
+// MAIN COMPONENT
 // ==========================================
-export default function NexoraGlobalPage() {
-  // Hydration-safe timestamps & timers (never call Date.now() / new Date() / Math.random() in render)
+export default function NexoraGlobalViralPage() {
+  // Hydration-safe timer & clock state (no Date.now(), new Date(), or Math.random() in render)
   const [nowMs, setNowMs] = useState<number>(0);
-  const [countdownSec, setCountdownSec] = useState<number>(11 * 3600 + 48 * 60 + 25);
+  const [countdownSeconds, setCountdownSeconds] = useState<number>(
+    10 * 3600 + 34 * 60 + 19
+  );
 
   // Catalog state
   const [products, setProducts] = useState<Product[]>([]);
-  const [isLoadingProducts, setIsLoadingProducts] = useState<boolean>(true);
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
+  const [searchTerm, setSearchTerm] = useState<string>("");
 
-  // Cart & Drawer state
+  // Cart drawer state
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState<boolean>(false);
 
-  // Quick-View Modal state
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
-  const [activeMediaIndex, setActiveMediaIndex] = useState<number>(0);
-  const [activeTab, setActiveTab] = useState<"overview" | "specs" | "reviews">("overview");
-  const [viewerCount, setViewerCount] = useState<number>(14);
+  // Video Quick-View modal state
+  const [quickViewItem, setQuickViewItem] = useState<Product | null>(null);
+  const [mediaIndex, setMediaIndex] = useState<number>(0);
+  const [detailTab, setDetailTab] = useState<"overview" | "specs" | "reviews">(
+    "overview"
+  );
+  const [viewersCount, setViewersCount] = useState<number>(16);
 
-  // Express Checkout Modal state
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
-  const [checkoutItems, setCheckoutItems] = useState<CartItem[]>([]);
-  const [customerName, setCustomerName] = useState<string>("");
-  const [customerEmail, setCustomerEmail] = useState<string>("");
-  const [customerPhone, setCustomerPhone] = useState<string>("");
-  const [customerCountry, setCustomerCountry] = useState<string>("United States");
-  const [customerAddress, setCustomerAddress] = useState<string>("");
-  const [isSubmittingOrder, setIsSubmittingOrder] = useState<boolean>(false);
-  const [checkoutError, setCheckoutError] = useState<string>("");
+  // Express Checkout modal state
+  const [checkoutOpen, setCheckoutOpen] = useState<boolean>(false);
+  const [checkoutBag, setCheckoutBag] = useState<CartItem[]>([]);
+  const [fullName, setFullName] = useState<string>("");
+  const [emailInput, setEmailInput] = useState<string>("");
+  const [phoneInput, setPhoneInput] = useState<string>("");
+  const [countrySelect, setCountrySelect] = useState<string>("United States");
+  const [addressInput, setAddressInput] = useState<string>("");
+  const [submittingCheckout, setSubmittingCheckout] = useState<boolean>(false);
+  const [checkoutMsg, setCheckoutMsg] = useState<string>("");
 
-  // Track Order Modal state
-  const [isTrackOpen, setIsTrackOpen] = useState<boolean>(false);
-  const [trackEmail, setTrackEmail] = useState<string>("");
-  const [isTracking, setIsTracking] = useState<boolean>(false);
-  const [trackError, setTrackError] = useState<string>("");
-  const [hasTracked, setHasTracked] = useState<boolean>(false);
-  const [trackedOrders, setTrackedOrders] = useState<OrderRecord[]>([]);
+  // Track Order modal state
+  const [trackOpen, setTrackOpen] = useState<boolean>(false);
+  const [trackEmailInput, setTrackEmailInput] = useState<string>("");
+  const [trackingLoading, setTrackingLoading] = useState<boolean>(false);
+  const [trackingError, setTrackingError] = useState<string>("");
+  const [trackingSearched, setTrackingSearched] = useState<boolean>(false);
+  const [trackedList, setTrackedList] = useState<NormalizedOrder[]>([]);
 
-  // Account & My Orders Portal state
-  const [isAccountOpen, setIsAccountOpen] = useState<boolean>(false);
-  const [authTab, setAuthTab] = useState<"login" | "signup">("login");
-  const [authName, setAuthName] = useState<string>("");
-  const [authEmail, setAuthEmail] = useState<string>("");
-  const [authPassword, setAuthPassword] = useState<string>("");
-  const [authError, setAuthError] = useState<string>("");
-  const [loggedInUser, setLoggedInUser] = useState<UserProfile | null>(null);
-  const [savedOrders, setSavedOrders] = useState<OrderRecord[]>([]);
+  // Account & My Orders modal state
+  const [accountOpen, setAccountOpen] = useState<boolean>(false);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+  const [accountNameInput, setAccountNameInput] = useState<string>("");
+  const [accountEmailInput, setAccountEmailInput] = useState<string>("");
+  const [accountPasswordInput, setAccountPasswordInput] = useState<string>("");
+  const [accountError, setAccountError] = useState<string>("");
+  const [loggedInUser, setLoggedInUser] = useState<AccountUser | null>(null);
+  const [storedOrders, setStoredOrders] = useState<NormalizedOrder[]>([]);
 
-  // Cancel / Return Reason Modal state
-  const [orderActionModal, setOrderActionModal] = useState<{
-    type: "cancel" | "return";
-    order: OrderRecord;
+  // Cancel / Return modal state
+  const [orderActionState, setOrderActionState] = useState<{
+    actionType: "cancel" | "return";
+    order: NormalizedOrder;
   } | null>(null);
-  const [actionReason, setActionReason] = useState<string>("");
-  const [isSubmittingAction, setIsSubmittingAction] = useState<boolean>(false);
-  const [actionStatusMessage, setActionStatusMessage] = useState<string>("");
+  const [reasonText, setReasonText] = useState<string>("");
+  const [submittingAction, setSubmittingAction] = useState<boolean>(false);
+  const [actionFeedback, setActionFeedback] = useState<string>("");
 
-  // Policy Modal state
-  const [policyModal, setPolicyModal] = useState<PolicyKey>(null);
+  // Policy modal state
+  const [activePolicy, setActivePolicy] = useState<PolicyType>(null);
 
-  // Live Social-Proof Purchase Toast state
-  const [proofIndex, setProofIndex] = useState<number>(0);
-  const [isProofVisible, setIsProofVisible] = useState<boolean>(false);
-  const [isProofDismissed, setIsProofDismissed] = useState<boolean>(false);
+  // Social-proof toast state
+  const [popupIndex, setPopupIndex] = useState<number>(0);
+  const [popupVisible, setPopupVisible] = useState<boolean>(false);
+  const [popupDismissed, setPopupDismissed] = useState<boolean>(false);
 
-  // 24/7 Floating Live AI Concierge state
-  const [isConciergeOpen, setIsConciergeOpen] = useState<boolean>(false);
-  const [conciergeInput, setConciergeInput] = useState<string>("");
-  const [isConciergeLoading, setIsConciergeLoading] = useState<boolean>(false);
-  const [conciergeMessages, setConciergeMessages] = useState<ChatMessage[]>([
+  // 24/7 Live AI Concierge widget state
+  const [conciergeOpen, setConciergeOpen] = useState<boolean>(false);
+  const [conciergeText, setConciergeText] = useState<string>("");
+  const [conciergeSending, setConciergeSending] = useState<boolean>(false);
+  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      text: "Welcome to NEXORA GLOBAL. How can our 24/7 Live AI Concierge assist you with Featured Tech Drops, shipping, or orders?",
+      text: "Hi! Welcome to NEXORA GLOBAL. Ask our 24/7 Live AI Concierge about Trending Viral Drops, 5–9 day tracked shipping, or order support.",
     },
   ]);
-  const chatBottomRef = useRef<HTMLDivElement | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Banner feedback
-  const [bannerNote, setBannerNote] = useState<string>("");
+  // Subtle notice banner
+  const [toastBanner, setToastBanner] = useState<string>("");
 
   // ==========================================
-  // EFFECTS (CLIENT-ONLY EXECUTION)
+  // EFFECTS (CLIENT-ONLY)
   // ==========================================
   useEffect(() => {
     setNowMs(Date.now());
-    const interval = window.setInterval(() => {
+    const timer = window.setInterval(() => {
       setNowMs(Date.now());
-      setCountdownSec((prev) => (prev > 0 ? prev - 1 : 12 * 3600));
+      setCountdownSeconds((prev) => (prev > 0 ? prev - 1 : 12 * 3600));
     }, 1000);
-
-    return () => window.clearInterval(interval);
+    return () => window.clearInterval(timer);
   }, []);
 
   useEffect(() => {
     try {
-      const userRaw = window.localStorage.getItem("nexora_global_user");
-      if (userRaw) {
-        const parsedUser = JSON.parse(userRaw) as UserProfile;
-        setLoggedInUser(parsedUser);
-        setCustomerName(parsedUser.name || "");
-        setCustomerEmail(parsedUser.email || "");
-        setTrackEmail(parsedUser.email || "");
+      const savedUser = window.localStorage.getItem("nexora_viral_user");
+      if (savedUser) {
+        const parsed = JSON.parse(savedUser) as AccountUser;
+        setLoggedInUser(parsed);
+        setFullName(parsed.name || "");
+        setEmailInput(parsed.email || "");
+        setTrackEmailInput(parsed.email || "");
       }
 
-      const ordersRaw = window.localStorage.getItem("nexora_global_orders");
-      if (ordersRaw) {
-        const parsedOrders = JSON.parse(ordersRaw) as OrderRecord[];
+      const savedOrdersRaw = window.localStorage.getItem("nexora_viral_orders");
+      if (savedOrdersRaw) {
+        const parsedOrders = JSON.parse(savedOrdersRaw) as RawOrderRow[];
         if (Array.isArray(parsedOrders)) {
-          setSavedOrders(parsedOrders);
+          setStoredOrders(
+            parsedOrders.map((row, idx) => normalizeOrder(row, idx))
+          );
         }
       }
 
-      const cartRaw = window.localStorage.getItem("nexora_global_cart");
-      if (cartRaw) {
-        const parsedCart = JSON.parse(cartRaw) as CartItem[];
+      const savedCartRaw = window.localStorage.getItem("nexora_viral_cart");
+      if (savedCartRaw) {
+        const parsedCart = JSON.parse(savedCartRaw) as CartItem[];
         if (Array.isArray(parsedCart)) {
           setCart(parsedCart);
         }
       }
     } catch {
-      // Ignore storage read errors
+      // Ignore storage access failure
     }
   }, []);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem("nexora_global_cart", JSON.stringify(cart));
+      window.localStorage.setItem("nexora_viral_cart", JSON.stringify(cart));
     } catch {
-      // Ignore storage write errors
+      // Ignore storage write failure
     }
   }, [cart]);
 
   useEffect(() => {
-    let active = true;
-
-    async function fetchCatalog() {
-      setIsLoadingProducts(true);
+    let mounted = true;
+    async function loadDrops() {
+      setLoadingProducts(true);
       try {
-        const response = await fetch(PRODUCT_API_URL, { cache: "no-store" });
-        const payload = await response.json();
-        const rawItems: RawProduct[] = Array.isArray(payload)
-          ? payload
-          : Array.isArray(payload?.products)
-            ? payload.products
+        const res = await fetch(PRODUCT_API_URL, { cache: "no-store" });
+        const json = await res.json();
+        const rawList: RawProduct[] = Array.isArray(json)
+          ? json
+          : Array.isArray(json?.products)
+            ? json.products
             : [];
 
-        const mapped: Product[] = rawItems
+        const cleaned: Product[] = rawList
           .filter((item) => item && (item.title || item.Image))
-          .map((item, index) => {
-            const parsedPrice = Number(
+          .map((item, idx) => {
+            const numericPrice = Number(
               String(item.price ?? "0").replace(/[^0-9.]/g, "")
             );
             const mainImg = typeof item.Image === "string" ? item.Image.trim() : "";
-            const gallery = splitImageList(
+            const gallery = parseGallery(
               mainImg,
               typeof item.Images === "string" ? item.Images : ""
             );
             return {
-              id: "nexora-item-" + String(index),
+              id: "viral-drop-" + String(idx),
               title:
                 typeof item.title === "string" && item.title.trim()
                   ? item.title.trim()
-                  : "NEXORA Flagship Drop " + String(index + 1),
+                  : "NEXORA Viral Gadget " + String(idx + 1),
               price:
-                Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice : 59.99,
+                Number.isFinite(numericPrice) && numericPrice > 0
+                  ? numericPrice
+                  : 39.99,
               image: gallery[0] || mainImg,
               images: gallery,
               buyLink:
@@ -379,190 +422,201 @@ export default function NexoraGlobalPage() {
               description:
                 typeof item.description === "string" && item.description.trim()
                   ? item.description.trim()
-                  : "Engineered with precision materials and streamlined controls for everyday flagship performance.",
+                  : "Designed for viral-grade simplicity, crisp studio presentation, and reliable everyday performance.",
               video: typeof item.Video === "string" ? item.Video.trim() : "",
             };
           });
 
-        if (active) {
-          setProducts(mapped);
+        if (mounted) {
+          setProducts(cleaned);
         }
       } catch {
-        if (active) {
+        if (mounted) {
           setProducts([]);
         }
       } finally {
-        if (active) {
-          setIsLoadingProducts(false);
+        if (mounted) {
+          setLoadingProducts(false);
         }
       }
     }
 
-    fetchCatalog();
+    loadDrops();
     return () => {
-      active = false;
+      mounted = false;
     };
   }, []);
 
   // Social-proof toast cycling every 18 seconds
   useEffect(() => {
-    if (isProofDismissed) return;
+    if (popupDismissed) return;
+    const showTimeout = window.setTimeout(() => {
+      setPopupVisible(true);
+    }, 3200);
 
-    const initialTimer = window.setTimeout(() => {
-      setIsProofVisible(true);
-    }, 3000);
-
-    const cycleTimer = window.setInterval(() => {
-      setIsProofVisible(false);
+    const intervalId = window.setInterval(() => {
+      setPopupVisible(false);
       window.setTimeout(() => {
-        setProofIndex((prev) => (prev + 1) % SOCIAL_PROOF_ITEMS.length);
-        setIsProofVisible(true);
+        setPopupIndex((prev) => (prev + 1) % SOCIAL_PROOF_POPUPS.length);
+        setPopupVisible(true);
       }, 600);
     }, 18000);
 
     return () => {
-      window.clearTimeout(initialTimer);
-      window.clearInterval(cycleTimer);
+      window.clearTimeout(showTimeout);
+      window.clearInterval(intervalId);
     };
-  }, [isProofDismissed]);
+  }, [popupDismissed]);
 
   useEffect(() => {
-    if (isConciergeOpen) {
-      chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (conciergeOpen) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [conciergeMessages, isConciergeOpen]);
+  }, [chatHistory, conciergeOpen]);
 
   useEffect(() => {
-    if (!bannerNote) return;
-    const timer = window.setTimeout(() => setBannerNote(""), 3200);
-    return () => window.clearTimeout(timer);
-  }, [bannerNote]);
+    if (!toastBanner) return;
+    const t = window.setTimeout(() => setToastBanner(""), 3000);
+    return () => window.clearTimeout(t);
+  }, [toastBanner]);
 
   // ==========================================
   // DERIVED STATE
   // ==========================================
-  const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+  const visibleProducts = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
     if (!q) return products;
     return products.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q)
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q)
     );
-  }, [products, searchQuery]);
+  }, [products, searchTerm]);
 
-  const spotlightProduct = products.length > 0 ? products[0] : null;
+  const heroProduct = products.length > 0 ? products[0] : null;
 
-  const cartCount = useMemo(
-    () => cart.reduce((sum, item) => sum + item.quantity, 0),
+  const cartItemCount = useMemo(
+    () => cart.reduce((sum, entry) => sum + entry.quantity, 0),
     [cart]
   );
 
   const cartSubtotal = useMemo(
-    () => cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0),
+    () =>
+      cart.reduce(
+        (sum, entry) => sum + entry.product.price * entry.quantity,
+        0
+      ),
     [cart]
   );
 
-  const checkoutSubtotal = useMemo(
+  const checkoutTotal = useMemo(
     () =>
-      checkoutItems.reduce(
-        (sum, item) => sum + item.product.price * item.quantity,
+      checkoutBag.reduce(
+        (sum, entry) => sum + entry.product.price * entry.quantity,
         0
       ),
-    [checkoutItems]
+    [checkoutBag]
   );
 
-  const userOrders = useMemo(() => {
-    if (!loggedInUser?.email) return savedOrders;
-    const matched = savedOrders.filter(
+  const isCountrySupported = SUPPORTED_COUNTRIES.includes(countrySelect);
+
+  const myOrdersList = useMemo(() => {
+    if (!loggedInUser?.email) return storedOrders;
+    const matched = storedOrders.filter(
       (ord) => ord.email.toLowerCase() === loggedInUser.email.toLowerCase()
     );
-    return matched.length > 0 ? matched : savedOrders;
-  }, [loggedInUser, savedOrders]);
+    return matched.length > 0 ? matched : storedOrders;
+  }, [loggedInUser, storedOrders]);
 
   // ==========================================
-  // EVENT HANDLERS
+  // HANDLERS
   // ==========================================
-  function handleAddToCart(product: Product) {
+  function addProductToCart(product: Product) {
     setCart((prev) => {
-      const existing = prev.find((entry) => entry.product.id === product.id);
+      const existing = prev.find((i) => i.product.id === product.id);
       if (existing) {
-        return prev.map((entry) =>
-          entry.product.id === product.id
-            ? { ...entry, quantity: entry.quantity + 1 }
-            : entry
+        return prev.map((i) =>
+          i.product.id === product.id
+            ? { ...i, quantity: i.quantity + 1 }
+            : i
         );
       }
       return [...prev, { product, quantity: 1 }];
     });
-    setIsCartOpen(true);
-    setBannerNote(product.title + " added to Cart.");
+    setCartDrawerOpen(true);
+    setToastBanner(product.title + " added to Cart.");
   }
 
-  function handleQuantityChange(productId: string, delta: number) {
+  function adjustQty(productId: string, delta: number) {
     setCart((prev) =>
       prev
-        .map((item) =>
-          item.product.id === productId
-            ? { ...item, quantity: Math.max(0, item.quantity + delta) }
-            : item
+        .map((i) =>
+          i.product.id === productId
+            ? { ...i, quantity: Math.max(0, i.quantity + delta) }
+            : i
         )
-        .filter((item) => item.quantity > 0)
+        .filter((i) => i.quantity > 0)
     );
   }
 
-  function handleOpenQuickView(product: Product) {
-    setQuickViewProduct(product);
-    setActiveMediaIndex(0);
-    setActiveTab("overview");
-    setViewerCount(12 + Math.floor(Math.random() * 12));
+  function openQuickViewModal(product: Product, startOnVideo?: boolean) {
+    setQuickViewItem(product);
+    setMediaIndex(startOnVideo && product.video ? -1 : 0);
+    setDetailTab("overview");
+    setViewersCount(14 + Math.floor(Math.random() * 9));
   }
 
-  function handleOpenSingleCheckout(product: Product) {
-    setCheckoutItems([{ product, quantity: 1 }]);
-    setCheckoutError("");
-    setIsCheckoutOpen(true);
+  function startSingleBuy(product: Product) {
+    setCheckoutBag([{ product, quantity: 1 }]);
+    setCheckoutMsg("");
+    setCheckoutOpen(true);
   }
 
-  function handleOpenCartCheckout() {
+  function startCartCheckout() {
     if (cart.length === 0) return;
-    setCheckoutItems([...cart]);
-    setCheckoutError("");
-    setIsCartOpen(false);
-    setIsCheckoutOpen(true);
+    setCheckoutBag([...cart]);
+    setCheckoutMsg("");
+    setCartDrawerOpen(false);
+    setCheckoutOpen(true);
   }
 
-  async function handleCheckoutSubmit() {
-    setCheckoutError("");
-    if (
-      !customerName.trim() ||
-      !customerEmail.trim() ||
-      !customerPhone.trim() ||
-      !customerAddress.trim()
-    ) {
-      setCheckoutError("Please fill in your name, email, phone, and shipping address.");
+  async function submitCheckoutOrder() {
+    setCheckoutMsg("");
+    if (!isCountrySupported) {
+      setCheckoutMsg(
+        "Unsupported Shipping Region: NEXORA GLOBAL currently ships exclusively to USA, UK, Canada, Australia, UAE & Select EU Countries."
+      );
       return;
     }
 
-    setIsSubmittingOrder(true);
+    if (
+      !fullName.trim() ||
+      !emailInput.trim() ||
+      !phoneInput.trim() ||
+      !addressInput.trim()
+    ) {
+      setCheckoutMsg("Please complete Name, Email, Phone, and Shipping Address.");
+      return;
+    }
+
+    setSubmittingCheckout(true);
     const orderId = "NX-" + Math.floor(100000 + Math.random() * 900000);
     const orderDate = new Date().toISOString();
-    const productSummary = checkoutItems
-      .map((item) => item.product.title + " (x" + String(item.quantity) + ")")
+    const productNames = checkoutBag
+      .map((i) => i.product.title + " (x" + String(i.quantity) + ")")
       .join(", ");
-    const totalPrice = checkoutSubtotal.toFixed(2);
+    const totalPrice = checkoutTotal.toFixed(2);
 
-    const orderPayload: OrderRecord = {
+    const payload = {
       orderId,
       orderDate,
-      name: customerName.trim(),
-      email: customerEmail.trim(),
-      phone: customerPhone.trim(),
-      country: customerCountry,
-      address: customerAddress.trim(),
-      product: productSummary,
+      name: fullName.trim(),
+      email: emailInput.trim(),
+      phone: phoneInput.trim(),
+      country: countrySelect,
+      address: addressInput.trim(),
+      product: productNames,
       price: totalPrice,
-      status: "Confirmed • Insured Dispatch",
     };
 
     try {
@@ -570,173 +624,182 @@ export default function NexoraGlobalPage() {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(orderPayload),
+        body: JSON.stringify(payload),
       });
     } catch {
-      // Continue to checkout redirect
+      // Proceed to redirect
     }
 
     try {
-      const existingRaw = window.localStorage.getItem("nexora_global_orders");
-      const existingList: OrderRecord[] = existingRaw ? JSON.parse(existingRaw) : [];
-      const nextOrders = [orderPayload, ...existingList];
-      window.localStorage.setItem("nexora_global_orders", JSON.stringify(nextOrders));
-      setSavedOrders(nextOrders);
+      const existingRaw = window.localStorage.getItem("nexora_viral_orders");
+      const existingRows: RawOrderRow[] = existingRaw
+        ? JSON.parse(existingRaw)
+        : [];
+      const updatedRaw = [payload, ...existingRows];
+      window.localStorage.setItem(
+        "nexora_viral_orders",
+        JSON.stringify(updatedRaw)
+      );
+      setStoredOrders(updatedRaw.map((r, idx) => normalizeOrder(r, idx)));
       setCart([]);
     } catch {
       // Ignore storage error
     }
 
-    const gumroadUrl =
+    const redirectUrl =
       GUMROAD_CHECKOUT_URL +
       "?wanted=true&email=" +
-      encodeURIComponent(customerEmail.trim()) +
+      encodeURIComponent(emailInput.trim()) +
       "&price=" +
       encodeURIComponent(totalPrice);
 
-    setIsSubmittingOrder(false);
-    window.location.href = gumroadUrl;
+    setSubmittingCheckout(false);
+    window.location.href = redirectUrl;
   }
 
-  async function handleTrackLookup() {
-    setTrackError("");
-    setHasTracked(false);
-    const cleanEmail = trackEmail.trim();
-    if (!cleanEmail) {
-      setTrackError("Please enter your email address to track orders.");
+  async function lookupOrderByEmail() {
+    setTrackingError("");
+    setTrackingSearched(false);
+    const targetEmail = trackEmailInput.trim();
+    if (!targetEmail) {
+      setTrackingError("Please enter an email address.");
       return;
     }
 
-    setIsTracking(true);
+    setTrackingLoading(true);
     try {
       const res = await fetch(
-        ORDER_API_URL + "?email=" + encodeURIComponent(cleanEmail)
+        ORDER_API_URL + "?email=" + encodeURIComponent(targetEmail)
       );
       const data = await res.json();
-      const list: OrderRecord[] = Array.isArray(data)
+      const rows: RawOrderRow[] = Array.isArray(data)
         ? data
         : Array.isArray(data?.orders)
           ? data.orders
-          : data && data.orderId
+          : data && (data.orderId || data["Order ID"])
             ? [data]
             : [];
-      setTrackedOrders(list);
-      setHasTracked(true);
+      setTrackedList(rows.map((r, i) => normalizeOrder(r, i)));
+      setTrackingSearched(true);
     } catch {
-      const localMatches = savedOrders.filter(
-        (o) => o.email.toLowerCase() === cleanEmail.toLowerCase()
+      const localFound = storedOrders.filter(
+        (o) => o.email.toLowerCase() === targetEmail.toLowerCase()
       );
-      setTrackedOrders(localMatches);
-      setHasTracked(true);
-      if (localMatches.length === 0) {
-        setTrackError("Could not reach live order lookup. Please try again.");
+      setTrackedList(localFound);
+      setTrackingSearched(true);
+      if (localFound.length === 0) {
+        setTrackingError("Could not reach live order status. Please try again.");
       }
     } finally {
-      setIsTracking(false);
+      setTrackingLoading(false);
     }
   }
 
-  function handleAccountAuth() {
-    setAuthError("");
-    const emailClean = authEmail.trim().toLowerCase();
-    const passClean = authPassword.trim();
+  function handleAccountSubmit() {
+    setAccountError("");
+    const cleanEmail = accountEmailInput.trim().toLowerCase();
+    const cleanPass = accountPasswordInput.trim();
 
-    if (!emailClean || !passClean || (authTab === "signup" && !authName.trim())) {
-      setAuthError("Please complete all required fields.");
+    if (
+      !cleanEmail ||
+      !cleanPass ||
+      (authMode === "signup" && !accountNameInput.trim())
+    ) {
+      setAccountError("Please complete all required account fields.");
       return;
     }
 
     try {
-      const rawUsers = window.localStorage.getItem("nexora_global_users");
-      const users: UserProfile[] = rawUsers ? JSON.parse(rawUsers) : [];
+      const usersRaw = window.localStorage.getItem("nexora_viral_users");
+      const users: AccountUser[] = usersRaw ? JSON.parse(usersRaw) : [];
 
-      if (authTab === "signup") {
-        const duplicate = users.find((u) => u.email.toLowerCase() === emailClean);
-        if (duplicate) {
-          setAuthError("An account with this email already exists. Please sign in.");
+      if (authMode === "signup") {
+        const exists = users.find((u) => u.email.toLowerCase() === cleanEmail);
+        if (exists) {
+          setAccountError("An account with this email already exists. Please sign in.");
           return;
         }
-        const created: UserProfile = {
-          name: authName.trim(),
-          email: emailClean,
-          password: passClean,
+        const created: AccountUser = {
+          name: accountNameInput.trim(),
+          email: cleanEmail,
+          password: cleanPass,
         };
         window.localStorage.setItem(
-          "nexora_global_users",
+          "nexora_viral_users",
           JSON.stringify([...users, created])
         );
-        window.localStorage.setItem("nexora_global_user", JSON.stringify(created));
+        window.localStorage.setItem("nexora_viral_user", JSON.stringify(created));
         setLoggedInUser(created);
-        setCustomerName(created.name);
-        setCustomerEmail(created.email);
-        setTrackEmail(created.email);
-        setAuthPassword("");
-        setBannerNote("Account ready for " + created.name + ".");
+        setFullName(created.name);
+        setEmailInput(created.email);
+        setTrackEmailInput(created.email);
+        setAccountPasswordInput("");
+        setToastBanner("Welcome, " + created.name + ".");
       } else {
-        const match = users.find(
-          (u) => u.email.toLowerCase() === emailClean && u.password === passClean
+        const found = users.find(
+          (u) => u.email.toLowerCase() === cleanEmail && u.password === cleanPass
         );
-        if (!match) {
-          setAuthError("Email or password did not match.");
+        if (!found) {
+          setAccountError("Invalid email or password.");
           return;
         }
-        window.localStorage.setItem("nexora_global_user", JSON.stringify(match));
-        setLoggedInUser(match);
-        setCustomerName(match.name);
-        setCustomerEmail(match.email);
-        setTrackEmail(match.email);
-        setAuthPassword("");
-        setBannerNote("Signed in as " + match.name + ".");
+        window.localStorage.setItem("nexora_viral_user", JSON.stringify(found));
+        setLoggedInUser(found);
+        setFullName(found.name);
+        setEmailInput(found.email);
+        setTrackEmailInput(found.email);
+        setAccountPasswordInput("");
+        setToastBanner("Signed in as " + found.name + ".");
       }
     } catch {
-      setAuthError("Browser storage is unavailable.");
+      setAccountError("Local storage is unavailable in this browser.");
     }
   }
 
-  function handleSignOut() {
+  function handleLogoutUser() {
     try {
-      window.localStorage.removeItem("nexora_global_user");
+      window.localStorage.removeItem("nexora_viral_user");
     } catch {
       // Ignore
     }
     setLoggedInUser(null);
-    setBannerNote("Signed out.");
+    setToastBanner("Signed out.");
   }
 
-  async function handleOrderActionSubmit() {
-    if (!orderActionModal) return;
-    if (!actionReason.trim()) {
-      setActionStatusMessage("Please enter a reason for your request.");
+  async function submitOrderAction() {
+    if (!orderActionState) return;
+    if (!reasonText.trim()) {
+      setActionFeedback("Please enter a reason before submitting.");
       return;
     }
 
-    setIsSubmittingAction(true);
-    setActionStatusMessage("");
+    setSubmittingAction(true);
+    setActionFeedback("");
 
-    const { type, order } = orderActionModal;
-    const endpoint = type === "cancel" ? CANCEL_API_URL : RETURN_API_URL;
-    const payload =
-      type === "cancel"
+    const { actionType, order } = orderActionState;
+    const endpoint = actionType === "cancel" ? CANCEL_API_URL : RETURN_API_URL;
+    const bodyData =
+      actionType === "cancel"
         ? {
-            orderId: order.orderId,
-            orderDate: order.orderDate,
+            orderId: order.id,
+            orderDate: order.date,
             name: order.name,
             email: order.email,
             phone: order.phone,
             product: order.product,
             price: order.price,
-            reason: actionReason.trim(),
+            reason: reasonText.trim(),
           }
         : {
-            orderId: order.orderId,
-            orderDate: order.orderDate,
+            orderId: order.id,
+            orderDate: order.date,
             name: order.name,
             email: order.email,
             phone: order.phone,
             product: order.product,
             price: order.price,
             type: "Return & Refund",
-            reason: actionReason.trim(),
+            reason: reasonText.trim(),
           };
 
     try {
@@ -744,173 +807,157 @@ export default function NexoraGlobalPage() {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(bodyData),
       });
-      setActionStatusMessage(
-        type === "cancel"
-          ? "12-Hour Instant Cancel request submitted."
-          : "7-Day Return & Refund request submitted."
+
+      const nextStatus =
+        actionType === "cancel" ? "Cancelled" : "Return Requested";
+      setStoredOrders((prev) => {
+        const updated = prev.map((item) =>
+          item.id === order.id ? { ...item, status: nextStatus } : item
+        );
+        try {
+          window.localStorage.setItem(
+            "nexora_viral_orders",
+            JSON.stringify(updated)
+          );
+        } catch {
+          // Ignore
+        }
+        return updated;
+      });
+
+      setActionFeedback(
+        actionType === "cancel"
+          ? "Order cancelled within 12-hour window."
+          : "7-day return & refund request submitted."
       );
-      setActionReason("");
+      setReasonText("");
       window.setTimeout(() => {
-        setOrderActionModal(null);
-        setActionStatusMessage("");
+        setOrderActionState(null);
+        setActionFeedback("");
       }, 1500);
     } catch {
-      setActionStatusMessage("Request sent. Our support team will follow up.");
+      setActionFeedback("Request sent. Our support team will follow up.");
     } finally {
-      setIsSubmittingAction(false);
+      setSubmittingAction(false);
     }
   }
 
-  async function handleConciergeSend(presetText?: string) {
-    const messageText = (presetText ?? conciergeInput).trim();
-    if (!messageText || isConciergeLoading) return;
+  async function sendConciergeMessage(quickPrompt?: string) {
+    const prompt = (quickPrompt ?? conciergeText).trim();
+    if (!prompt || conciergeSending) return;
 
-    setConciergeInput("");
-    setConciergeMessages((prev) => [
-      ...prev,
-      { role: "user", text: messageText },
-    ]);
-    setIsConciergeLoading(true);
+    setConciergeText("");
+    setChatHistory((prev) => [...prev, { role: "user", text: prompt }]);
+    setConciergeSending(true);
 
     try {
-      const response = await fetch(WEB_SUPPORT_API_URL, {
+      const res = await fetch(WEB_SUPPORT_API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({
           email: loggedInUser?.email || "Website Visitor",
-          message: messageText,
+          message: prompt,
         }),
       });
-      const data = await response.json();
-      const reply =
-        typeof data?.reply === "string" && data.reply.trim()
-          ? data.reply.trim()
-          : "Our support team received your question and will assist right away.";
-      setConciergeMessages((prev) => [
-        ...prev,
-        { role: "assistant", text: reply },
-      ]);
+      const json = await res.json();
+      const botReply =
+        typeof json?.reply === "string" && json.reply.trim()
+          ? json.reply.trim()
+          : "Thanks for reaching out! Our concierge team is here to help.";
+      setChatHistory((prev) => [...prev, { role: "assistant", text: botReply }]);
     } catch {
-      setConciergeMessages((prev) => [
+      setChatHistory((prev) => [
         ...prev,
         {
           role: "assistant",
-          text: "Concierge connection was interrupted. Please try again or use Track Order in the header.",
+          text: "Could not connect to concierge support right now. Please try again or use Track Order.",
         },
       ]);
     } finally {
-      setIsConciergeLoading(false);
+      setConciergeSending(false);
     }
   }
 
-  function handleJumpToDrops() {
+  function jumpToViralDrops() {
     document
-      .getElementById("featured-tech-drops")
+      .getElementById("trending-viral-drops")
       ?.scrollIntoView({ behavior: "smooth" });
   }
 
-  const currentProof = SOCIAL_PROOF_ITEMS[proofIndex];
-  const activeQuickImage = quickViewProduct
-    ? quickViewProduct.images[activeMediaIndex] || quickViewProduct.image
+  const currentPopup = SOCIAL_PROOF_POPUPS[popupIndex];
+  const quickViewMediaUrl = quickViewItem
+    ? quickViewItem.images[mediaIndex] || quickViewItem.image
     : "";
 
   // ==========================================
   // RENDER
   // ==========================================
   return (
-    <div className="min-h-screen bg-[#04060B] text-[#F8FAFC] relative overflow-x-hidden selection:bg-[#E5B94C]/30 selection:text-[#F8FAFC]">
-      {/* Subtle Radial 24K Champagne Gold Ambient Lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[920px] rounded-full bg-[radial-gradient(circle,rgba(229,185,76,0.14)_0%,rgba(245,158,11,0.04)_48%,transparent_72%)] blur-3xl" />
-        <div className="absolute top-[45%] -right-32 h-[440px] w-[440px] rounded-full bg-[radial-gradient(circle,rgba(229,185,76,0.08)_0%,transparent_70%)] blur-3xl" />
-        <div className="absolute bottom-10 -left-32 h-[380px] w-[380px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.05)_0%,transparent_70%)] blur-3xl" />
-      </div>
-
-      {/* Transient Feedback Pill */}
-      {bannerNote && (
-        <div className="fixed top-28 right-5 z-[95] rounded-xl border border-[#E5B94C]/40 bg-[#090D16]/95 px-4 py-2.5 text-xs font-medium text-[#F8FAFC] backdrop-blur-xl shadow-xl">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#0F172A] selection:bg-[#059669]/15 selection:text-[#0F172A]">
+      {/* Transient Notification Pill */}
+      {toastBanner && (
+        <div className="fixed top-28 right-5 z-[95] rounded-xl border border-slate-200 bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-white shadow-xl">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-            <span>{bannerNote}</span>
+            <span>{toastBanner}</span>
           </div>
         </div>
       )}
 
-      {/* STICKY TOP CONVERSION BAR + GLASS HEADER */}
-      <div className="sticky top-0 z-50 border-b border-[#E5B94C]/20 bg-[#050810]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-[11px] sm:text-xs tracking-[0.14em] uppercase">
-          <span className="font-semibold text-[#E5B94C]">
-            50% OFF EXCLUSIVE FLASH SALE • FREE INSURED TRACKED SHIPPING
-          </span>
-          <span className="hidden sm:inline text-white/25">|</span>
-          <span className="rounded bg-[#E5B94C]/15 border border-[#E5B94C]/35 px-2 py-0.5 font-mono text-[#E5B94C] font-semibold">
-            {formatCountdown(countdownSec)}
-          </span>
+      {/* STICKY TOP URGENCY BAR + CLEAN WHITE HEADER */}
+      <div className="sticky top-0 z-50">
+        <div className="bg-slate-950 px-4 py-2 text-center text-[11px] sm:text-xs font-semibold tracking-wider text-white">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span>
+              ⚡ 50% OFF EXCLUSIVE FLASH SALE • FREE INSURED TRACKED SHIPPING
+            </span>
+            <span className="rounded bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 font-mono text-amber-300">
+              {formatTimerHHMMSS(countdownSeconds)}
+            </span>
+          </div>
         </div>
 
-        <header className="border-t border-white/10 bg-[#04060B]/75 backdrop-blur-2xl">
+        <header className="border-b border-slate-200 bg-white/90 backdrop-blur-xl">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            {/* Custom Geometric NEXORA GLOBAL Gold SVG Emblem */}
-            <a href="#top" className="flex items-center gap-3 shrink-0 group">
+            {/* Bold NEXORA GLOBAL Geometric Logo */}
+            <a href="#top" className="flex items-center gap-2.5 shrink-0">
               <svg
                 width="34"
                 height="34"
-                viewBox="0 0 40 40"
+                viewBox="0 0 36 36"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="transition-transform duration-300 group-hover:scale-105"
-                aria-label="NEXORA GLOBAL Logo"
+                aria-label="NEXORA GLOBAL"
               >
-                <defs>
-                  <linearGradient
-                    id="nexoraGoldGrad"
-                    x1="0"
-                    y1="0"
-                    x2="40"
-                    y2="40"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop stopColor="#FDE68A" />
-                    <stop offset="0.5" stopColor="#E5B94C" />
-                    <stop offset="1" stopColor="#B45309" />
-                  </linearGradient>
-                </defs>
-                <polygon
-                  points="20,2 36,11 36,29 20,38 4,29 4,11"
-                  stroke="url(#nexoraGoldGrad)"
-                  strokeWidth="1.8"
-                  fill="rgba(229,185,76,0.06)"
-                />
+                <rect width="36" height="36" rx="10" fill="#0F172A" />
                 <path
-                  d="M13 27V13L27 27V13"
-                  stroke="url(#nexoraGoldGrad)"
-                  strokeWidth="2.4"
+                  d="M11 24V12L25 24V12"
+                  stroke="#059669"
+                  strokeWidth="2.6"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
+                <circle cx="25" cy="12" r="2.5" fill="#F59E0B" />
               </svg>
-              <div className="leading-tight">
-                <div className="text-sm sm:text-base font-semibold tracking-[0.2em] text-[#F8FAFC]">
-                  NEXORA <span className="text-[#E5B94C]">GLOBAL</span>
+              <div className="leading-none">
+                <div className="text-sm sm:text-base font-extrabold tracking-tight text-[#0F172A]">
+                  NEXORA <span className="text-[#059669]">GLOBAL</span>
                 </div>
-                <div className="text-[9px] tracking-[0.2em] text-white/50 uppercase">
+                <div className="mt-0.5 text-[9px] font-bold tracking-widest text-slate-400 uppercase">
                   Official Flagship Store
                 </div>
               </div>
             </a>
 
-            {/* Live Instant Search */}
-            <div className="hidden md:flex flex-1 max-w-md items-center rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 backdrop-blur-2xl focus-within:border-[#E5B94C]/50">
+            {/* Rounded Search Bar */}
+            <div className="hidden md:flex flex-1 max-w-md items-center rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2 focus-within:border-[#059669] focus-within:bg-white transition-colors">
               <svg
-                className="mr-2.5 h-4 w-4 text-white/40"
+                className="mr-2 h-4 w-4 text-slate-400"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="2"
                 viewBox="0 0 24 24"
               >
                 <path
@@ -921,37 +968,37 @@ export default function NexoraGlobalPage() {
               </svg>
               <input
                 type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Instant search tech drops..."
-                className="w-full bg-transparent text-sm text-[#F8FAFC] placeholder-white/40 focus:outline-none"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search trending viral drops..."
+                className="w-full bg-transparent text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none"
               />
             </div>
 
-            {/* Header Controls */}
+            {/* Header Buttons */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setIsTrackOpen(true)}
-                className="hidden sm:inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-white/85 hover:border-[#E5B94C]/45 hover:text-[#E5B94C] transition-colors cursor-pointer"
+                onClick={() => setTrackOpen(true)}
+                className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
               >
                 Track Order
               </button>
               <button
                 type="button"
-                onClick={() => setIsAccountOpen(true)}
-                className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-white/85 hover:border-[#E5B94C]/45 hover:text-[#E5B94C] transition-colors cursor-pointer"
+                onClick={() => setAccountOpen(true)}
+                className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
               >
                 Account
               </button>
               <button
                 type="button"
-                onClick={() => setIsCartOpen(true)}
-                className="inline-flex items-center gap-2 rounded-full border border-[#E5B94C]/40 bg-[#E5B94C]/10 px-3.5 py-2 text-xs font-semibold text-[#E5B94C] hover:bg-[#E5B94C]/20 transition-colors cursor-pointer"
+                onClick={() => setCartDrawerOpen(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
               >
                 <span>Cart</span>
-                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-gradient-to-r from-[#E5B94C] to-[#F59E0B] px-1.5 text-[11px] font-bold text-[#04060B]">
-                  {cartCount}
+                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#059669] px-1.5 text-[11px] font-bold text-white">
+                  {cartItemCount}
                 </span>
               </button>
             </div>
@@ -959,247 +1006,264 @@ export default function NexoraGlobalPage() {
         </header>
       </div>
 
-      {/* MAIN CONTENT */}
-      <main id="top" className="relative z-10">
-        {/* CINEMATIC SPOTLIGHT HERO + TRUST STRIP */}
-        <section className="mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 lg:pt-20 lg:pb-16">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            {/* Hero Left */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#E5B94C]/35 bg-[#E5B94C]/10 px-4 py-1.5 text-[11px] font-semibold tracking-[0.2em] text-[#E5B94C] uppercase backdrop-blur-2xl">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-                OFFICIAL FLAGSHIP STORE
-              </div>
+      {/* MAIN STUDIO CONTENT */}
+      <main id="top">
+        {/* VIRAL PRODUCT SPOTLIGHT HERO + 4-PILLAR TRUST BAR */}
+        <section className="bg-[#F8FAFC] border-b border-slate-200/80">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+              {/* Hero Left */}
+              <div className="lg:col-span-7 space-y-5">
+                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1 text-xs font-bold tracking-wide text-[#059669] uppercase">
+                  <span className="h-2 w-2 rounded-full bg-[#059669]" />
+                  OFFICIAL FLAGSHIP STORE
+                </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.08] tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-[#F8FAFC] via-[#F8FAFC] to-[#E5B94C]">
-                Next-Gen Smart Tech. Engineered For Everyday Mastery.
-              </h1>
+                <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.08] tracking-tight text-[#0F172A]">
+                  Viral Smart Gadgets That Upgrade Your Everyday Life.
+                </h1>
 
-              <p className="max-w-xl text-base sm:text-lg text-white/65 leading-relaxed">
-                Sculpted flagship hardware crafted for effortless daily performance. Unlock{" "}
-                <span className="text-[#E5B94C] font-medium">50% OFF Exclusive Access</span>{" "}
-                with complimentary insured tracked shipping nationwide and globally.
-              </p>
+                <p className="max-w-xl text-base sm:text-lg text-slate-600 leading-relaxed">
+                  Studio-tested gadgets built for instant satisfaction. Grab{" "}
+                  <span className="font-bold text-[#DC2626]">
+                    50% OFF EXCLUSIVE FLASH SALE
+                  </span>{" "}
+                  pricing with 5–9 day insured tracked shipping.
+                </p>
 
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="font-semibold text-[#E5B94C]">4.98 ★</span>
-                <span className="text-white/75">
-                  (2,480+ Verified US &amp; Global Buyers)
-                </span>
-                <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#10B981]">
-                  Verified Flagship
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={handleJumpToDrops}
-                  className="rounded-full bg-gradient-to-r from-[#E5B94C] via-[#F59E0B] to-[#E5B94C] px-7 py-3.5 text-sm font-semibold text-[#04060B] shadow-[0_0_35px_rgba(229,185,76,0.3)] hover:shadow-[0_0_45px_rgba(229,185,76,0.5)] transition-all cursor-pointer"
-                >
-                  Claim 50% OFF Flash Drops
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsTrackOpen(true)}
-                  className="rounded-full border border-white/15 bg-white/[0.03] px-6 py-3.5 text-sm font-medium text-[#F8FAFC] hover:border-[#E5B94C]/40 backdrop-blur-2xl transition-colors cursor-pointer"
-                >
-                  Track Order
-                </button>
-              </div>
-            </div>
-
-            {/* Hero Right: Floating Glass Spotlight Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-2xl shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="rounded-full border border-[#E5B94C]/35 bg-[#E5B94C]/15 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#E5B94C] uppercase">
-                    Live Spotlight • 50% OFF
-                  </span>
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-[#10B981]">
-                    <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-                    In Stock
+                <div className="flex flex-wrap items-center gap-2.5 text-sm">
+                  <span className="font-bold text-amber-500">4.9 ★</span>
+                  <span className="font-medium text-slate-700">
+                    (2,480+ Verified US &amp; Global Reviews)
                   </span>
                 </div>
 
-                {isLoadingProducts || !spotlightProduct ? (
-                  <div className="space-y-4">
-                    <div className="aspect-[4/3] w-full rounded-2xl bg-white/[0.05] animate-pulse" />
-                    <div className="h-5 w-3/4 rounded bg-white/[0.06] animate-pulse" />
-                    <div className="h-4 w-1/3 rounded bg-white/[0.05] animate-pulse" />
-                    <div className="h-11 w-full rounded-xl bg-white/[0.06] animate-pulse" />
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0A0E17]">
-                      {spotlightProduct.image ? (
-                        <img
-                          src={spotlightProduct.image}
-                          alt={spotlightProduct.title}
-                          className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-sm text-white/35">
-                          NEXORA Flagship Drop
-                        </div>
-                      )}
-                    </div>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={jumpToViralDrops}
+                    className="rounded-xl bg-[#059669] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 transition-colors cursor-pointer"
+                  >
+                    Shop 50% OFF Flash Deals
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTrackOpen(true)}
+                    className="rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
+                  >
+                    Track Order
+                  </button>
+                </div>
+              </div>
 
-                    <div>
-                      <h2 className="text-lg font-semibold text-[#F8FAFC] line-clamp-1">
-                        {spotlightProduct.title}
-                      </h2>
-                      <div className="mt-1 flex items-baseline gap-2.5">
-                        <span className="text-2xl font-bold text-[#E5B94C]">
-                          {"$" + spotlightProduct.price.toFixed(2)}
-                        </span>
-                        <span className="text-sm text-white/40 line-through">
-                          {"$" + (spotlightProduct.price * 2).toFixed(2)}
-                        </span>
+              {/* Hero Right: Elevated Spotlight Card */}
+              <div className="lg:col-span-5">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-md bg-[#DC2626] px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-white uppercase">
+                      50% OFF FLASH DEAL
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#059669]">
+                      <span className="h-2 w-2 rounded-full bg-[#059669]" />
+                      In Stock
+                    </span>
+                  </div>
+
+                  {loadingProducts || !heroProduct ? (
+                    <div className="space-y-3">
+                      <div className="aspect-video w-full rounded-xl bg-slate-100 animate-pulse" />
+                      <div className="h-5 w-2/3 rounded bg-slate-100 animate-pulse" />
+                      <div className="h-11 w-full rounded-xl bg-slate-100 animate-pulse" />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-950">
+                        {heroProduct.video ? (
+                          <video
+                            src={heroProduct.video}
+                            muted
+                            autoPlay
+                            loop
+                            playsInline
+                            className="h-full w-full object-cover"
+                          />
+                        ) : heroProduct.image ? (
+                          <img
+                            src={heroProduct.image}
+                            alt={heroProduct.title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
+                            NEXORA Spotlight
+                          </div>
+                        )}
                       </div>
-                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleOpenQuickView(spotlightProduct)}
-                      className="w-full rounded-xl border border-[#E5B94C]/40 bg-[#E5B94C]/10 py-3 text-sm font-semibold text-[#E5B94C] hover:bg-[#E5B94C] hover:text-[#04060B] transition-all cursor-pointer"
-                    >
-                      Instant Quick-View
-                    </button>
-                  </div>
-                )}
+                      <div className="flex items-center justify-between gap-2">
+                        <h2 className="text-base font-bold text-[#0F172A] line-clamp-1">
+                          {heroProduct.title}
+                        </h2>
+                        <div className="flex items-baseline gap-2 shrink-0">
+                          <span className="text-xl font-extrabold text-[#059669]">
+                            {"$" + heroProduct.price.toFixed(2)}
+                          </span>
+                          <span className="text-xs text-slate-400 line-through">
+                            {"$" + (heroProduct.price * 2).toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => openQuickViewModal(heroProduct, true)}
+                        className="w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+                      >
+                        Watch Demo &amp; Buy
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* 4-COLUMN GLASS TRUST STRIP */}
-          <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                title: "50% OFF Flash Sale",
-                detail: "Exclusive flagship pricing",
-              },
-              {
-                title: "Tracked USA & Global Shipping (5–9 Days)",
-                detail: "Insured priority delivery",
-              },
-              {
-                title: "12-Hour Instant Cancel",
-                detail: "Self-service order control",
-              },
-              {
-                title: "7-Day Hassle-Free Return",
-                detail: "Protected refund window",
-              },
-            ].map((trust) => (
-              <div
-                key={trust.title}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 backdrop-blur-2xl"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="h-2 w-2 rounded-full bg-[#10B981] shrink-0" />
-                  <div className="text-sm font-semibold text-[#F8FAFC]">
-                    {trust.title}
+            {/* 4-COLUMN TRUST STRIP */}
+            <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  title: "50% OFF Flash Sale",
+                  sub: "Instant flagship savings",
+                },
+                {
+                  title: "5–9 Day Tracked Shipping",
+                  sub: "Insured priority dispatch",
+                },
+                {
+                  title: "12-Hour Instant Cancel",
+                  sub: "Direct self-service option",
+                },
+                {
+                  title: "7-Day Hassle-Free Return",
+                  sub: "Protected return window",
+                },
+              ].map((pillar) => (
+                <div
+                  key={pillar.title}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 shadow-xs"
+                >
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                    <span className="h-2 w-2 rounded-full bg-[#059669]" />
+                    <span>{pillar.title}</span>
                   </div>
+                  <p className="mt-1 pl-4 text-xs text-slate-500">{pillar.sub}</p>
                 </div>
-                <p className="mt-1 pl-4.5 text-xs text-white/55">{trust.detail}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* FEATURED TECH DROPS GRID */}
+        {/* TRENDING VIRAL DROPS GRID */}
         <section
-          id="featured-tech-drops"
+          id="trending-viral-drops"
           className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16"
         >
-          <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="text-[11px] font-semibold tracking-[0.22em] text-[#E5B94C] uppercase">
-                50% OFF Exclusive Access
-              </div>
-              <h2 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight text-[#F8FAFC]">
-                Featured Tech Drops
+              <span className="inline-block rounded-md bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider text-amber-800 uppercase">
+                50% OFF EXCLUSIVE FLASH SALE
+              </span>
+              <h2 className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A]">
+                Trending Viral Drops
               </h2>
             </div>
 
             {/* Mobile Search */}
-            <div className="flex md:hidden items-center rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 backdrop-blur-2xl">
+            <div className="flex md:hidden items-center rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2">
               <input
                 type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search tech drops..."
-                className="w-full bg-transparent text-sm text-[#F8FAFC] placeholder-white/40 focus:outline-none"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search trending viral drops..."
+                className="w-full bg-transparent text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none"
               />
             </div>
           </div>
 
-          {isLoadingProducts ? (
+          {loadingProducts ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {[0, 1, 2, 3, 4, 5].map((num) => (
+              {[0, 1, 2, 3, 4, 5].map((sk) => (
                 <div
-                  key={num}
-                  className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-2xl space-y-4"
+                  key={sk}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3"
                 >
-                  <div className="aspect-square w-full rounded-2xl bg-white/[0.05] animate-pulse" />
-                  <div className="h-5 w-4/5 rounded bg-white/[0.06] animate-pulse" />
-                  <div className="h-4 w-2/5 rounded bg-white/[0.05] animate-pulse" />
-                  <div className="h-11 w-full rounded-xl bg-white/[0.06] animate-pulse" />
+                  <div className="aspect-square w-full rounded-xl bg-slate-100 animate-pulse" />
+                  <div className="h-5 w-3/4 rounded bg-slate-100 animate-pulse" />
+                  <div className="h-4 w-1/3 rounded bg-slate-100 animate-pulse" />
+                  <div className="h-11 w-full rounded-xl bg-slate-100 animate-pulse" />
                 </div>
               ))}
             </div>
-          ) : filteredProducts.length === 0 ? (
-            <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-12 text-center backdrop-blur-2xl">
-              <p className="text-base font-medium text-[#F8FAFC]">
-                No products matched your search query.
+          ) : visibleProducts.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-12 text-center">
+              <p className="text-base font-semibold text-[#0F172A]">
+                No viral drops matched your search.
               </p>
               <button
                 type="button"
-                onClick={() => setSearchQuery("")}
-                className="mt-4 rounded-full border border-[#E5B94C]/40 px-5 py-2 text-xs font-semibold text-[#E5B94C] hover:bg-[#E5B94C]/10 cursor-pointer"
+                onClick={() => setSearchTerm("")}
+                className="mt-4 rounded-xl bg-[#0F172A] px-4 py-2 text-xs font-bold text-white cursor-pointer"
               >
-                Reset Filter
+                Show All Drops
               </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredProducts.map((product) => (
+              {visibleProducts.map((product) => (
                 <article
                   key={product.id}
-                  className="group flex flex-col rounded-3xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 backdrop-blur-2xl transition-all duration-300 hover:border-[#E5B94C]/35 hover:shadow-[0_20px_60px_rgba(0,0,0,0.55)]"
+                  className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-xl transition"
                 >
-                  <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0A0E17]">
+                  <div
+                    onClick={() => openQuickViewModal(product, false)}
+                    className="relative aspect-square w-full overflow-hidden rounded-xl border border-slate-100 bg-[#F8FAFC] cursor-pointer"
+                  >
                     {product.image ? (
                       <img
                         src={product.image}
                         alt={product.title}
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        className="h-full w-full object-cover hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-sm text-white/35">
-                        NEXORA Hardware
+                      <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
+                        NEXORA Gadget
                       </div>
                     )}
-                    <span className="absolute top-3 left-3 rounded-full bg-gradient-to-r from-[#E5B94C] to-[#F59E0B] px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-[#04060B] uppercase">
-                      50% OFF
+
+                    <span className="absolute top-2.5 left-2.5 rounded-md bg-[#DC2626] px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-white uppercase">
+                      SAVE 50%
                     </span>
+
+                    {product.video && (
+                      <span className="absolute bottom-2.5 right-2.5 rounded-full bg-slate-900/90 px-3 py-1 text-[11px] font-bold text-white">
+                        ▶ Video Demo
+                      </span>
+                    )}
                   </div>
 
                   <div className="mt-4 flex flex-1 flex-col justify-between space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-1.5 text-xs font-medium text-[#10B981]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-                        In Stock • US &amp; Global Dispatch
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#059669]">
+                        <span className="h-2 w-2 rounded-full bg-[#059669]" />
+                        In Stock
                       </div>
-                      <h3 className="text-lg font-semibold text-[#F8FAFC] leading-snug line-clamp-2">
+                      <h3 className="text-base font-bold text-[#0F172A] line-clamp-2">
                         {product.title}
                       </h3>
-                      <div className="flex items-baseline gap-2.5">
-                        <span className="text-2xl font-bold text-[#E5B94C]">
+                      <div className="flex items-baseline gap-2 pt-0.5">
+                        <span className="text-xl font-extrabold text-[#0F172A]">
                           {"$" + product.price.toFixed(2)}
                         </span>
-                        <span className="text-sm text-white/40 line-through">
+                        <span className="text-sm text-slate-400 line-through">
                           {"$" + (product.price * 2).toFixed(2)}
                         </span>
                       </div>
@@ -1209,23 +1273,24 @@ export default function NexoraGlobalPage() {
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
-                          onClick={() => handleOpenQuickView(product)}
-                          className="rounded-xl border border-white/15 bg-white/[0.03] py-2.5 text-xs font-semibold text-[#F8FAFC] hover:border-[#E5B94C]/45 hover:text-[#E5B94C] transition-colors cursor-pointer"
+                          onClick={() => openQuickViewModal(product, false)}
+                          className="rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"
                         >
                           Quick View
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleAddToCart(product)}
-                          className="rounded-xl border border-white/15 bg-white/[0.03] py-2.5 text-xs font-semibold text-[#F8FAFC] hover:border-[#10B981]/50 hover:text-[#10B981] transition-colors cursor-pointer"
+                          onClick={() => addProductToCart(product)}
+                          className="rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
                         >
                           Add to Cart
                         </button>
                       </div>
+
                       <button
                         type="button"
-                        onClick={() => handleOpenSingleCheckout(product)}
-                        className="w-full rounded-xl bg-gradient-to-r from-[#E5B94C] via-[#F59E0B] to-[#E5B94C] py-3 text-sm font-bold text-[#04060B] shadow-[0_0_24px_rgba(229,185,76,0.22)] hover:shadow-[0_0_32px_rgba(229,185,76,0.4)] transition-all cursor-pointer"
+                        onClick={() => startSingleBuy(product)}
+                        className="w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-colors cursor-pointer"
                       >
                         Buy Now — 50% OFF
                       </button>
@@ -1237,117 +1302,121 @@ export default function NexoraGlobalPage() {
           )}
         </section>
 
-        {/* VERIFIED US CUSTOMER TESTIMONIALS */}
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center mb-10">
-            <div className="text-[11px] font-semibold tracking-[0.22em] text-[#E5B94C] uppercase">
-              Verified US Customer Testimonials
-            </div>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-semibold text-[#F8FAFC]">
-              Engineered For Real-World Confidence
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {TESTIMONIALS.map((item) => (
-              <div
-                key={item.name}
-                className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-2xl space-y-4"
-              >
-                <div className="space-y-3">
-                  <div className="text-sm tracking-widest text-[#E5B94C]">★★★★★</div>
-                  <h3 className="text-base font-semibold text-[#F8FAFC]">
-                    &ldquo;{item.headline}&rdquo;
-                  </h3>
-                  <p className="text-sm text-white/65 leading-relaxed">{item.quote}</p>
-                </div>
-                <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-                  <div>
-                    <div className="font-semibold text-[#F8FAFC]">{item.name}</div>
-                    <div className="text-white/45">{item.location}</div>
-                  </div>
-                  <span className="font-medium text-[#10B981]">Verified Buyer</span>
-                </div>
+        {/* VERIFIED REVIEWS SECTION */}
+        <section className="border-t border-slate-200 bg-[#F8FAFC] py-14">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="mb-8 text-center">
+              <div className="text-xs font-extrabold tracking-wider text-[#059669] uppercase">
+                Verified Reviews
               </div>
-            ))}
+              <h2 className="mt-1 text-3xl font-extrabold text-[#0F172A]">
+                Loved By Everyday Buyers
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {VERIFIED_REVIEWS.map((rev) => (
+                <div
+                  key={rev.reviewer}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4"
+                >
+                  <div className="space-y-2">
+                    <div className="text-sm text-amber-500">★★★★★</div>
+                    <h3 className="text-base font-bold text-[#0F172A]">
+                      {rev.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {rev.quote}
+                    </p>
+                  </div>
+                  <div className="border-t border-slate-100 pt-3 text-xs">
+                    <span className="font-bold text-[#0F172A]">
+                      {rev.reviewer}
+                    </span>
+                    <span className="text-slate-400">
+                      {" • " + rev.location}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       </main>
 
-      {/* LUXURY FOOTER */}
-      <footer className="relative z-10 border-t border-white/10 bg-[#030509]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
-            <div className="space-y-2">
-              <div className="text-lg font-semibold tracking-[0.22em] text-[#F8FAFC]">
-                NEXORA <span className="text-[#E5B94C]">GLOBAL</span>
+      {/* CLEAN LIGHT FOOTER */}
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <div className="text-base font-extrabold text-[#0F172A]">
+                NEXORA <span className="text-[#059669]">GLOBAL</span>
               </div>
-              <p className="max-w-md text-xs text-white/50">
-                Official Flagship Store • nexora-shop-us.vercel.app — Precision tech with 50% OFF Exclusive Access and insured tracked shipping.
+              <p className="mt-1 text-xs text-slate-500">
+                nexora-shop-us.vercel.app • Official Flagship Store
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-6 text-xs font-medium text-white/65">
+            <div className="flex flex-wrap gap-6 text-xs font-semibold text-slate-600">
               <button
                 type="button"
-                onClick={() => setPolicyModal("shipping")}
-                className="hover:text-[#E5B94C] transition-colors cursor-pointer"
+                onClick={() => setActivePolicy("shipping")}
+                className="hover:text-[#0F172A] cursor-pointer"
               >
-                Shipping
+                Shipping Policy
               </button>
               <button
                 type="button"
-                onClick={() => setPolicyModal("cancel")}
-                className="hover:text-[#E5B94C] transition-colors cursor-pointer"
+                onClick={() => setActivePolicy("cancel")}
+                className="hover:text-[#0F172A] cursor-pointer"
               >
                 12-Hour Cancel
               </button>
               <button
                 type="button"
-                onClick={() => setPolicyModal("return")}
-                className="hover:text-[#E5B94C] transition-colors cursor-pointer"
+                onClick={() => setActivePolicy("return")}
+                className="hover:text-[#0F172A] cursor-pointer"
               >
                 7-Day Return
               </button>
               <button
                 type="button"
-                onClick={() => setPolicyModal("privacy")}
-                className="hover:text-[#E5B94C] transition-colors cursor-pointer"
+                onClick={() => setActivePolicy("privacy")}
+                className="hover:text-[#0F172A] cursor-pointer"
               >
-                Privacy
+                Privacy Policy
               </button>
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/10 pt-6 text-[11px] text-white/45">
-            <span>© 2026 NEXORA GLOBAL</span>
-            <span>256-Bit SSL Encrypted • Visa • Mastercard • Apple Pay • PayPal</span>
+          <div className="mt-8 border-t border-slate-100 pt-6 text-center sm:text-left text-xs text-slate-400">
+            © 2026 NEXORA GLOBAL
           </div>
         </div>
       </footer>
 
       {/* ========================================== */}
-      {/* MEDIA QUICK-VIEW MODAL                     */}
+      {/* VIDEO QUICK-VIEW MODAL                     */}
       {/* ========================================== */}
-      {quickViewProduct && (
-        <div className="fixed inset-0 z-[75] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/15 bg-[#080C15] p-5 sm:p-7 shadow-2xl">
+      {quickViewItem && (
+        <div className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
+          <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-2xl">
             <button
               type="button"
-              onClick={() => setQuickViewProduct(null)}
+              onClick={() => setQuickViewItem(null)}
               aria-label="Close Quick View"
-              className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white/75 hover:text-[#E5B94C] cursor-pointer"
+              className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-[#F8FAFC] text-slate-700 hover:bg-slate-100 cursor-pointer"
             >
               ✕
             </button>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {/* Gallery & HTML5 Video */}
+              {/* Media Stage & Thumbnails */}
               <div className="space-y-3">
-                <div className="aspect-square w-full overflow-hidden rounded-2xl border border-white/10 bg-[#04060B]">
-                  {quickViewProduct.video && activeMediaIndex === -1 ? (
+                <div className="aspect-square w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
+                  {quickViewItem.video && mediaIndex === -1 ? (
                     <video
-                      src={quickViewProduct.video}
+                      src={quickViewItem.video}
                       controls
                       autoPlay
                       muted
@@ -1357,38 +1426,38 @@ export default function NexoraGlobalPage() {
                     />
                   ) : (
                     <img
-                      src={activeQuickImage}
-                      alt={quickViewProduct.title}
+                      src={quickViewMediaUrl}
+                      alt={quickViewItem.title}
                       className="h-full w-full object-cover"
                     />
                   )}
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {quickViewProduct.video && (
+                  {quickViewItem.video && (
                     <button
                       type="button"
-                      onClick={() => setActiveMediaIndex(-1)}
+                      onClick={() => setMediaIndex(-1)}
                       className={
-                        "h-14 w-16 rounded-xl border text-[10px] font-bold uppercase tracking-wider cursor-pointer " +
-                        (activeMediaIndex === -1
-                          ? "border-[#E5B94C] bg-[#E5B94C]/20 text-[#E5B94C]"
-                          : "border-white/15 bg-white/[0.04] text-white/70")
+                        "h-14 w-16 rounded-xl border text-[11px] font-bold cursor-pointer " +
+                        (mediaIndex === -1
+                          ? "border-[#059669] bg-emerald-50 text-[#059669]"
+                          : "border-slate-200 bg-[#F8FAFC] text-slate-700")
                       }
                     >
                       ▶ Video
                     </button>
                   )}
-                  {quickViewProduct.images.map((imgUrl, idx) => (
+                  {quickViewItem.images.map((imgUrl, idx) => (
                     <button
                       key={imgUrl + "-" + String(idx)}
                       type="button"
-                      onClick={() => setActiveMediaIndex(idx)}
+                      onClick={() => setMediaIndex(idx)}
                       className={
                         "h-14 w-14 overflow-hidden rounded-xl border cursor-pointer " +
-                        (activeMediaIndex === idx
-                          ? "border-[#E5B94C]"
-                          : "border-white/15 opacity-70 hover:opacity-100")
+                        (mediaIndex === idx
+                          ? "border-[#059669]"
+                          : "border-slate-200 opacity-75 hover:opacity-100")
                       }
                     >
                       <img
@@ -1401,83 +1470,73 @@ export default function NexoraGlobalPage() {
                 </div>
               </div>
 
-              {/* Details & Tabs */}
+              {/* Product Details & Tabs */}
               <div className="flex flex-col justify-between space-y-5">
                 <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1 text-[11px] font-medium text-[#10B981]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-                    {String(viewerCount) + " shoppers viewing this item right now"}
+                  <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-800">
+                    <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
+                    {String(viewersCount) + " people viewing this right now"}
                   </div>
 
-                  <h3 className="text-2xl font-semibold text-[#F8FAFC] leading-tight">
-                    {quickViewProduct.title}
+                  <h3 className="text-2xl font-extrabold text-[#0F172A]">
+                    {quickViewItem.title}
                   </h3>
 
-                  <div className="flex items-baseline gap-3">
-                    <span className="text-3xl font-bold text-[#E5B94C]">
-                      {"$" + quickViewProduct.price.toFixed(2)}
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="text-3xl font-extrabold text-[#059669]">
+                      {"$" + quickViewItem.price.toFixed(2)}
                     </span>
-                    <span className="text-base text-white/40 line-through">
-                      {"$" + (quickViewProduct.price * 2).toFixed(2)}
+                    <span className="text-base text-slate-400 line-through">
+                      {"$" + (quickViewItem.price * 2).toFixed(2)}
                     </span>
-                    <span className="rounded bg-[#E5B94C]/15 px-2 py-0.5 text-[10px] font-bold text-[#E5B94C]">
-                      50% OFF
+                    <span className="rounded bg-red-50 border border-red-200 px-2 py-0.5 text-[11px] font-bold text-[#DC2626]">
+                      50% OFF FLASH DEAL
                     </span>
                   </div>
 
                   {/* Tab Bar */}
-                  <div className="flex gap-3 border-b border-white/10 pt-2">
+                  <div className="flex gap-4 border-b border-slate-200 pt-2">
                     {(
                       [
-                        { id: "overview", label: "Overview" },
-                        { id: "specs", label: "Tech Specs" },
-                        { id: "reviews", label: "Verified US Reviews" },
+                        { key: "overview", label: "Overview" },
+                        { key: "specs", label: "Specs" },
+                        { key: "reviews", label: "Verified Reviews" },
                       ] as const
-                    ).map((t) => (
+                    ).map((tab) => (
                       <button
-                        key={t.id}
+                        key={tab.key}
                         type="button"
-                        onClick={() => setActiveTab(t.id)}
+                        onClick={() => setDetailTab(tab.key)}
                         className={
-                          "pb-2 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer " +
-                          (activeTab === t.id
-                            ? "border-[#E5B94C] text-[#E5B94C]"
-                            : "border-transparent text-white/50 hover:text-white/80")
+                          "pb-2 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer " +
+                          (detailTab === tab.key
+                            ? "border-[#059669] text-[#059669]"
+                            : "border-transparent text-slate-400 hover:text-slate-700")
                         }
                       >
-                        {t.label}
+                        {tab.label}
                       </button>
                     ))}
                   </div>
 
-                  <div className="min-h-[115px] pt-1 text-sm text-white/70 leading-relaxed">
-                    {activeTab === "overview" && <p>{quickViewProduct.description}</p>}
-                    {activeTab === "specs" && (
+                  <div className="min-h-[115px] pt-1 text-sm text-slate-600 leading-relaxed">
+                    {detailTab === "overview" && <p>{quickViewItem.description}</p>}
+                    {detailTab === "specs" && (
                       <ul className="list-disc space-y-1.5 pl-4">
-                        <li>Flagship architectural finish &amp; balanced ergonomics</li>
-                        <li>Ready for US &amp; international power/device standards</li>
-                        <li>Insured tracked shipping (5–9 business days)</li>
-                        <li>Covered by 12-Hour Cancel &amp; 7-Day Return policies</li>
+                        <li>Studio-grade build &amp; instant everyday readiness</li>
+                        <li>5–9 Day Insured Tracked Shipping on supported regions</li>
+                        <li>12-Hour Instant Cancel &amp; 7-Day Return eligibility</li>
                       </ul>
                     )}
-                    {activeTab === "reviews" && (
-                      <div className="space-y-2.5">
-                        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                          <div className="text-xs text-[#E5B94C]">★★★★★</div>
-                          <p className="mt-1 text-xs text-white/80">
-                            &ldquo;Delivered in 6 days to Denver, CO. Build and finish feel genuinely flagship.&rdquo;
+                    {detailTab === "reviews" && (
+                      <div className="space-y-2">
+                        <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3">
+                          <div className="text-xs text-amber-500">★★★★★</div>
+                          <p className="mt-1 text-xs text-slate-700">
+                            &ldquo;Arrived fast and matched the demo video cleanly.&rdquo;
                           </p>
-                          <div className="mt-1 text-[10px] text-white/45">
-                            Brandon L. • Verified US Buyer
-                          </div>
-                        </div>
-                        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                          <div className="text-xs text-[#E5B94C]">★★★★★</div>
-                          <p className="mt-1 text-xs text-white/80">
-                            &ldquo;At 50% OFF this is an easy standout. Quick setup and clean packaging.&rdquo;
-                          </p>
-                          <div className="mt-1 text-[10px] text-white/45">
-                            Hannah P. • Verified US Buyer
+                          <div className="mt-1 text-[10px] text-slate-400">
+                            Kevin B. • Verified Buyer
                           </div>
                         </div>
                       </div>
@@ -1489,22 +1548,22 @@ export default function NexoraGlobalPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      const chosen = quickViewProduct;
-                      setQuickViewProduct(null);
-                      handleOpenSingleCheckout(chosen);
+                      const chosen = quickViewItem;
+                      setQuickViewItem(null);
+                      startSingleBuy(chosen);
                     }}
-                    className="w-full rounded-xl bg-gradient-to-r from-[#E5B94C] via-[#F59E0B] to-[#E5B94C] py-3.5 text-sm font-bold text-[#04060B] cursor-pointer"
+                    className="w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
                   >
-                    {"Buy Now — 50% OFF ($" + quickViewProduct.price.toFixed(2) + ")"}
+                    {"Buy Now — 50% OFF ($" + quickViewItem.price.toFixed(2) + ")"}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      const chosen = quickViewProduct;
-                      setQuickViewProduct(null);
-                      handleAddToCart(chosen);
+                      const chosen = quickViewItem;
+                      setQuickViewItem(null);
+                      addProductToCart(chosen);
                     }}
-                    className="w-full rounded-xl border border-white/15 bg-white/[0.04] py-3 text-sm font-semibold text-[#F8FAFC] hover:border-[#E5B94C]/40 cursor-pointer"
+                    className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 text-sm font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
                   >
                     Add to Cart
                   </button>
@@ -1518,66 +1577,66 @@ export default function NexoraGlobalPage() {
       {/* ========================================== */}
       {/* SLIDE-OUT CART DRAWER                      */}
       {/* ========================================== */}
-      {isCartOpen && (
-        <div className="fixed inset-0 z-[75] flex justify-end bg-black/75 backdrop-blur-sm">
-          <div className="flex h-full w-full max-w-md flex-col border-l border-white/10 bg-[#070B14] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-              <h3 className="text-base font-semibold text-[#F8FAFC]">
-                {"Shopping Cart (" + String(cartCount) + ")"}
+      {cartDrawerOpen && (
+        <div className="fixed inset-0 z-[75] flex justify-end bg-slate-950/60 backdrop-blur-xs">
+          <div className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <h3 className="text-base font-extrabold text-[#0F172A]">
+                {"Your Cart (" + String(cartItemCount) + ")"}
               </h3>
               <button
                 type="button"
-                onClick={() => setIsCartOpen(false)}
-                className="text-white/60 hover:text-[#E5B94C] cursor-pointer"
+                onClick={() => setCartDrawerOpen(false)}
+                className="text-slate-500 hover:text-slate-900 cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="border-b border-[#E5B94C]/30 bg-gradient-to-r from-[#E5B94C]/20 via-[#F59E0B]/15 to-[#E5B94C]/20 px-5 py-2.5 text-center text-xs font-semibold text-[#E5B94C]">
+            <div className="bg-emerald-50 border-b border-emerald-200 px-5 py-2.5 text-center text-xs font-bold text-[#059669]">
               🎉 FREE Insured Tracked Shipping + 50% OFF Applied!
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+            <div className="flex-1 overflow-y-auto p-5 space-y-3">
               {cart.length === 0 ? (
-                <div className="py-16 text-center text-sm text-white/50">
-                  Your cart is currently empty.
+                <div className="py-16 text-center text-sm text-slate-400">
+                  Your cart is empty.
                 </div>
               ) : (
                 cart.map((entry) => (
                   <div
                     key={entry.product.id}
-                    className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3"
+                    className="flex gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3"
                   >
                     <img
                       src={entry.product.image}
                       alt={entry.product.title}
-                      className="h-18 w-18 rounded-xl bg-[#04060B] object-cover"
+                      className="h-16 w-16 rounded-lg object-cover bg-white"
                     />
                     <div className="flex flex-1 flex-col justify-between">
                       <div>
-                        <div className="text-sm font-medium text-[#F8FAFC] line-clamp-1">
+                        <div className="text-sm font-bold text-[#0F172A] line-clamp-1">
                           {entry.product.title}
                         </div>
-                        <div className="text-xs font-semibold text-[#E5B94C]">
+                        <div className="text-xs font-extrabold text-[#059669]">
                           {"$" + entry.product.price.toFixed(2)}
                         </div>
                       </div>
                       <div className="mt-2 flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => handleQuantityChange(entry.product.id, -1)}
-                          className="h-7 w-7 rounded-lg border border-white/15 bg-white/[0.05] text-sm cursor-pointer"
+                          onClick={() => adjustQty(entry.product.id, -1)}
+                          className="h-7 w-7 rounded-md border border-slate-200 bg-white text-xs font-bold cursor-pointer"
                         >
                           −
                         </button>
-                        <span className="w-5 text-center text-xs font-semibold">
+                        <span className="w-5 text-center text-xs font-bold">
                           {entry.quantity}
                         </span>
                         <button
                           type="button"
-                          onClick={() => handleQuantityChange(entry.product.id, 1)}
-                          className="h-7 w-7 rounded-lg border border-white/15 bg-white/[0.05] text-sm cursor-pointer"
+                          onClick={() => adjustQty(entry.product.id, 1)}
+                          className="h-7 w-7 rounded-md border border-slate-200 bg-white text-xs font-bold cursor-pointer"
                         >
                           +
                         </button>
@@ -1589,23 +1648,21 @@ export default function NexoraGlobalPage() {
             </div>
 
             {cart.length > 0 && (
-              <div className="space-y-3 border-t border-white/10 bg-[#050810] p-5">
-                <div className="flex justify-between text-xs text-white/60">
-                  <span>50% OFF Flash Savings</span>
-                  <span className="font-semibold text-[#10B981]">
+              <div className="border-t border-slate-200 bg-[#F8FAFC] p-5 space-y-3">
+                <div className="flex justify-between text-xs text-slate-600">
+                  <span>50% OFF Savings</span>
+                  <span className="font-bold text-[#059669]">
                     {"−$" + cartSubtotal.toFixed(2)}
                   </span>
                 </div>
-                <div className="flex justify-between text-base font-semibold text-[#F8FAFC]">
-                  <span>Subtotal</span>
-                  <span className="text-[#E5B94C]">
-                    {"$" + cartSubtotal.toFixed(2)}
-                  </span>
+                <div className="flex justify-between text-base font-extrabold text-[#0F172A]">
+                  <span>Total</span>
+                  <span>{"$" + cartSubtotal.toFixed(2)}</span>
                 </div>
                 <button
                   type="button"
-                  onClick={handleOpenCartCheckout}
-                  className="w-full rounded-xl bg-gradient-to-r from-[#E5B94C] via-[#F59E0B] to-[#E5B94C] py-3.5 text-sm font-bold text-[#04060B] cursor-pointer"
+                  onClick={startCartCheckout}
+                  className="w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
                 >
                   Proceed to Express Checkout
                 </button>
@@ -1616,43 +1673,43 @@ export default function NexoraGlobalPage() {
       )}
 
       {/* ========================================== */}
-      {/* 2-STEP EXPRESS CHECKOUT MODAL              */}
+      {/* EXPRESS CHECKOUT MODAL (SUPPORTED COUNTRY) */}
       {/* ========================================== */}
-      {isCheckoutOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#E5B94C]/30 bg-[#080C15] p-6 space-y-5 shadow-2xl">
+      {checkoutOpen && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
+          <div className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-2xl">
             <button
               type="button"
-              onClick={() => setIsCheckoutOpen(false)}
-              className="absolute top-4 right-4 text-white/60 hover:text-[#E5B94C] cursor-pointer"
+              onClick={() => setCheckoutOpen(false)}
+              className="absolute top-4 right-4 text-slate-500 hover:text-slate-900 cursor-pointer"
             >
               ✕
             </button>
 
             <div>
-              <div className="text-[11px] font-semibold tracking-[0.2em] text-[#E5B94C] uppercase">
+              <div className="text-[11px] font-extrabold tracking-wider text-[#059669] uppercase">
                 Express Checkout
               </div>
-              <h3 className="mt-1 text-xl font-semibold text-[#F8FAFC]">
-                Shipping Details
+              <h3 className="mt-0.5 text-xl font-extrabold text-[#0F172A]">
+                Shipping &amp; Order Details
               </h3>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-xs space-y-1">
-              <div className="flex justify-between">
-                <span className="truncate pr-2 text-white/80">
-                  {checkoutItems
+            <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-xs">
+              <div className="flex items-center justify-between font-bold text-[#0F172A]">
+                <span className="truncate pr-2">
+                  {checkoutBag
                     .map(
                       (i) => i.product.title + " (x" + String(i.quantity) + ")"
                     )
                     .join(", ")}
                 </span>
-                <span className="font-bold text-[#E5B94C]">
-                  {"$" + checkoutSubtotal.toFixed(2)}
+                <span className="text-[#059669]">
+                  {"$" + checkoutTotal.toFixed(2)}
                 </span>
               </div>
-              <div className="text-[#10B981]">
-                FREE Insured Tracked Shipping • 50% OFF Applied
+              <div className="mt-1 text-slate-500">
+                5–9 Day Insured Tracked Shipping • 50% OFF Applied
               </div>
             </div>
 
@@ -1660,85 +1717,91 @@ export default function NexoraGlobalPage() {
               <input
                 type="text"
                 placeholder="Full Name *"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-[#F8FAFC] placeholder-white/40 focus:border-[#E5B94C]/60 focus:outline-none"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#059669] focus:bg-white focus:outline-none"
               />
               <input
                 type="email"
                 placeholder="Email Address *"
-                value={customerEmail}
-                onChange={(e) => setCustomerEmail(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-[#F8FAFC] placeholder-white/40 focus:border-[#E5B94C]/60 focus:outline-none"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#059669] focus:bg-white focus:outline-none"
               />
               <input
                 type="tel"
                 placeholder="Phone Number *"
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-[#F8FAFC] placeholder-white/40 focus:border-[#E5B94C]/60 focus:outline-none"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#059669] focus:bg-white focus:outline-none"
               />
               <select
-                value={customerCountry}
-                onChange={(e) => setCustomerCountry(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-[#0C1220] px-4 py-3 text-sm text-[#F8FAFC] focus:border-[#E5B94C]/60 focus:outline-none"
+                value={countrySelect}
+                onChange={(e) => setCountrySelect(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm font-medium text-[#0F172A] focus:border-[#059669] focus:bg-white focus:outline-none"
               >
-                {COUNTRIES.map((country) => (
-                  <option key={country} value={country}>
-                    {country}
+                {SUPPORTED_COUNTRIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
                   </option>
                 ))}
+                <option value="Other Country">Other Country</option>
               </select>
+
+              {!isCountrySupported && (
+                <div className="rounded-xl border-2 border-[#DC2626] bg-red-50 p-3.5 text-xs font-bold text-[#DC2626]">
+                  ⚠️ Unsupported Shipping Region: NEXORA GLOBAL currently ships exclusively to USA, UK, Canada, Australia, UAE &amp; Select EU Countries.
+                </div>
+              )}
+
               <textarea
                 rows={3}
                 placeholder="Full Shipping Address *"
-                value={customerAddress}
-                onChange={(e) => setCustomerAddress(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-[#F8FAFC] placeholder-white/40 focus:border-[#E5B94C]/60 focus:outline-none"
+                value={addressInput}
+                onChange={(e) => setAddressInput(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#059669] focus:bg-white focus:outline-none"
               />
             </div>
 
-            {checkoutError && (
-              <p className="text-xs text-rose-400">{checkoutError}</p>
+            {checkoutMsg && (
+              <p className="text-xs font-semibold text-[#DC2626]">
+                {checkoutMsg}
+              </p>
             )}
 
             <button
               type="button"
-              disabled={isSubmittingOrder}
-              onClick={handleCheckoutSubmit}
-              className="w-full rounded-xl bg-gradient-to-r from-[#E5B94C] via-[#F59E0B] to-[#E5B94C] py-3.5 text-sm font-bold text-[#04060B] disabled:opacity-60 cursor-pointer"
+              disabled={!isCountrySupported || submittingCheckout}
+              onClick={submitCheckoutOrder}
+              className="w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
-              {isSubmittingOrder
-                ? "Processing Order..."
-                : "Complete Order — $" + checkoutSubtotal.toFixed(2)}
+              {submittingCheckout
+                ? "Submitting Order..."
+                : "Continue to Checkout — $" + checkoutTotal.toFixed(2)}
             </button>
-
-            <div className="text-center text-[11px] text-white/50">
-              256-Bit SSL Encrypted • Visa • Mastercard • Apple Pay • PayPal
-            </div>
           </div>
         </div>
       )}
 
       {/* ========================================== */}
-      {/* INSTANT TRACK ORDER MODAL                  */}
+      {/* TRACK ORDER MODAL                          */}
       {/* ========================================== */}
-      {isTrackOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/15 bg-[#080C15] p-6 space-y-5">
+      {trackOpen && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
+          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-2xl">
             <button
               type="button"
-              onClick={() => setIsTrackOpen(false)}
-              className="absolute top-4 right-4 text-white/60 hover:text-[#E5B94C] cursor-pointer"
+              onClick={() => setTrackOpen(false)}
+              className="absolute top-4 right-4 text-slate-500 hover:text-slate-900 cursor-pointer"
             >
               ✕
             </button>
 
             <div>
-              <div className="text-[11px] font-semibold tracking-[0.2em] text-[#E5B94C] uppercase">
-                Order Lookup
+              <div className="text-[11px] font-extrabold tracking-wider text-[#059669] uppercase">
+                Live Lookup
               </div>
-              <h3 className="mt-1 text-xl font-semibold text-[#F8FAFC]">
+              <h3 className="mt-0.5 text-xl font-extrabold text-[#0F172A]">
                 Track Order
               </h3>
             </div>
@@ -1746,51 +1809,48 @@ export default function NexoraGlobalPage() {
             <div className="flex gap-2">
               <input
                 type="email"
-                placeholder="Enter order email address..."
-                value={trackEmail}
-                onChange={(e) => setTrackEmail(e.target.value)}
-                className="flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-[#F8FAFC] placeholder-white/40 focus:border-[#E5B94C]/60 focus:outline-none"
+                placeholder="Enter checkout email..."
+                value={trackEmailInput}
+                onChange={(e) => setTrackEmailInput(e.target.value)}
+                className="flex-1 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#059669] focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
-                disabled={isTracking}
-                onClick={handleTrackLookup}
-                className="rounded-xl bg-[#E5B94C] px-5 py-2.5 text-xs font-bold text-[#04060B] cursor-pointer"
+                disabled={trackingLoading}
+                onClick={lookupOrderByEmail}
+                className="rounded-xl bg-[#0F172A] px-5 py-2.5 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
               >
-                {isTracking ? "Searching..." : "Track"}
+                {trackingLoading ? "Loading..." : "Track"}
               </button>
             </div>
 
-            {trackError && <p className="text-xs text-rose-400">{trackError}</p>}
+            {trackingError && (
+              <p className="text-xs font-semibold text-[#DC2626]">
+                {trackingError}
+              </p>
+            )}
 
-            {hasTracked && trackedOrders.length === 0 && !trackError && (
-              <p className="text-sm text-white/55">
+            {trackingSearched && trackedList.length === 0 && !trackingError && (
+              <p className="text-sm text-slate-500">
                 No orders found for that email address.
               </p>
             )}
 
             <div className="space-y-3">
-              {trackedOrders.map((ord, index) => (
+              {trackedList.map((ord, idx) => (
                 <div
-                  key={ord.orderId + "-" + String(index)}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-1.5 text-xs"
+                  key={ord.id + "-" + String(idx)}
+                  className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 text-xs space-y-1.5"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#E5B94C]">
-                      {ord.orderId}
-                    </span>
-                    <span className="font-medium text-[#10B981]">
-                      {ord.status || "In Transit"}
-                    </span>
+                  <div className="flex items-center justify-between font-bold">
+                    <span className="text-[#0F172A]">{"Order: " + ord.id}</span>
+                    <span className="text-[#059669]">{ord.status}</span>
                   </div>
-                  <div className="text-sm font-medium text-[#F8FAFC]">
+                  <div className="font-semibold text-slate-800">
                     {ord.product}
                   </div>
-                  <div className="text-white/60">
-                    {"Price: $" +
-                      ord.price +
-                      " • Tracking: " +
-                      (ord.trackingNumber || "Pending Carrier Assignment")}
+                  <div className="text-slate-600">
+                    {"Price: $" + ord.price + " • Tracking: " + ord.tracking}
                   </div>
                 </div>
               ))}
@@ -1802,13 +1862,13 @@ export default function NexoraGlobalPage() {
       {/* ========================================== */}
       {/* ACCOUNT & MY ORDERS PORTAL                 */}
       {/* ========================================== */}
-      {isAccountOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#080C15] p-6 space-y-6">
+      {accountOpen && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
+          <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 space-y-6 shadow-2xl">
             <button
               type="button"
-              onClick={() => setIsAccountOpen(false)}
-              className="absolute top-4 right-4 text-white/60 hover:text-[#E5B94C] cursor-pointer"
+              onClick={() => setAccountOpen(false)}
+              className="absolute top-4 right-4 text-slate-500 hover:text-slate-900 cursor-pointer"
             >
               ✕
             </button>
@@ -1816,11 +1876,11 @@ export default function NexoraGlobalPage() {
             {!loggedInUser ? (
               <div className="space-y-4">
                 <div>
-                  <div className="text-[11px] font-semibold tracking-[0.2em] text-[#E5B94C] uppercase">
-                    Account Portal
+                  <div className="text-[11px] font-extrabold tracking-wider text-[#059669] uppercase">
+                    Account
                   </div>
-                  <h3 className="mt-1 text-2xl font-semibold text-[#F8FAFC]">
-                    {authTab === "login" ? "Sign In" : "Create Account"}
+                  <h3 className="mt-0.5 text-2xl font-extrabold text-[#0F172A]">
+                    {authMode === "login" ? "Sign In" : "Create Account"}
                   </h3>
                 </div>
 
@@ -1828,29 +1888,29 @@ export default function NexoraGlobalPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setAuthTab("login");
-                      setAuthError("");
+                      setAuthMode("login");
+                      setAccountError("");
                     }}
                     className={
-                      "flex-1 rounded-xl py-2 text-xs font-semibold cursor-pointer " +
-                      (authTab === "login"
-                        ? "bg-[#E5B94C] text-[#04060B]"
-                        : "border border-white/15 text-white/70")
+                      "flex-1 rounded-xl py-2 text-xs font-bold cursor-pointer " +
+                      (authMode === "login"
+                        ? "bg-[#0F172A] text-white"
+                        : "border border-slate-200 text-slate-600")
                     }
                   >
-                    Login
+                    Log In
                   </button>
                   <button
                     type="button"
                     onClick={() => {
-                      setAuthTab("signup");
-                      setAuthError("");
+                      setAuthMode("signup");
+                      setAccountError("");
                     }}
                     className={
-                      "flex-1 rounded-xl py-2 text-xs font-semibold cursor-pointer " +
-                      (authTab === "signup"
-                        ? "bg-[#E5B94C] text-[#04060B]"
-                        : "border border-white/15 text-white/70")
+                      "flex-1 rounded-xl py-2 text-xs font-bold cursor-pointer " +
+                      (authMode === "signup"
+                        ? "bg-[#0F172A] text-white"
+                        : "border border-slate-200 text-slate-600")
                     }
                   >
                     Sign Up
@@ -1858,120 +1918,149 @@ export default function NexoraGlobalPage() {
                 </div>
 
                 <div className="space-y-3">
-                  {authTab === "signup" && (
+                  {authMode === "signup" && (
                     <input
                       type="text"
                       placeholder="Full Name"
-                      value={authName}
-                      onChange={(e) => setAuthName(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-[#F8FAFC] focus:border-[#E5B94C]/60 focus:outline-none"
+                      value={accountNameInput}
+                      onChange={(e) => setAccountNameInput(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#0F172A]"
                     />
                   )}
                   <input
                     type="email"
                     placeholder="Email Address"
-                    value={authEmail}
-                    onChange={(e) => setAuthEmail(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-[#F8FAFC] focus:border-[#E5B94C]/60 focus:outline-none"
+                    value={accountEmailInput}
+                    onChange={(e) => setAccountEmailInput(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#0F172A]"
                   />
                   <input
                     type="password"
                     placeholder="Password"
-                    value={authPassword}
-                    onChange={(e) => setAuthPassword(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-[#F8FAFC] focus:border-[#E5B94C]/60 focus:outline-none"
+                    value={accountPasswordInput}
+                    onChange={(e) => setAccountPasswordInput(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#0F172A]"
                   />
                 </div>
 
-                {authError && <p className="text-xs text-rose-400">{authError}</p>}
+                {accountError && (
+                  <p className="text-xs font-semibold text-[#DC2626]">
+                    {accountError}
+                  </p>
+                )}
 
                 <button
                   type="button"
-                  onClick={handleAccountAuth}
-                  className="w-full rounded-xl bg-gradient-to-r from-[#E5B94C] to-[#F59E0B] py-3 text-sm font-bold text-[#04060B] cursor-pointer"
+                  onClick={handleAccountSubmit}
+                  className="w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
                 >
-                  {authTab === "login" ? "Sign In" : "Sign Up"}
+                  {authMode === "login" ? "Sign In" : "Sign Up"}
                 </button>
               </div>
             ) : (
               <div className="space-y-5">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-4">
                   <div>
-                    <h3 className="text-xl font-semibold text-[#F8FAFC]">
+                    <h3 className="text-xl font-extrabold text-[#0F172A]">
                       {"My Orders — " + loggedInUser.name}
                     </h3>
-                    <p className="text-xs text-white/50">{loggedInUser.email}</p>
+                    <p className="text-xs text-slate-500">{loggedInUser.email}</p>
                   </div>
                   <button
                     type="button"
-                    onClick={handleSignOut}
-                    className="rounded-full border border-white/15 px-4 py-1.5 text-xs text-white/75 hover:border-[#E5B94C]/40 cursor-pointer"
+                    onClick={handleLogoutUser}
+                    className="rounded-xl border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
                   >
                     Sign Out
                   </button>
                 </div>
 
-                {userOrders.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-white/55">
+                {myOrdersList.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-slate-500">
                     No orders found in My Orders yet.
                   </p>
                 ) : (
-                  <div className="space-y-4">
-                    {userOrders.map((ord) => {
-                      const createdMs = new Date(ord.orderDate).getTime();
+                  <div className="space-y-3">
+                    {myOrdersList.map((ord) => {
+                      const isFinalStatus =
+                        ord.status === "Cancelled" ||
+                        ord.status === "Return Requested";
+                      const parsedDateMs = new Date(ord.date).getTime();
                       const elapsedMs =
-                        nowMs > 0 && Number.isFinite(createdMs)
-                          ? nowMs - createdMs
-                          : Number.MAX_SAFE_INTEGER;
-                      const isCancelEligible =
-                        nowMs > 0 && elapsedMs <= 12 * 3600 * 1000;
-                      const isReturnEligible =
-                        nowMs > 0 && elapsedMs <= 7 * 86400 * 1000;
+                        nowMs > 0 && Number.isFinite(parsedDateMs)
+                          ? nowMs - parsedDateMs
+                          : -1;
+
+                      const showCancel12h =
+                        !isFinalStatus &&
+                        elapsedMs >= 0 &&
+                        elapsedMs <= 12 * 3600 * 1000;
+
+                      const showReturn7d =
+                        !isFinalStatus &&
+                        elapsedMs > 12 * 3600 * 1000 &&
+                        elapsedMs <= 7 * 86400 * 1000;
 
                       return (
                         <div
-                          key={ord.orderId}
-                          className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3"
+                          key={ord.id}
+                          className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-2.5"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span className="font-bold text-[#E5B94C]">
-                              {ord.orderId}
+                            <span className="font-extrabold text-[#0F172A]">
+                              {ord.id}
                             </span>
-                            <span className="text-white/50">{ord.orderDate}</span>
+                            <span className="font-bold text-[#059669]">
+                              {ord.status}
+                            </span>
                           </div>
-                          <div className="text-sm font-medium text-[#F8FAFC]">
+                          <div className="text-sm font-bold text-[#0F172A]">
                             {ord.product}
                           </div>
-                          <div className="text-xs text-white/65">
-                            {"Total: $" + ord.price + " • " + ord.country}
+                          <div className="text-xs text-slate-600">
+                            {"Price: $" +
+                              ord.price +
+                              " • Tracking: " +
+                              ord.tracking}
                           </div>
 
-                          <div className="flex flex-wrap gap-2 pt-1">
-                            <button
-                              type="button"
-                              disabled={!isCancelEligible}
-                              onClick={() => {
-                                setActionReason("");
-                                setActionStatusMessage("");
-                                setOrderActionModal({ type: "cancel", order: ord });
-                              }}
-                              className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-300 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
-                            >
-                              12-Hour Instant Cancel
-                            </button>
-                            <button
-                              type="button"
-                              disabled={!isReturnEligible}
-                              onClick={() => {
-                                setActionReason("");
-                                setActionStatusMessage("");
-                                setOrderActionModal({ type: "return", order: ord });
-                              }}
-                              className="rounded-lg border border-[#10B981]/40 bg-[#10B981]/10 px-3 py-1.5 text-xs font-semibold text-[#10B981] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
-                            >
-                              7-Day Return &amp; Refund
-                            </button>
-                          </div>
+                          {showCancel12h && (
+                            <div className="pt-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setReasonText("");
+                                  setActionFeedback("");
+                                  setOrderActionState({
+                                    actionType: "cancel",
+                                    order: ord,
+                                  });
+                                }}
+                                className="rounded-lg bg-[#DC2626] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-red-700 cursor-pointer"
+                              >
+                                Cancel Order (12h)
+                              </button>
+                            </div>
+                          )}
+
+                          {showReturn7d && (
+                            <div className="pt-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setReasonText("");
+                                  setActionFeedback("");
+                                  setOrderActionState({
+                                    actionType: "return",
+                                    order: ord,
+                                  });
+                                }}
+                                className="rounded-lg bg-[#0F172A] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+                              >
+                                Return / Refund (7d)
+                              </button>
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -1986,45 +2075,44 @@ export default function NexoraGlobalPage() {
       {/* ========================================== */}
       {/* CANCEL / RETURN REASON MODAL               */}
       {/* ========================================== */}
-      {orderActionModal && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#080C15] p-6 space-y-4">
-            <h4 className="text-lg font-semibold text-[#F8FAFC]">
-              {orderActionModal.type === "cancel"
-                ? "12-Hour Instant Cancel"
-                : "7-Day Return & Refund"}
+      {orderActionState && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-2xl">
+            <h4 className="text-lg font-extrabold text-[#0F172A]">
+              {orderActionState.actionType === "cancel"
+                ? "Cancel Order (12h)"
+                : "Return / Refund (7d)"}
             </h4>
-            <p className="text-xs text-white/60">
-              {"Order " +
-                orderActionModal.order.orderId +
-                " — " +
-                orderActionModal.order.product}
+            <p className="text-xs text-slate-500">
+              {"Order " + orderActionState.order.id + " — " + orderActionState.order.product}
             </p>
             <textarea
               rows={3}
-              placeholder="Reason for request..."
-              value={actionReason}
-              onChange={(e) => setActionReason(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-[#F8FAFC] focus:border-[#E5B94C]/60 focus:outline-none"
+              placeholder="Enter reason..."
+              value={reasonText}
+              onChange={(e) => setReasonText(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#0F172A]"
             />
-            {actionStatusMessage && (
-              <p className="text-xs text-[#10B981]">{actionStatusMessage}</p>
+            {actionFeedback && (
+              <p className="text-xs font-bold text-[#059669]">
+                {actionFeedback}
+              </p>
             )}
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setOrderActionModal(null)}
-                className="rounded-xl border border-white/15 px-4 py-2 text-xs text-white/75 cursor-pointer"
+                onClick={() => setOrderActionState(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 cursor-pointer"
               >
                 Close
               </button>
               <button
                 type="button"
-                disabled={isSubmittingAction}
-                onClick={handleOrderActionSubmit}
-                className="rounded-xl bg-[#E5B94C] px-5 py-2 text-xs font-bold text-[#04060B] cursor-pointer"
+                disabled={submittingAction}
+                onClick={submitOrderAction}
+                className="rounded-xl bg-[#059669] px-5 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
               >
-                {isSubmittingAction ? "Submitting..." : "Submit"}
+                {submittingAction ? "Submitting..." : "Submit"}
               </button>
             </div>
           </div>
@@ -2034,26 +2122,26 @@ export default function NexoraGlobalPage() {
       {/* ========================================== */}
       {/* POLICY MODAL                               */}
       {/* ========================================== */}
-      {policyModal && (
-        <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="relative w-full max-w-lg rounded-3xl border border-white/15 bg-[#080C15] p-6 space-y-4">
+      {activePolicy && (
+        <div className="fixed inset-0 z-[85] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
+          <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-2xl">
             <button
               type="button"
-              onClick={() => setPolicyModal(null)}
-              className="absolute top-4 right-4 text-white/60 hover:text-[#E5B94C] cursor-pointer"
+              onClick={() => setActivePolicy(null)}
+              className="absolute top-4 right-4 text-slate-500 hover:text-slate-900 cursor-pointer"
             >
               ✕
             </button>
             <div>
-              <div className="text-[11px] font-semibold tracking-[0.2em] text-[#E5B94C] uppercase">
-                {POLICY_DETAILS[policyModal].subtitle}
+              <div className="text-[11px] font-extrabold tracking-wider text-[#059669] uppercase">
+                {POLICY_DOCS[activePolicy].tag}
               </div>
-              <h3 className="mt-1 text-xl font-semibold text-[#F8FAFC]">
-                {POLICY_DETAILS[policyModal].title}
+              <h3 className="mt-0.5 text-xl font-extrabold text-[#0F172A]">
+                {POLICY_DOCS[activePolicy].heading}
               </h3>
             </div>
-            <div className="space-y-3 text-sm text-white/70 leading-relaxed">
-              {POLICY_DETAILS[policyModal].paragraphs.map((line, i) => (
+            <div className="space-y-3 text-sm text-slate-600 leading-relaxed">
+              {POLICY_DOCS[activePolicy].items.map((line, i) => (
                 <p key={i}>{line}</p>
               ))}
             </div>
@@ -2064,26 +2152,26 @@ export default function NexoraGlobalPage() {
       {/* ========================================== */}
       {/* LIVE SOCIAL-PROOF TOAST (BOTTOM-LEFT)      */}
       {/* ========================================== */}
-      {!isProofDismissed && isProofVisible && currentProof && (
-        <div className="fixed bottom-5 left-5 z-[60] max-w-xs rounded-2xl border border-white/15 bg-[#080C15]/95 px-4 py-3 backdrop-blur-xl shadow-2xl">
+      {!popupDismissed && popupVisible && currentPopup && (
+        <div className="fixed bottom-5 left-5 z-[60] max-w-xs rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xl">
           <div className="flex items-start justify-between gap-3">
-            <div className="text-xs space-y-0.5">
-              <div className="flex items-center gap-1.5 font-semibold text-[#F8FAFC]">
-                <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-                {currentProof.name + " • " + currentProof.location}
+            <div className="text-xs">
+              <div className="flex items-center gap-1.5 font-bold text-[#0F172A]">
+                <span className="h-2 w-2 rounded-full bg-[#059669]" />
+                <span>{currentPopup.name + " • " + currentPopup.city}</span>
               </div>
-              <div className="text-white/60">
-                {"Purchased " + currentProof.time}
+              <div className="mt-0.5 text-slate-500">
+                {"Purchased " + currentPopup.ago}
               </div>
             </div>
             <button
               type="button"
               onClick={() => {
-                setIsProofVisible(false);
-                setIsProofDismissed(true);
+                setPopupVisible(false);
+                setPopupDismissed(true);
               }}
-              aria-label="Dismiss recent order notification"
-              className="text-xs text-white/40 hover:text-white cursor-pointer"
+              aria-label="Close notification"
+              className="text-xs text-slate-400 hover:text-slate-700 cursor-pointer"
             >
               ✕
             </button>
@@ -2095,86 +2183,86 @@ export default function NexoraGlobalPage() {
       {/* 24/7 FLOATING LIVE AI CONCIERGE WIDGET     */}
       {/* ========================================== */}
       <div className="fixed bottom-5 right-5 z-[65]">
-        {isConciergeOpen && (
-          <div className="mb-3 flex h-[430px] w-[330px] sm:w-[360px] flex-col overflow-hidden rounded-3xl border border-[#E5B94C]/35 bg-[#070B14]/95 backdrop-blur-2xl shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#E5B94C]/10 px-4 py-3">
+        {conciergeOpen && (
+          <div className="mb-3 flex h-[420px] w-[320px] sm:w-[350px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between bg-[#0F172A] px-4 py-3 text-white">
               <div>
-                <div className="text-sm font-semibold text-[#F8FAFC]">
+                <div className="text-xs font-extrabold">
                   24/7 Live AI Concierge
                 </div>
-                <div className="flex items-center gap-1.5 text-[10px] text-[#10B981]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-                  Online
+                <div className="flex items-center gap-1 text-[10px] text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span>Online</span>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setIsConciergeOpen(false)}
-                className="text-white/60 hover:text-[#E5B94C] cursor-pointer"
+                onClick={() => setConciergeOpen(false)}
+                className="text-slate-300 hover:text-white cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
-              {conciergeMessages.map((msg, idx) => (
+            <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs bg-[#F8FAFC]">
+              {chatHistory.map((m, idx) => (
                 <div
                   key={idx}
                   className={
-                    "flex " + (msg.role === "user" ? "justify-end" : "justify-start")
+                    "flex " + (m.role === "user" ? "justify-end" : "justify-start")
                   }
                 >
                   <div
                     className={
-                      "max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed " +
-                      (msg.role === "user"
-                        ? "bg-[#E5B94C] text-[#04060B] font-medium"
-                        : "border border-white/10 bg-white/[0.05] text-[#F8FAFC]")
+                      "max-w-[85%] rounded-2xl px-3.5 py-2 leading-relaxed " +
+                      (m.role === "user"
+                        ? "bg-[#059669] text-white font-medium"
+                        : "border border-slate-200 bg-white text-[#0F172A]")
                     }
                   >
-                    {msg.text}
+                    {m.text}
                   </div>
                 </div>
               ))}
-              {isConciergeLoading && (
-                <div className="text-[11px] text-white/45">Typing...</div>
+              {conciergeSending && (
+                <div className="text-[11px] text-slate-400">Typing...</div>
               )}
-              <div ref={chatBottomRef} />
+              <div ref={messagesEndRef} />
             </div>
 
-            <div className="flex flex-wrap gap-1.5 px-3 pb-2">
+            <div className="flex flex-wrap gap-1.5 border-t border-slate-100 bg-white px-3 py-2">
               {[
-                "Shipping time to USA?",
-                "12-Hour Cancel Policy",
-                "Track my order",
-              ].map((promptChip) => (
+                "5–9 day shipping info?",
+                "12h Cancel & 7d Return",
+                "Where is my order?",
+              ].map((chip) => (
                 <button
-                  key={promptChip}
+                  key={chip}
                   type="button"
-                  onClick={() => handleConciergeSend(promptChip)}
-                  className="rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[10px] text-white/80 hover:border-[#E5B94C]/50 hover:text-[#E5B94C] cursor-pointer"
+                  onClick={() => sendConciergeMessage(chip)}
+                  className="rounded-full border border-slate-200 bg-[#F8FAFC] px-2.5 py-1 text-[10px] font-semibold text-slate-700 hover:border-[#059669] hover:text-[#059669] cursor-pointer"
                 >
-                  {promptChip}
+                  {chip}
                 </button>
               ))}
             </div>
 
-            <div className="flex gap-2 border-t border-white/10 p-3">
+            <div className="flex gap-2 border-t border-slate-200 bg-white p-2.5">
               <input
                 type="text"
                 placeholder="Ask 24/7 Live AI Concierge..."
-                value={conciergeInput}
-                onChange={(e) => setConciergeInput(e.target.value)}
+                value={conciergeText}
+                onChange={(e) => setConciergeText(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") handleConciergeSend();
+                  if (e.key === "Enter") sendConciergeMessage();
                 }}
-                className="flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-[#F8FAFC] placeholder-white/40 focus:border-[#E5B94C]/50 focus:outline-none"
+                className="flex-1 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#059669] focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
-                disabled={isConciergeLoading}
-                onClick={() => handleConciergeSend()}
-                className="rounded-xl bg-[#E5B94C] px-3.5 py-2 text-xs font-bold text-[#04060B] cursor-pointer"
+                disabled={conciergeSending}
+                onClick={() => sendConciergeMessage()}
+                className="rounded-xl bg-[#059669] px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
               >
                 Send
               </button>
@@ -2184,8 +2272,8 @@ export default function NexoraGlobalPage() {
 
         <button
           type="button"
-          onClick={() => setIsConciergeOpen((prev) => !prev)}
-          className="ml-auto flex items-center gap-2 rounded-full bg-gradient-to-r from-[#E5B94C] via-[#F59E0B] to-[#E5B94C] px-5 py-3.5 text-xs font-bold text-[#04060B] shadow-[0_0_30px_rgba(229,185,76,0.45)] hover:scale-105 transition-transform cursor-pointer"
+          onClick={() => setConciergeOpen((prev) => !prev)}
+          className="ml-auto flex items-center gap-2 rounded-full bg-[#059669] px-5 py-3.5 text-xs font-bold text-white shadow-lg shadow-emerald-700/30 hover:bg-emerald-700 cursor-pointer"
         >
           <span>24/7 Live AI Concierge</span>
         </button>
