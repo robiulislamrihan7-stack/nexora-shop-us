@@ -248,7 +248,7 @@ function normalizeOrder(raw: RawOrderRow, fallbackIndex: number): NormalizedOrde
 // ==========================================
 // MAIN COMPONENT
 // ==========================================
-export default function NexoraGlobalAnimatedPage() {
+export default function NexoraGlobalPage() {
   // Hydration-safe timer & clock state (no Date.now(), new Date(), or Math.random() in render)
   const [nowMs, setNowMs] = useState<number>(0);
   const [countdownSeconds, setCountdownSeconds] = useState<number>(
@@ -405,7 +405,8 @@ export default function NexoraGlobalAnimatedPage() {
             const numericPrice = Number(
               String(item.price ?? "0").replace(/[^0-9.]/g, "")
             );
-            const mainImg = typeof item.Image === "string" ? item.Image.trim() : "";
+            const mainImg =
+              typeof item.Image === "string" ? item.Image.trim() : "";
             const gallery = parseGallery(
               mainImg,
               typeof item.Images === "string" ? item.Images : ""
@@ -723,7 +724,9 @@ export default function NexoraGlobalAnimatedPage() {
       if (authMode === "signup") {
         const exists = users.find((u) => u.email.toLowerCase() === cleanEmail);
         if (exists) {
-          setAccountError("An account with this email already exists. Please sign in.");
+          setAccountError(
+            "An account with this email already exists. Please sign in."
+          );
           return;
         }
         const created: AccountUser = {
@@ -898,12 +901,11 @@ export default function NexoraGlobalAnimatedPage() {
     ? quickViewItem.images[mediaIndex] || quickViewItem.image
     : "";
 
-  const marqueeBadges = [
+  const trustPillars = [
     "50% OFF Flash Sale",
     "5–9 Day Tracked Shipping",
     "12-Hour Instant Cancel",
     "7-Day Hassle-Free Return",
-    "256-Bit Encrypted Checkout",
   ];
 
   // ==========================================
@@ -911,48 +913,8 @@ export default function NexoraGlobalAnimatedPage() {
   // ==========================================
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#0F172A] selection:bg-[#059669]/15 selection:text-[#0F172A]">
-      {/* Custom Viral Keyframe Animations (floatSlow & shimmerSweep) */}
-      <style>{`
-        @keyframes floatSlow {
-          0%, 100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-10px);
-          }
-        }
-        @keyframes shimmerSweep {
-          0% {
-            transform: translateX(-140%) skewX(-18deg);
-          }
-          55%, 100% {
-            transform: translateX(240%) skewX(-18deg);
-          }
-        }
-        .animate-float-slow {
-          animation: floatSlow 5.5s ease-in-out infinite;
-        }
-        .shimmer-btn {
-          position: relative;
-          overflow: hidden;
-        }
-        .shimmer-btn::after {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 45%;
-          height: 100%;
-          background: linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0) 0%,
-            rgba(255, 255, 255, 0.38) 50%,
-            rgba(255, 255, 255, 0) 100%
-          );
-          animation: shimmerSweep 2.8s ease-in-out infinite;
-          pointer-events: none;
-        }
-      `}</style>
+      {/* Custom Keyframe Animations (animate-floatSlow & animate-shimmerSweep) */}
+      <style dangerouslySetInnerHTML={{ __html: "@keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } } @keyframes shimmerSweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } } .animate-floatSlow { animation: floatSlow 4s ease-in-out infinite; } .animate-shimmerSweep { animation: shimmerSweep 2.5s infinite; }" }} />
 
       {/* Transient Notification Pill */}
       {toastBanner && (
@@ -979,7 +941,7 @@ export default function NexoraGlobalAnimatedPage() {
 
         <header className="border-b border-slate-200 bg-white/90 backdrop-blur-xl">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            {/* Animated NEXORA GLOBAL Geometric Logo */}
+            {/* Geometric NEXORA GLOBAL Logo */}
             <a
               href="#top"
               className="group flex items-center gap-2.5 shrink-0"
@@ -1037,7 +999,7 @@ export default function NexoraGlobalAnimatedPage() {
               />
             </div>
 
-            {/* Header Controls */}
+            {/* Header Buttons */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -1070,7 +1032,7 @@ export default function NexoraGlobalAnimatedPage() {
 
       {/* MAIN STUDIO CONTENT */}
       <main id="top">
-        {/* ANIMATED SPOTLIGHT HERO + TRUST STRIP */}
+        {/* ANIMATED SPOTLIGHT HERO + TRUST BAR */}
         <section className="bg-[#F8FAFC] border-b border-slate-200/80">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
             {/* Pulsing Warehouse Status Pill */}
@@ -1112,9 +1074,12 @@ export default function NexoraGlobalAnimatedPage() {
                   <button
                     type="button"
                     onClick={jumpToViralDrops}
-                    className="shimmer-btn rounded-xl bg-[#059669] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+                    className="relative overflow-hidden rounded-xl bg-[#059669] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
                   >
-                    Claim 50% OFF Flash Drops
+                    <span className="relative z-10">
+                      Claim 50% OFF Flash Drops
+                    </span>
+                    <span className="animate-shimmerSweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                   </button>
                   <button
                     type="button"
@@ -1128,7 +1093,7 @@ export default function NexoraGlobalAnimatedPage() {
 
               {/* Hero Right: Floating Levitating Showcase Card */}
               <div className="lg:col-span-5">
-                <div className="animate-float-slow rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl space-y-4">
+                <div className="animate-floatSlow rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="rounded-md bg-[#DC2626] px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-white uppercase">
                       50% OFF FLASH DEAL
@@ -1190,9 +1155,12 @@ export default function NexoraGlobalAnimatedPage() {
                       <button
                         type="button"
                         onClick={() => openQuickViewModal(heroProduct, true)}
-                        className="shimmer-btn w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
+                        className="relative overflow-hidden w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
                       >
-                        Watch Demo &amp; Buy
+                        <span className="relative z-10">
+                          Watch Demo &amp; Buy
+                        </span>
+                        <span className="animate-shimmerSweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                       </button>
                     </>
                   )}
@@ -1200,15 +1168,15 @@ export default function NexoraGlobalAnimatedPage() {
               </div>
             </div>
 
-            {/* HORIZONTAL TRUST & GUARANTEE STRIP */}
-            <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {marqueeBadges.map((badge) => (
+            {/* 4-PILLAR TRUST BAR */}
+            <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {trustPillars.map((label) => (
                 <div
-                  key={badge}
-                  className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-[#0F172A] shadow-2xs hover:border-emerald-300 transition-all duration-300"
+                  key={label}
+                  className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-[#0F172A] shadow-2xs hover:border-emerald-300 transition-all duration-300"
                 >
                   <span className="h-2 w-2 rounded-full bg-[#059669] shrink-0" />
-                  <span>{badge}</span>
+                  <span>{label}</span>
                 </div>
               ))}
             </div>
@@ -1343,9 +1311,12 @@ export default function NexoraGlobalAnimatedPage() {
                       <button
                         type="button"
                         onClick={() => startSingleBuy(product)}
-                        className="shimmer-btn w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
+                        className="relative overflow-hidden w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
                       >
-                        Buy Now — 50% OFF
+                        <span className="relative z-10">
+                          Buy Now — 50% OFF
+                        </span>
+                        <span className="animate-shimmerSweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                       </button>
                     </div>
                   </div>
@@ -1610,9 +1581,12 @@ export default function NexoraGlobalAnimatedPage() {
                       setQuickViewItem(null);
                       startSingleBuy(chosen);
                     }}
-                    className="shimmer-btn w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
+                    className="relative overflow-hidden w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
                   >
-                    {"Buy Now — 50% OFF ($" + quickViewItem.price.toFixed(2) + ")"}
+                    <span className="relative z-10">
+                      {"Buy Now — 50% OFF ($" + quickViewItem.price.toFixed(2) + ")"}
+                    </span>
+                    <span className="animate-shimmerSweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                   </button>
                   <button
                     type="button"
@@ -1720,9 +1694,12 @@ export default function NexoraGlobalAnimatedPage() {
                 <button
                   type="button"
                   onClick={startCartCheckout}
-                  className="shimmer-btn w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
+                  className="relative overflow-hidden w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
                 >
-                  Proceed to Express Checkout
+                  <span className="relative z-10">
+                    Proceed to Express Checkout
+                  </span>
+                  <span className="animate-shimmerSweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                 </button>
               </div>
             )}
@@ -1831,11 +1808,14 @@ export default function NexoraGlobalAnimatedPage() {
               type="button"
               disabled={!isCountrySupported || submittingCheckout}
               onClick={submitCheckoutOrder}
-              className="shimmer-btn w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 cursor-pointer"
+              className="relative overflow-hidden w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 cursor-pointer"
             >
-              {submittingCheckout
-                ? "Submitting Order..."
-                : "Continue to Checkout — $" + checkoutTotal.toFixed(2)}
+              <span className="relative z-10">
+                {submittingCheckout
+                  ? "Submitting Order..."
+                  : "Continue to Checkout — $" + checkoutTotal.toFixed(2)}
+              </span>
+              <span className="animate-shimmerSweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
             </button>
           </div>
         </div>
@@ -2010,9 +1990,12 @@ export default function NexoraGlobalAnimatedPage() {
                 <button
                   type="button"
                   onClick={handleAccountSubmit}
-                  className="shimmer-btn w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                  className="relative overflow-hidden w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
                 >
-                  {authMode === "login" ? "Sign In" : "Sign Up"}
+                  <span className="relative z-10">
+                    {authMode === "login" ? "Sign In" : "Sign Up"}
+                  </span>
+                  <span className="animate-shimmerSweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
                 </button>
               </div>
             ) : (
@@ -2337,9 +2320,10 @@ export default function NexoraGlobalAnimatedPage() {
         <button
           type="button"
           onClick={() => setConciergeOpen((prev) => !prev)}
-          className="shimmer-btn ml-auto flex items-center gap-2 rounded-full bg-[#059669] px-5 py-3.5 text-xs font-bold text-white shadow-lg shadow-emerald-700/30 hover:bg-emerald-700 hover:scale-105 transition-all duration-300 cursor-pointer"
+          className="relative overflow-hidden ml-auto flex items-center gap-2 rounded-full bg-[#059669] px-5 py-3.5 text-xs font-bold text-white shadow-lg shadow-emerald-700/30 hover:bg-emerald-700 hover:scale-105 transition-all duration-300 cursor-pointer"
         >
-          <span>24/7 Live AI Concierge</span>
+          <span className="relative z-10">24/7 Live AI Concierge</span>
+          <span className="animate-shimmerSweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
         </button>
       </div>
     </div>
