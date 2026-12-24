@@ -394,7 +394,7 @@ localStorage.setItem("nexora_orders_v1", JSON.stringify(updatedOrders));
 localStorage.setItem("nexora_buyer_email_v1", custEmail.trim());
 } catch (_e) {}
 
-```
+
 setCheckoutBusy(true);
 fetch(ORDER_API_URL, {
   method: "POST",
@@ -409,7 +409,7 @@ setTimeout(() => {
   window.location.href = redirectUrl;
 }, 350);
 
-```
+
 
 };
 
