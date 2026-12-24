@@ -189,7 +189,7 @@ syncOrdersFromServer(savedEmail);
 }
 } catch (e) {}
 
-
+```
 fetch(PRODUCT_API_URL)
   .then((res) => res.json())
   .then((data) => {
@@ -339,7 +339,7 @@ createdAt: currentNow,
 date: new Date(currentNow).toISOString()
 };
 
-
+```
 setSubmittingOrder(true);
 setOrderMessage("Securing your order and redirecting to Gumroad checkout...");
 
@@ -369,6 +369,7 @@ setTimeout(() => {
   window.location.href = redirectUrl;
 }, 650);
 
+```
 
 };
 
@@ -521,11 +522,10 @@ const checkoutTotal = calcCheckoutTotal();
 return (
 
 
-    <div className="min-h-screen bg-white text-slate-900">
-      <div className="bg-[#09090B] px-4 py-2 text-center text-xs font-bold text-white">
-        <span>{"⚡ 50% OFF EXCLUSIVE FLASH DROP • FREE TRACKED SHIPPING • ENDS IN " + formatCountdown(secondsLeft)}</span>
-      </div>
+{"⚡ 50% OFF EXCLUSIVE FLASH DROP • FREE TRACKED SHIPPING • ENDS IN " + formatCountdown(secondsLeft)}
 
+
+```
   <header className="sticky top-0 z-40 bg-[#09090B]/90 backdrop-blur-xl border-b border-white/10 text-white">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div className="flex items-center gap-2.5 shrink-0">
@@ -1455,7 +1455,8 @@ return (
             })}
           </div>
         )}
-        </div>
+      </div>
+    </div>
   )}
 
   {policyModalTitle && (
@@ -1475,10 +1476,7 @@ return (
   )}
 </div>
 
-      )}
-    </div>
-  );
-}
+```
 
-
+);
 }
