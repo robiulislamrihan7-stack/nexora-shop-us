@@ -8,16 +8,19 @@ export default function NexoraFlagshipStore() {
   const RETURN_API_URL = SCRIPT_HOST + "AKfycbzNb5iiwQY3nGbXn3tlUChMC_AYfKCi8GUi2xumCaPWY1hRGMQuqTbAym127yS-Euf5/exec";
   const WEB_SUPPORT_API_URL = SCRIPT_HOST + "AKfycbznpbWxv28FzvR1pXkwm1_L6d2A8I2TXorvOwk8qadVdhEU2dL1KjErjob1uuOvlYjl/exec";
   const GUMROAD_CHECKOUT_URL = ["https:/", "nexora325.gumroad.com", "l", "hgact"].join("/");
+  const SUPPORT_EMAIL = "nexora.usa.help@gmail.com";
+  const DELIVERY = "Priority Tracked Delivery via USPS, UPS, FedEx & DHL Express (5–9 Business Days to USA, UK, Canada, Australia, UAE & Select EU Countries)";
   const SALE_END = Date.parse("2026-12-31T23:59:59Z");
   const SUPPORTED_COUNTRIES = ["United States", "Canada", "United Kingdom", "Australia", "Germany", "France", "Netherlands", "Sweden", "Switzerland", "United Arab Emirates"];
   // Add only genuine reviews from real buyers: { name, rating, text }
   const CUSTOMER_REVIEWS: any[] = [];
   const TIPS = ["Cancel within 12 hours of ordering.", "Tracked delivery in 5–9 days to supported countries.", "Returns accepted for 7 days."];
   const POLICIES: any = {
-    Shipping: "Tracked delivery usually takes 5–9 days to supported countries. Customs can add time.",
-    "12-Hour Cancel": "Request cancellation from Account within 12 hours of ordering. Our team confirms each request.",
-    "7-Day Return": "After the 12-hour window, request a return or refund from Account within 7 days of ordering.",
-    Privacy: "Your name, email, phone and address are used to fulfil and support your order. Order data goes to our Google Apps Script service, payment is handled by Gumroad, and a copy is kept in this browser.",
+    "Shipping & Delivery": DELIVERY + ". Customs can add time.",
+    "12-Hour Cancel Policy": "Request cancellation from Account within 12 hours of ordering. Our team confirms each request.",
+    "7-Day Return Policy": "After the 12-hour window, request a return or refund from Account within 7 days of ordering.",
+    "Privacy & Security": "Your name, email, phone and address are used to fulfil and support your order. Order data goes to our Google Apps Script service, payment is handled by Gumroad, and a copy is kept in this browser.",
+    "Contact & Support": "Email our support team or chat with the 24/7 Live AI Concierge.",
   };
 
   const [nowMs, setNowMs] = useState<number>(0);
@@ -105,7 +108,7 @@ export default function NexoraFlagshipStore() {
       }
     }, 0);
     const clockTimer = setInterval(() => setNowMs(Date.now()), 1000);
-    const slideTimer = setInterval(() => setSlide((s) => s + 1), 6000);
+    const slideTimer = setInterval(() => setSlide((s) => s + 1), 5000);
     fetch(PRODUCT_API_URL)
       .then((r) => r.json())
       .then((d) => {
@@ -294,6 +297,14 @@ export default function NexoraFlagshipStore() {
     </div>
   );
 
+  const supportInfo = (
+    <div className="space-y-2 text-sm">
+      <p><b>Global Delivery Partners &amp; Dispatch: </b>{DELIVERY}</p>
+      <p><b>Official Customer Support Email: </b><a href={"mailto:" + SUPPORT_EMAIL} className="break-all font-bold text-[#059669] underline">{SUPPORT_EMAIL}</a></p>
+      <button type="button" onClick={() => { close(); setChatOpen(true); }} className={ghost}>24/7 Live AI Concierge</button>
+    </div>
+  );
+
   const orderList = (list: any[], actions: boolean) => (
     <div className="mt-4 space-y-3">
       {!list.length && <p>No orders found.</p>}
@@ -409,9 +420,10 @@ export default function NexoraFlagshipStore() {
 
         <footer className="mt-10 border-t border-slate-200 py-8 text-sm">
           <div className="mb-4 flex flex-wrap gap-2">
-            {Object.keys(POLICIES).map((k) => <button key={k} type="button" onClick={() => open(k)} className={ghost}>{k + " Policy"}</button>)}
+            {Object.keys(POLICIES).map((k) => <button key={k} type="button" onClick={() => open(k)} className={ghost}>{k}</button>)}
           </div>
-          <p>© 2026 NEXORA GLOBAL</p>
+          {supportInfo}
+          <p className="mt-4">© 2026 NEXORA GLOBAL</p>
         </footer>
       </div>
 
@@ -433,7 +445,7 @@ export default function NexoraFlagshipStore() {
           </div>
           <p className="mb-4 whitespace-pre-line text-sm">
             {tab === "Overview" && (view.description || "Description coming soon.")}
-            {tab === "Protection & Shipping" && POLICIES.Shipping + " " + POLICIES["7-Day Return"]}
+            {tab === "Protection & Shipping" && POLICIES["Shipping & Delivery"] + " " + POLICIES["7-Day Return Policy"]}
             {tab === "Reviews" && "See Customer Reviews on the main page."}
           </p>
           <button type="button" onClick={() => buy(view)} className={btn + " w-full"}>{shimmer}Buy Now — 50% OFF</button>
@@ -463,7 +475,7 @@ export default function NexoraFlagshipStore() {
           <p className="text-sm font-bold text-[#DC2626]">{left > 0 ? "⏳ 50% OFF flash sale ends in " + clock : "Check the current price before paying."}</p>
           <p>{lines.map((l) => l.p.title + " x" + l.qty).join(", ") + " — " + money(total)}</p>
           <input name="name" required placeholder="Full name" className={field} />
-          <input name="email" type="email" required placeholder="Email" defaultValue={user} className={field} />
+          <input name="email" type="email" required placeholder="Enter your email address" defaultValue={user} className={field} />
           <input name="phone" type="tel" required placeholder="Phone" className={field} />
           <select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)} className={field}>
             {SUPPORTED_COUNTRIES.concat("Other Country").map((c) => <option key={c}>{c}</option>)}
@@ -479,7 +491,7 @@ export default function NexoraFlagshipStore() {
       {panel === "track" && modal("Track Order", close, (
         <div>
           <form onSubmit={track} className="flex gap-2">
-            <input name="email" type="email" required placeholder="Order email" defaultValue={user} className={field} />
+            <input name="email" type="email" required placeholder="Enter your email address" defaultValue={user} className={field} />
             <button type="submit" disabled={busy} className={btn}>{busy ? "Checking" : "Track"}</button>
           </form>
           {tracked && orderList(tracked, false)}
@@ -496,7 +508,7 @@ export default function NexoraFlagshipStore() {
             </div>
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); authenticate(e.currentTarget, false); }} className="grid gap-3">
-              <input name="email" type="email" required placeholder="Email" className={field} />
+              <input name="email" type="email" required placeholder="Enter your email address" className={field} />
               <input name="password" type="password" required minLength={8} placeholder="Password (8+ characters)" className={field} />
               <button type="submit" className={btn}>Log in</button>
               <button type="button" onClick={(e) => authenticate(e.currentTarget.form, true)} className={ghost}>Sign up</button>
@@ -506,7 +518,12 @@ export default function NexoraFlagshipStore() {
         </div>
       ))}
 
-      {POLICIES[panel] && modal(panel + " Policy", close, <p>{POLICIES[panel]}</p>)}
+      {POLICIES[panel] && modal(panel, close, (
+        <div className="space-y-4">
+          <p>{POLICIES[panel]}</p>
+          {(panel === "Shipping & Delivery" || panel === "Contact & Support") && supportInfo}
+        </div>
+      ))}
 
       {tip >= 0 && !tipsOff && !chatOpen && (
         <div className="fixed bottom-4 left-4 z-30 flex max-w-[65vw] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-xs shadow-xl">
