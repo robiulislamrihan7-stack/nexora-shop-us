@@ -369,7 +369,6 @@ setTimeout(() => {
   window.location.href = redirectUrl;
 }, 650);
 
-```
 
 };
 
