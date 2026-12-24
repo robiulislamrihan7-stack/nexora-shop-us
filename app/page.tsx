@@ -562,22 +562,17 @@ const estEndStr = activeRegion && nowMs ? formatShortDate(nowMs + activeRegion.m
 const currentToast = TOAST_BUYERS[toastIndex % TOAST_BUYERS.length];
 
 return (
+    <div className="min-h-screen bg-white text-slate-900">
+      <div className="fixed top-0 left-0 right-0 z-50 flex h-10 items-center justify-center gap-2 bg-slate-950 px-4 text-xs font-bold text-white">
+        <span className="rounded bg-amber-400 px-2 py-0.5 text-[11px] font-extrabold text-slate-950">
+          50% OFF EXCLUSIVE FLASH SALE
+        </span>
+        <span className="hidden sm:inline">• FREE INSURED TRACKED SHIPPING •</span>
+        <span>Flash Ends In:</span>
+        <span className="font-mono text-emerald-400">{formatCountdown(nowMs)}</span>
+      </div>
 
 
-
-
-
-50% OFF EXCLUSIVE FLASH SALE
-• FREE INSURED TRACKED SHIPPING
-
-
-Flash Ends In:
-{formatCountdown(nowMs)}
-
-
-
-
-```
   <header className="sticky top-10 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
     <div className="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3">
