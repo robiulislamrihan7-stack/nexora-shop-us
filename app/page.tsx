@@ -1,4 +1,3 @@
-```tsx
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -178,7 +177,13 @@ function formatCountdown(totalSeconds: number): string {
   const hours = Math.floor(safe / 3600);
   const minutes = Math.floor((safe % 3600) / 60);
   const seconds = safe % 60;
-  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  return (
+    String(hours).padStart(2, "0") +
+    ":" +
+    String(minutes).padStart(2, "0") +
+    ":" +
+    String(seconds).padStart(2, "0")
+  );
 }
 
 function splitImageList(primary: string, extraRaw?: string): string[] {
@@ -358,11 +363,11 @@ export default function NexoraGlobalPage() {
               typeof item.Images === "string" ? item.Images : ""
             );
             return {
-              id: `nexora-item-${index}`,
+              id: "nexora-item-" + String(index),
               title:
                 typeof item.title === "string" && item.title.trim()
                   ? item.title.trim()
-                  : `NEXORA Flagship Drop ${index + 1}`,
+                  : "NEXORA Flagship Drop " + String(index + 1),
               price:
                 Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice : 59.99,
               image: gallery[0] || mainImg,
@@ -491,7 +496,7 @@ export default function NexoraGlobalPage() {
       return [...prev, { product, quantity: 1 }];
     });
     setIsCartOpen(true);
-    setBannerNote(`${product.title} added to Cart.`);
+    setBannerNote(product.title + " added to Cart.");
   }
 
   function handleQuantityChange(productId: string, delta: number) {
@@ -543,7 +548,7 @@ export default function NexoraGlobalPage() {
     const orderId = "NX-" + Math.floor(100000 + Math.random() * 900000);
     const orderDate = new Date().toISOString();
     const productSummary = checkoutItems
-      .map((item) => `${item.product.title} (x${item.quantity})`)
+      .map((item) => item.product.title + " (x" + String(item.quantity) + ")")
       .join(", ");
     const totalPrice = checkoutSubtotal.toFixed(2);
 
@@ -666,7 +671,7 @@ export default function NexoraGlobalPage() {
         setCustomerEmail(created.email);
         setTrackEmail(created.email);
         setAuthPassword("");
-        setBannerNote(`Account ready for ${created.name}.`);
+        setBannerNote("Account ready for " + created.name + ".");
       } else {
         const match = users.find(
           (u) => u.email.toLowerCase() === emailClean && u.password === passClean
@@ -681,7 +686,7 @@ export default function NexoraGlobalPage() {
         setCustomerEmail(match.email);
         setTrackEmail(match.email);
         setAuthPassword("");
-        setBannerNote(`Signed in as ${match.name}.`);
+        setBannerNote("Signed in as " + match.name + ".");
       }
     } catch {
       setAuthError("Browser storage is unavailable.");
@@ -1046,10 +1051,10 @@ export default function NexoraGlobalPage() {
                       </h2>
                       <div className="mt-1 flex items-baseline gap-2.5">
                         <span className="text-2xl font-bold text-[#E5B94C]">
-                          ${spotlightProduct.price.toFixed(2)}
+                          {"$" + spotlightProduct.price.toFixed(2)}
                         </span>
                         <span className="text-sm text-white/40 line-through">
-                          ${(spotlightProduct.price * 2).toFixed(2)}
+                          {"$" + (spotlightProduct.price * 2).toFixed(2)}
                         </span>
                       </div>
                     </div>
@@ -1192,10 +1197,10 @@ export default function NexoraGlobalPage() {
                       </h3>
                       <div className="flex items-baseline gap-2.5">
                         <span className="text-2xl font-bold text-[#E5B94C]">
-                          ${product.price.toFixed(2)}
+                          {"$" + product.price.toFixed(2)}
                         </span>
                         <span className="text-sm text-white/40 line-through">
-                          ${(product.price * 2).toFixed(2)}
+                          {"$" + (product.price * 2).toFixed(2)}
                         </span>
                       </div>
                     </div>
@@ -1364,25 +1369,27 @@ export default function NexoraGlobalPage() {
                     <button
                       type="button"
                       onClick={() => setActiveMediaIndex(-1)}
-                      className={`h-14 w-16 rounded-xl border text-[10px] font-bold uppercase tracking-wider cursor-pointer ${
-                        activeMediaIndex === -1
+                      className={
+                        "h-14 w-16 rounded-xl border text-[10px] font-bold uppercase tracking-wider cursor-pointer " +
+                        (activeMediaIndex === -1
                           ? "border-[#E5B94C] bg-[#E5B94C]/20 text-[#E5B94C]"
-                          : "border-white/15 bg-white/[0.04] text-white/70"
-                      }`}
+                          : "border-white/15 bg-white/[0.04] text-white/70")
+                      }
                     >
                       ▶ Video
                     </button>
                   )}
                   {quickViewProduct.images.map((imgUrl, idx) => (
                     <button
-                      key={`${imgUrl}-${idx}`}
+                      key={imgUrl + "-" + String(idx)}
                       type="button"
                       onClick={() => setActiveMediaIndex(idx)}
-                      className={`h-14 w-14 overflow-hidden rounded-xl border cursor-pointer ${
-                        activeMediaIndex === idx
+                      className={
+                        "h-14 w-14 overflow-hidden rounded-xl border cursor-pointer " +
+                        (activeMediaIndex === idx
                           ? "border-[#E5B94C]"
-                          : "border-white/15 opacity-70 hover:opacity-100"
-                      }`}
+                          : "border-white/15 opacity-70 hover:opacity-100")
+                      }
                     >
                       <img
                         src={imgUrl}
@@ -1399,7 +1406,7 @@ export default function NexoraGlobalPage() {
                 <div className="space-y-3">
                   <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1 text-[11px] font-medium text-[#10B981]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-                    {viewerCount} shoppers viewing this item right now
+                    {String(viewerCount) + " shoppers viewing this item right now"}
                   </div>
 
                   <h3 className="text-2xl font-semibold text-[#F8FAFC] leading-tight">
@@ -1408,10 +1415,10 @@ export default function NexoraGlobalPage() {
 
                   <div className="flex items-baseline gap-3">
                     <span className="text-3xl font-bold text-[#E5B94C]">
-                      ${quickViewProduct.price.toFixed(2)}
+                      {"$" + quickViewProduct.price.toFixed(2)}
                     </span>
                     <span className="text-base text-white/40 line-through">
-                      ${(quickViewProduct.price * 2).toFixed(2)}
+                      {"$" + (quickViewProduct.price * 2).toFixed(2)}
                     </span>
                     <span className="rounded bg-[#E5B94C]/15 px-2 py-0.5 text-[10px] font-bold text-[#E5B94C]">
                       50% OFF
@@ -1431,11 +1438,12 @@ export default function NexoraGlobalPage() {
                         key={t.id}
                         type="button"
                         onClick={() => setActiveTab(t.id)}
-                        className={`pb-2 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
-                          activeTab === t.id
+                        className={
+                          "pb-2 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer " +
+                          (activeTab === t.id
                             ? "border-[#E5B94C] text-[#E5B94C]"
-                            : "border-transparent text-white/50 hover:text-white/80"
-                        }`}
+                            : "border-transparent text-white/50 hover:text-white/80")
+                        }
                       >
                         {t.label}
                       </button>
@@ -1487,7 +1495,7 @@ export default function NexoraGlobalPage() {
                     }}
                     className="w-full rounded-xl bg-gradient-to-r from-[#E5B94C] via-[#F59E0B] to-[#E5B94C] py-3.5 text-sm font-bold text-[#04060B] cursor-pointer"
                   >
-                    Buy Now — 50% OFF (${quickViewProduct.price.toFixed(2)})
+                    {"Buy Now — 50% OFF ($" + quickViewProduct.price.toFixed(2) + ")"}
                   </button>
                   <button
                     type="button"
@@ -1515,7 +1523,7 @@ export default function NexoraGlobalPage() {
           <div className="flex h-full w-full max-w-md flex-col border-l border-white/10 bg-[#070B14] shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
               <h3 className="text-base font-semibold text-[#F8FAFC]">
-                Shopping Cart ({cartCount})
+                {"Shopping Cart (" + String(cartCount) + ")"}
               </h3>
               <button
                 type="button"
@@ -1552,7 +1560,7 @@ export default function NexoraGlobalPage() {
                           {entry.product.title}
                         </div>
                         <div className="text-xs font-semibold text-[#E5B94C]">
-                          ${entry.product.price.toFixed(2)}
+                          {"$" + entry.product.price.toFixed(2)}
                         </div>
                       </div>
                       <div className="mt-2 flex items-center gap-2">
@@ -1585,13 +1593,13 @@ export default function NexoraGlobalPage() {
                 <div className="flex justify-between text-xs text-white/60">
                   <span>50% OFF Flash Savings</span>
                   <span className="font-semibold text-[#10B981]">
-                    −${cartSubtotal.toFixed(2)}
+                    {"−$" + cartSubtotal.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex justify-between text-base font-semibold text-[#F8FAFC]">
                   <span>Subtotal</span>
                   <span className="text-[#E5B94C]">
-                    ${cartSubtotal.toFixed(2)}
+                    {"$" + cartSubtotal.toFixed(2)}
                   </span>
                 </div>
                 <button
@@ -1634,11 +1642,13 @@ export default function NexoraGlobalPage() {
               <div className="flex justify-between">
                 <span className="truncate pr-2 text-white/80">
                   {checkoutItems
-                    .map((i) => `${i.product.title} (x${i.quantity})`)
+                    .map(
+                      (i) => i.product.title + " (x" + String(i.quantity) + ")"
+                    )
                     .join(", ")}
                 </span>
                 <span className="font-bold text-[#E5B94C]">
-                  ${checkoutSubtotal.toFixed(2)}
+                  {"$" + checkoutSubtotal.toFixed(2)}
                 </span>
               </div>
               <div className="text-[#10B981]">
@@ -1700,7 +1710,7 @@ export default function NexoraGlobalPage() {
             >
               {isSubmittingOrder
                 ? "Processing Order..."
-                : `Complete Order — $${checkoutSubtotal.toFixed(2)}`}
+                : "Complete Order — $" + checkoutSubtotal.toFixed(2)}
             </button>
 
             <div className="text-center text-[11px] text-white/50">
@@ -1762,7 +1772,7 @@ export default function NexoraGlobalPage() {
             <div className="space-y-3">
               {trackedOrders.map((ord, index) => (
                 <div
-                  key={`${ord.orderId}-${index}`}
+                  key={ord.orderId + "-" + String(index)}
                   className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-1.5 text-xs"
                 >
                   <div className="flex items-center justify-between">
@@ -1777,8 +1787,10 @@ export default function NexoraGlobalPage() {
                     {ord.product}
                   </div>
                   <div className="text-white/60">
-                    Price: ${ord.price} • Tracking:{" "}
-                    {ord.trackingNumber || "Pending Carrier Assignment"}
+                    {"Price: $" +
+                      ord.price +
+                      " • Tracking: " +
+                      (ord.trackingNumber || "Pending Carrier Assignment")}
                   </div>
                 </div>
               ))}
@@ -1819,11 +1831,12 @@ export default function NexoraGlobalPage() {
                       setAuthTab("login");
                       setAuthError("");
                     }}
-                    className={`flex-1 rounded-xl py-2 text-xs font-semibold cursor-pointer ${
-                      authTab === "login"
+                    className={
+                      "flex-1 rounded-xl py-2 text-xs font-semibold cursor-pointer " +
+                      (authTab === "login"
                         ? "bg-[#E5B94C] text-[#04060B]"
-                        : "border border-white/15 text-white/70"
-                    }`}
+                        : "border border-white/15 text-white/70")
+                    }
                   >
                     Login
                   </button>
@@ -1833,11 +1846,12 @@ export default function NexoraGlobalPage() {
                       setAuthTab("signup");
                       setAuthError("");
                     }}
-                    className={`flex-1 rounded-xl py-2 text-xs font-semibold cursor-pointer ${
-                      authTab === "signup"
+                    className={
+                      "flex-1 rounded-xl py-2 text-xs font-semibold cursor-pointer " +
+                      (authTab === "signup"
                         ? "bg-[#E5B94C] text-[#04060B]"
-                        : "border border-white/15 text-white/70"
-                    }`}
+                        : "border border-white/15 text-white/70")
+                    }
                   >
                     Sign Up
                   </button>
@@ -1884,7 +1898,7 @@ export default function NexoraGlobalPage() {
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <div>
                     <h3 className="text-xl font-semibold text-[#F8FAFC]">
-                      My Orders — {loggedInUser.name}
+                      {"My Orders — " + loggedInUser.name}
                     </h3>
                     <p className="text-xs text-white/50">{loggedInUser.email}</p>
                   </div>
@@ -1929,7 +1943,7 @@ export default function NexoraGlobalPage() {
                             {ord.product}
                           </div>
                           <div className="text-xs text-white/65">
-                            Total: ${ord.price} • {ord.country}
+                            {"Total: $" + ord.price + " • " + ord.country}
                           </div>
 
                           <div className="flex flex-wrap gap-2 pt-1">
@@ -1981,7 +1995,10 @@ export default function NexoraGlobalPage() {
                 : "7-Day Return & Refund"}
             </h4>
             <p className="text-xs text-white/60">
-              Order {orderActionModal.order.orderId} — {orderActionModal.order.product}
+              {"Order " +
+                orderActionModal.order.orderId +
+                " — " +
+                orderActionModal.order.product}
             </p>
             <textarea
               rows={3}
@@ -2053,9 +2070,11 @@ export default function NexoraGlobalPage() {
             <div className="text-xs space-y-0.5">
               <div className="flex items-center gap-1.5 font-semibold text-[#F8FAFC]">
                 <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-                {currentProof.name} • {currentProof.location}
+                {currentProof.name + " • " + currentProof.location}
               </div>
-              <div className="text-white/60">Purchased {currentProof.time}</div>
+              <div className="text-white/60">
+                {"Purchased " + currentProof.time}
+              </div>
             </div>
             <button
               type="button"
@@ -2101,14 +2120,17 @@ export default function NexoraGlobalPage() {
               {conciergeMessages.map((msg, idx) => (
                 <div
                   key={idx}
-                  className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                  className={
+                    "flex " + (msg.role === "user" ? "justify-end" : "justify-start")
+                  }
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
-                      msg.role === "user"
+                    className={
+                      "max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed " +
+                      (msg.role === "user"
                         ? "bg-[#E5B94C] text-[#04060B] font-medium"
-                        : "border border-white/10 bg-white/[0.05] text-[#F8FAFC]"
-                    }`}
+                        : "border border-white/10 bg-white/[0.05] text-[#F8FAFC]")
+                    }
                   >
                     {msg.text}
                   </div>
@@ -2171,5 +2193,3 @@ export default function NexoraGlobalPage() {
     </div>
   );
 }
-
-```
