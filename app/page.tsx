@@ -189,7 +189,7 @@ syncOrdersFromServer(savedEmail);
 }
 } catch (e) {}
 
-```
+
 fetch(PRODUCT_API_URL)
   .then((res) => res.json())
   .then((data) => {
@@ -339,7 +339,7 @@ createdAt: currentNow,
 date: new Date(currentNow).toISOString()
 };
 
-```
+
 setSubmittingOrder(true);
 setOrderMessage("Securing your order and redirecting to Gumroad checkout...");
 
