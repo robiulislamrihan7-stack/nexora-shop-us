@@ -583,7 +583,7 @@ return (
 
 
 
-FLASH TIMER {formatCountdown(nowMs)}
+{"FLASH TIMER " + formatCountdown(nowMs)}
 
 |
 
@@ -941,10 +941,10 @@ FLASH TIMER {formatCountdown(nowMs)}
 
                   <div className="flex items-baseline gap-2.5 pt-1">
                     <span className="text-2xl font-black text-slate-950">
-                      ${unitPrice.toFixed(2)}
+                      {"$" + unitPrice.toFixed(2)}
                     </span>
                     <span className="text-sm font-semibold text-slate-400 line-through">
-                      ${compareAt}
+                      {"$" + compareAt}
                     </span>
                     <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                       50% OFF
@@ -994,7 +994,7 @@ FLASH TIMER {formatCountdown(nowMs)}
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-1">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-            LIVE BUYER FEED • AUTO-UPDATING
+            <span>LIVE BUYER FEED • AUTO-UPDATING</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-950">
             Verified Customer Reviews
@@ -1077,7 +1077,7 @@ FLASH TIMER {formatCountdown(nowMs)}
                 </span>
               </div>
               <p className="text-sm text-slate-700 leading-relaxed">
-                "{rev.comment}"
+                {"\"" + rev.comment + "\""}
               </p>
             </div>
             <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs">
@@ -1193,7 +1193,7 @@ FLASH TIMER {formatCountdown(nowMs)}
       </div>
       <div className="text-xs leading-snug">
         <div className="font-bold text-slate-900">{activeToast.buyer}</div>
-        <div className="text-slate-600 font-medium">Purchased {activeToast.item}</div>
+        <div className="text-slate-600 font-medium">{"Purchased " + activeToast.item}</div>
         <div className="text-[11px] text-emerald-700 font-semibold mt-0.5">{activeToast.ago}</div>
       </div>
     </div>
@@ -1290,10 +1290,10 @@ FLASH TIMER {formatCountdown(nowMs)}
 
               <div className="flex items-baseline gap-3">
                 <span className="text-3xl font-black text-slate-950">
-                  ${computeTieredLinePrice(getUnitPrice(selectedProduct.price), bundleTier).toFixed(2)}
+                  {"$" + computeTieredLinePrice(getUnitPrice(selectedProduct.price), bundleTier).toFixed(2)}
                 </span>
                 <span className="text-base font-semibold text-slate-400 line-through">
-                  ${(getUnitPrice(selectedProduct.price) * 2 * getTierConfig(bundleTier).qty).toFixed(2)}
+                  {"$" + (getUnitPrice(selectedProduct.price) * 2 * getTierConfig(bundleTier).qty).toFixed(2)}
                 </span>
               </div>
 
@@ -1319,7 +1319,7 @@ FLASH TIMER {formatCountdown(nowMs)}
                         }
                       >
                         <span className="text-xs sm:text-sm font-bold">{cfg.label}</span>
-                        <span className="text-xs sm:text-sm font-black text-emerald-700">${tierPrice}</span>
+                        <span className="text-xs sm:text-sm font-black text-emerald-700">{"$" + tierPrice}</span>
                       </button>
                     );
                   })}
@@ -1464,7 +1464,7 @@ FLASH TIMER {formatCountdown(nowMs)}
                     <div className="text-sm font-bold text-slate-950 truncate">{item.title}</div>
                     <div className="text-xs text-emerald-700 font-semibold">{item.tierLabel}</div>
                     <div className="text-sm font-black text-slate-900 mt-0.5">
-                      ${Number(item.linePrice).toFixed(2)}
+                      {"$" + Number(item.linePrice).toFixed(2)}
                     </div>
                   </div>
                   <button
@@ -1483,7 +1483,7 @@ FLASH TIMER {formatCountdown(nowMs)}
         <div className="pt-5 border-t border-slate-200 space-y-4">
           <div className="flex items-center justify-between text-base font-black text-slate-950">
             <span>Estimated Total</span>
-            <span>${cartTotalPrice.toFixed(2)}</span>
+            <span>{"$" + cartTotalPrice.toFixed(2)}</span>
           </div>
           <button
             type="button"
@@ -1508,7 +1508,10 @@ FLASH TIMER {formatCountdown(nowMs)}
           <div>
             <h3 className="text-xl font-black text-slate-950">Express Flagship Checkout</h3>
             <p className="text-xs text-slate-500">
-              Total due: <span className="font-bold text-slate-950">${cart.length > 0 ? cartTotalPrice.toFixed(2) : "29.99"}</span>
+              <span>{"Total due: "}</span>
+              <span className="font-bold text-slate-950">
+                {"$" + (cart.length > 0 ? cartTotalPrice.toFixed(2) : "29.99")}
+              </span>
             </p>
           </div>
           <button
@@ -1720,12 +1723,12 @@ FLASH TIMER {formatCountdown(nowMs)}
                 className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1">
-                  <div className="text-xs font-extrabold text-slate-500">Order #{oid}</div>
+                  <div className="text-xs font-extrabold text-slate-500">{"Order #" + oid}</div>
                   <div className="text-sm font-bold text-slate-950">
                     {ord && ord.items ? String(ord.items) : "Nexora Flagship Order"}
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-                    <span className="text-emerald-700">Price: ${priceVal}</span>
+                    <span className="text-emerald-700">{"Price: $" + priceVal}</span>
                     <span className="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800">
                       {statusVal}
                     </span>
@@ -1793,11 +1796,11 @@ FLASH TIMER {formatCountdown(nowMs)}
             Orders placed during our 50% OFF EXCLUSIVE FLASH SALE qualify for instant cancellation within 12 hours of purchase and return/refund eligibility between 12 hours and 7 days after delivery.
           </p>
           <p>
-            Official Customer Support Email:{" "}
+            <span>{"Official Customer Support Email: "}</span>
             <a href={"mailto:" + SUPPORT_EMAIL} className="font-bold text-emerald-700 underline">
               {SUPPORT_EMAIL}
-            </a>{" "}
-            • Available alongside our 24/7 Live AI Concierge.
+            </a>
+            <span>{" • Available alongside our 24/7 Live AI Concierge."}</span>
           </p>
         </div>
 
