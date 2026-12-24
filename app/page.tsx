@@ -255,19 +255,19 @@ const TOAST_FEED = [
 { buyer: "Camille D. • Lyon, FR", item: "CloudStep Memory Foam Recovery Slides", ago: "2m ago" }
 ];
 
-const [products, setProducts] = useState<any[]>(FALLBACK_PRODUCTS);
+const [products, setProducts] = useState(FALLBACK_PRODUCTS);
 const [searchTerm, setSearchTerm] = useState("");
-const [cart, setCart] = useState<any[]>([]);
+const [cart, setCart] = useState([]);
 const [cartOpen, setCartOpen] = useState(false);
 
-const [quickViewProduct, setQuickViewProduct] = useState(null);
+const [quickViewProduct, setQuickViewProduct] = useState(null as any);
 const [activeMediaIndex, setActiveMediaIndex] = useState(0);
 const [showVideoInModal, setShowVideoInModal] = useState(false);
 const [bundleTier, setBundleTier] = useState("single");
 const [detailTab, setDetailTab] = useState("overview");
 
 const [checkoutOpen, setCheckoutOpen] = useState(false);
-const [checkoutItems, setCheckoutItems] = useState<any[]>([]);
+const [checkoutItems, setCheckoutItems] = useState([]);
 const [checkoutEmail, setCheckoutEmail] = useState("");
 const [checkoutName, setCheckoutName] = useState("");
 const [checkoutCountry, setCheckoutCountry] = useState("United States");
@@ -279,14 +279,14 @@ const [orderPortalOpen, setOrderPortalOpen] = useState(false);
 const [orderPortalTab, setOrderPortalTab] = useState("track");
 const [queryEmail, setQueryEmail] = useState("");
 const [queryOrderId, setQueryOrderId] = useState("");
-const [ordersList, setOrdersList] = useState<any[]>([]);
+const [ordersList, setOrdersList] = useState([]);
 const [ordersLoading, setOrdersLoading] = useState(false);
 const [ordersStatusMsg, setOrdersStatusMsg] = useState("");
 const [busyOrderAction, setBusyOrderAction] = useState("");
 
 const [policyModal, setPolicyModal] = useState("");
 
-const [reviews, setReviews] = useState<any[]>(REVIEW_POOL.slice(0, 6));
+const [reviews, setReviews] = useState(REVIEW_POOL.slice(0, 6));
 const [reviewPointer, setReviewPointer] = useState(6);
 const [reviewFormOpen, setReviewFormOpen] = useState(false);
 const [revAuthor, setRevAuthor] = useState("");
@@ -301,7 +301,7 @@ const [nowMs, setNowMs] = useState(0);
 const [chatOpen, setChatOpen] = useState(false);
 const [chatDraft, setChatDraft] = useState("");
 const [chatBusy, setChatBusy] = useState(false);
-const [chatLog, setChatLog] = useState<any[]>([
+const [chatLog, setChatLog] = useState([
 {
 from: "ai",
 text: "Welcome to Nexora Global 24/7 Live AI Concierge. Ask me about shipping times, 12-hour cancellations, 7-day returns, or bundles."
@@ -367,17 +367,17 @@ setReviewPointer((prev) => {
 const idx = prev % REVIEW_POOL.length;
 const item = REVIEW_POOL[idx];
 const nextReview = {
-id: item.id + "-" + Date.now(),
+id: item.id + "-" + String(Date.now()),
 author: item.author,
 rating: item.rating,
 product: item.product,
 comment: item.comment,
 timeAgo: "Just now"
 };
-setReviews((curr) => {
+setReviews((curr: any[]) => {
 const aged = curr.slice(0, 5).map((r: any, i: number) => ({
 ...r,
-timeAgo: (i + 1) + " min ago"
+timeAgo: String(i + 1) + " min ago"
 }));
 return [nextReview].concat(aged);
 });
@@ -388,14 +388,18 @@ return () => clearInterval(revInterval);
 }, []);
 
 useEffect(() => {
+let swapTimeout: any = null;
 const toastInterval = setInterval(() => {
 setToastVisible(false);
-setTimeout(() => {
+swapTimeout = setTimeout(() => {
 setToastIdx((prev) => (prev + 1) % TOAST_FEED.length);
 setToastVisible(true);
 }, 300);
 }, 14000);
-return () => clearInterval(toastInterval);
+return () => {
+clearInterval(toastInterval);
+if (swapTimeout) clearTimeout(swapTimeout);
+};
 }, []);
 
 function formatCountdown(msValue: number) {
@@ -451,7 +455,7 @@ function addProductToCart(prod: any, tierKey: string, openDrawer: boolean) {
 const cfg = getBundleConfig(prod.price, tierKey);
 const lineId = String(prod.id) + "-" + tierKey;
 const unitEffective = Number((cfg.total / cfg.qty).toFixed(2));
-setCart((prev) => {
+setCart((prev: any[]) => {
 const found = prev.find((c: any) => c.lineId === lineId);
 if (found) {
 return prev.map((c: any) =>
@@ -477,7 +481,7 @@ setCartOpen(true);
 }
 
 function updateCartQty(lineId: string, delta: number) {
-setCart((prev) =>
+setCart((prev: any[]) =>
 prev
 .map((item: any) =>
 item.lineId === lineId ? { ...item, quantity: item.quantity + delta } : item
@@ -552,30 +556,24 @@ const payload = {
   status: "Pending Payment"
 };
 
+const redirectAfterOrder = () => {
+  const targetUrl =
+    GUMROAD_CHECKOUT_URL +
+    "?wanted=true&email=" +
+    encodeURIComponent(cleanEmail) +
+    "&price=" +
+    encodeURIComponent(String(totalPrice));
+  window.location.href = targetUrl;
+};
+
 fetch(ORDER_API_URL, {
   method: "POST",
   mode: "no-cors",
   headers: { "Content-Type": "text/plain" },
   body: JSON.stringify(payload)
 })
-  .then(() => {
-    const targetUrl =
-      GUMROAD_CHECKOUT_URL +
-      "?wanted=true&email=" +
-      encodeURIComponent(cleanEmail) +
-      "&price=" +
-      encodeURIComponent(String(totalPrice));
-    window.location.href = targetUrl;
-  })
-  .catch(() => {
-    const targetUrl =
-      GUMROAD_CHECKOUT_URL +
-      "?wanted=true&email=" +
-      encodeURIComponent(cleanEmail) +
-      "&price=" +
-      encodeURIComponent(String(totalPrice));
-    window.location.href = targetUrl;
-  });
+  .then(redirectAfterOrder)
+  .catch(redirectAfterOrder);
 
 ```
 
@@ -645,7 +643,7 @@ return diffHours < 0 ? 0 : diffHours;
 }
 
 function handleCancelOrder(orderObj: any, idx: number) {
-const oid = String(orderObj.orderId || orderObj.id || orderObj.OrderId || ("order-" + idx));
+const oid = String(orderObj.orderId || orderObj.id || orderObj.OrderId || ("order-" + String(idx)));
 setBusyOrderAction(oid + "-cancel");
 setOrdersStatusMsg("");
 fetch(CANCEL_API_URL, {
@@ -659,7 +657,7 @@ action: "cancel_12h"
 })
 })
 .then(() => {
-setOrdersList((prev) =>
+setOrdersList((prev: any[]) =>
 prev.map((row: any, i: number) =>
 i === idx ? { ...row, status: "Cancellation Requested (12h)" } : row
 )
@@ -674,7 +672,7 @@ setBusyOrderAction("");
 }
 
 function handleReturnOrder(orderObj: any, idx: number) {
-const oid = String(orderObj.orderId || orderObj.id || orderObj.OrderId || ("order-" + idx));
+const oid = String(orderObj.orderId || orderObj.id || orderObj.OrderId || ("order-" + String(idx)));
 setBusyOrderAction(oid + "-return");
 setOrdersStatusMsg("");
 fetch(RETURN_API_URL, {
@@ -688,7 +686,7 @@ action: "return_7d"
 })
 })
 .then(() => {
-setOrdersList((prev) =>
+setOrdersList((prev: any[]) =>
 prev.map((row: any, i: number) =>
 i === idx ? { ...row, status: "Return / Refund Requested (7d)" } : row
 )
@@ -708,14 +706,14 @@ if (!revComment.trim()) {
 return;
 }
 const created = {
-id: "custom-rev-" + Date.now(),
+id: "custom-rev-" + String(Date.now()),
 author: (revAuthor.trim() || "Verified Buyer") + " • Verified Purchase",
 rating: Number(revRating) || 5,
 product: revProduct,
 comment: revComment.trim(),
 timeAgo: "Just now"
 };
-setReviews((prev) => [created].concat(prev.slice(0, 7)));
+setReviews((prev: any[]) => [created].concat(prev.slice(0, 7)));
 setRevAuthor("");
 setRevComment("");
 setRevRating(5);
@@ -728,7 +726,7 @@ const msg = chatDraft.trim();
 if (!msg || chatBusy) {
 return;
 }
-setChatLog((prev) => prev.concat([{ from: "user", text: msg }]));
+setChatLog((prev: any[]) => prev.concat([{ from: "user", text: msg }]));
 setChatDraft("");
 setChatBusy(true);
 
@@ -757,11 +755,11 @@ fetch(WEB_SUPPORT_API_URL, {
         SUPPORT_EMAIL +
         " anytime.";
     }
-    setChatLog((prev) => prev.concat([{ from: "ai", text: replyText }]));
+    setChatLog((prev: any[]) => prev.concat([{ from: "ai", text: replyText }]));
     setChatBusy(false);
   })
   .catch(() => {
-    setChatLog((prev) =>
+    setChatLog((prev: any[]) =>
       prev.concat([
         {
           from: "ai",
@@ -810,35 +808,25 @@ const marqueeItems = [
 
 return (
 
-<style
-dangerouslySetInnerHTML={{
-__html:
-"@keyframes floatSlow { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-12px) rotate(0.8deg); } } @keyframes shimmerSweep { 0% { transform: translateX(-120%) skewX(-15deg); } 100% { transform: translateX(220%) skewX(-15deg); } } @keyframes marqueeScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } } @keyframes fadeSlideUp { 0% { opacity: 0; transform: translateY(18px); } 100% { opacity: 1; transform: translateY(0px); } } @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } } .animate-floatSlow { animation: floatSlow 4.5s ease-in-out infinite; } .animate-shimmerSweep { animation: shimmerSweep 2.6s infinite; } .animate-marquee { display: flex; width: max-content; animation: marqueeScroll 22s linear infinite; } .animate-fadeSlideUp { animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; } .animate-gradientBg { background-size: 200% 200%; animation: gradientShift 5s ease infinite; }"
-}}
-/>
+{/* Sticky Top Urgency Bar */}
+
+
+
+FLASH SALE
+
+50% OFF EXCLUSIVE FLASH SALE • FREE INSURED TRACKED SHIPPING
+
+ENDS IN {formatCountdown(nowMs)}
+
+
+
 
 ```
-  {/* Top Announcement Bar */}
-  <div className="bg-slate-950 text-white text-xs sm:text-sm py-2.5 px-4 border-b border-slate-800">
-    <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-center font-medium">
-      <span className="inline-flex items-center gap-1.5 bg-[#DC2626] text-white font-bold px-2.5 py-0.5 rounded-full text-xs tracking-wide">
-        FLASH SALE
-      </span>
-      <span>50% OFF EXCLUSIVE FLASH SALE • FREE INSURED TRACKED SHIPPING</span>
-      <span className="inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700 text-emerald-400 font-mono font-bold px-2.5 py-0.5 rounded-md text-xs">
-        ENDS IN {formatCountdown(nowMs)}
-      </span>
-    </div>
-  </div>
-
   {/* Sticky Frosted Glass Header */}
-  <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/90 shadow-xs">
+  <header className="sticky top-10 z-30 bg-white/90 backdrop-blur-xl border-b border-slate-200">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
-      <a
-        href="#top"
-        className="flex items-center gap-2.5 shrink-0 group"
-      >
-        <span className="w-9 h-9 rounded-xl bg-slate-950 text-white flex items-center justify-center font-black text-base tracking-tighter shadow-sm group-hover:bg-[#059669] transition-colors">
+      <a href="#top" className="flex items-center gap-2.5 shrink-0">
+        <span className="w-9 h-9 rounded-xl bg-slate-950 text-white flex items-center justify-center font-black text-base tracking-tighter">
           NX
         </span>
         <div className="leading-tight">
@@ -857,14 +845,14 @@ __html:
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search trending drops, recovery gear, desk lamps..."
-            className="w-full pl-4 pr-10 py-2 rounded-full bg-slate-100 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-[#059669] transition-all"
+            placeholder="Search Trending Viral Drops..."
+            className="w-full pl-4 pr-10 py-2 rounded-full bg-slate-100 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:bg-white focus:border-[#059669] transition-all duration-300"
           />
           {searchTerm ? (
             <button
               type="button"
               onClick={() => setSearchTerm("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-slate-900"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-slate-900 cursor-pointer"
             >
               Clear
             </button>
@@ -880,21 +868,21 @@ __html:
         <button
           type="button"
           onClick={() => openOrdersModal("track")}
-          className="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-100 transition-colors cursor-pointer"
+          className="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-100 transition-all duration-300 cursor-pointer"
         >
           Track Order
         </button>
         <button
           type="button"
           onClick={() => openOrdersModal("account")}
-          className="hidden sm:inline-flex px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-100 transition-colors cursor-pointer"
+          className="hidden sm:inline-flex px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-100 transition-all duration-300 cursor-pointer"
         >
           Account
         </button>
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer"
+          className="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-all duration-300 cursor-pointer"
         >
           <span>Cart</span>
           <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#059669] text-white text-xs font-extrabold">
@@ -917,11 +905,11 @@ __html:
   </header>
 
   {/* 2-Column Viral Shorts Hero */}
-  <section id="top" className="bg-white border-b border-slate-200/80 overflow-hidden">
+  <section id="top" className="bg-white border-b border-slate-200 overflow-hidden">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Left Hero Column */}
-        <div className="lg:col-span-7 space-y-6 animate-fadeSlideUp">
+        <div className="lg:col-span-7 space-y-6">
           <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-slate-900">
             <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626] animate-ping" />
             <span className="tracking-wide uppercase">
@@ -930,16 +918,12 @@ __html:
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-950 leading-[1.06]">
-            Viral Everyday Essentials at{" "}
-            <span className="bg-gradient-to-r from-[#059669] via-[#10B981] to-[#DC2626] bg-clip-text text-transparent animate-gradientBg">
-              50% Off Flash Pricing
-            </span>
+            Viral Smart Tech That Upgrades Your Everyday Life.
           </h1>
 
           <p className="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
-            Shop high-demand creator favorites tested by thousands of global buyers. Every order
-            includes tracked priority dispatch, a 12-hour cancellation window, and 7-day return
-            protection.
+            Explore Trending Viral Drops at 50% OFF EXCLUSIVE FLASH SALE pricing, backed by
+            insured tracked delivery, 12-hour cancellation support, and a 7-day return window.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-slate-800">
@@ -954,17 +938,16 @@ __html:
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
             <a
-              href="#trending-drops"
-              className="relative overflow-hidden inline-flex items-center justify-center px-7 py-4 rounded-2xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/25 transition-all cursor-pointer"
+              href="#product-grid"
+              className="inline-flex items-center justify-center px-7 py-4 rounded-2xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
             >
-              <span className="relative z-10">Shop 50% OFF Exclusive Flash Sale →</span>
-              <span className="pointer-events-none absolute inset-0 w-1/2 bg-white/30 animate-shimmerSweep" />
+              Shop 50% OFF Exclusive Flash Sale →
             </a>
 
             <button
               type="button"
               onClick={() => openQuickView(featuredProduct, true)}
-              className="inline-flex items-center gap-2 px-5 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm sm:text-base transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm sm:text-base transition-all duration-300 cursor-pointer"
             >
               <span className="w-6 h-6 rounded-full bg-slate-950 text-white flex items-center justify-center text-xs">
                 ▶
@@ -974,9 +957,9 @@ __html:
           </div>
         </div>
 
-        {/* Right Hero Column: 3D Levitating Viral Shorts Card */}
+        {/* Right Hero Column: Elevated #1 Product Card */}
         <div className="lg:col-span-5 flex justify-center">
-          <div className="w-full max-w-sm sm:max-w-md animate-floatSlow">
+          <div className="w-full max-w-sm sm:max-w-md transition-all duration-500 hover:-translate-y-2">
             <div className="relative rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden p-3">
               <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-slate-950">
                 {featuredProduct && featuredProduct.video ? (
@@ -993,19 +976,19 @@ __html:
                   <img
                     src={featuredProduct ? featuredProduct.image : FALLBACK_PRODUCTS[0].image}
                     alt={featuredProduct ? featuredProduct.title : "Featured Drop"}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-all duration-500 hover:scale-105"
                   />
                 )}
 
-                <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DC2626] text-white text-xs font-extrabold shadow-md">
+                <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DC2626] text-white text-xs font-extrabold shadow-md animate-pulse">
                   <span>🔥 Viral #1 Bestseller</span>
                 </div>
 
-                <div className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-slate-950/85 backdrop-blur-md text-emerald-400 text-xs font-extrabold">
+                <div className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-slate-950/85 text-emerald-400 text-xs font-extrabold">
                   SAVE 50%
                 </div>
 
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-transparent p-4 pt-12 text-white">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent p-4 pt-12 text-white">
                   <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">
                     Trending Viral Drop
                   </div>
@@ -1029,7 +1012,7 @@ __html:
                           "single"
                         )
                       }
-                      className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-emerald-500 text-white text-xs font-extrabold shadow-md transition-colors cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-[#059669] hover:bg-emerald-500 text-white text-xs font-extrabold transition-all duration-300 hover:scale-105 cursor-pointer"
                     >
                       Buy Now — 50% OFF
                     </button>
@@ -1042,13 +1025,13 @@ __html:
       </div>
     </div>
 
-    {/* Infinite Scrolling Trust Marquee */}
-    <div className="border-t border-slate-200 bg-slate-950 text-white py-3 overflow-hidden">
-      <div className="animate-marquee hover:[animation-play-state:paused] items-center">
+    {/* Trust Strip */}
+    <div className="border-t border-slate-200 bg-slate-950 text-white py-3 overflow-x-auto">
+      <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-6 min-w-max">
         {marqueeItems.map((entry: string, idx: number) => (
           <span
-            key={"mq-" + idx}
-            className="inline-flex items-center gap-3 px-6 text-xs font-bold tracking-wider uppercase text-slate-200 whitespace-nowrap"
+            key={"mq-" + String(idx)}
+            className="inline-flex items-center gap-2.5 text-xs font-bold tracking-wider uppercase text-slate-200 whitespace-nowrap"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
             <span>{entry}</span>
@@ -1058,8 +1041,8 @@ __html:
     </div>
   </section>
 
-  {/* Interactive Product Grid */}
-  <section id="trending-drops" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+  {/* Product Grid */}
+  <section id="product-grid" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
       <div>
         <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#059669] mb-1.5">
@@ -1096,14 +1079,14 @@ __html:
         {filteredProducts.map((prod: any, idx: number) => {
           const unitNum = Number(prod.price) || 29;
           const compareNum = (unitNum * 2).toFixed(2);
-          const stockNum = Number(prod.stock) > 0 ? Number(prod.stock) : 7 + ((idx * 3) % 12);
-          const stockPct = Math.max(15, Math.min(90, stockNum * 4));
+          const stockNum = Number(prod.stock) > 0 ? Number(prod.stock) : 7;
+          const stockPct = Math.max(18, Math.min(88, stockNum * 5));
           const hasVideo = Boolean(prod.video && String(prod.video).trim().length > 0);
 
           return (
             <article
-              key={String(prod.id) + "-" + idx}
-              className="group bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:-translate-y-2.5 hover:shadow-2xl hover:border-emerald-400 transition-all duration-500 flex flex-col justify-between overflow-hidden"
+              key={String(prod.id) + "-" + String(idx)}
+              className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all duration-500 flex flex-col justify-between overflow-hidden"
             >
               <div>
                 <div
@@ -1113,11 +1096,11 @@ __html:
                   <img
                     src={prod.image}
                     alt={prod.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover transition-all duration-500 hover:scale-105"
                   />
 
                   <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-                    <span className="px-2.5 py-1 rounded-full bg-[#DC2626] text-white text-[11px] font-extrabold tracking-wide shadow-xs">
+                    <span className="px-2.5 py-1 rounded-full bg-[#DC2626] text-white text-[11px] font-extrabold tracking-wide">
                       SAVE 50%
                     </span>
                     <span className="px-2.5 py-1 rounded-full bg-slate-950/85 text-white text-[11px] font-bold">
@@ -1132,7 +1115,7 @@ __html:
                         e.stopPropagation();
                         openQuickView(prod, true);
                       }}
-                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-slate-950 text-xs font-extrabold shadow-md transition-transform hover:scale-105 cursor-pointer"
+                      className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-slate-950 text-xs font-extrabold shadow-md transition-all duration-300 hover:scale-105 cursor-pointer"
                     >
                       <span>▶ Watch Video Demo</span>
                     </button>
@@ -1143,7 +1126,7 @@ __html:
                         e.stopPropagation();
                         openQuickView(prod, false);
                       }}
-                      className="absolute bottom-3 right-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-slate-950 text-xs font-bold shadow-md cursor-pointer"
+                      className="absolute bottom-3 right-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-slate-950 text-xs font-bold shadow-md transition-all duration-300 hover:scale-105 cursor-pointer"
                     >
                       <span>Quick View</span>
                     </button>
@@ -1153,14 +1136,14 @@ __html:
                 <div className="p-5 sm:p-6 space-y-3">
                   <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
                     <span className="text-[#F59E0B] font-bold">
-                      ★ {Number(prod.rating || 4.9).toFixed(2)} ({Number(prod.reviewsCount || 420)})
+                      ★ {Number(prod.rating || 4.98).toFixed(2)} ({Number(prod.reviewsCount || 420)})
                     </span>
                     <span className="text-[#059669] font-bold">In Stock</span>
                   </div>
 
                   <h3
                     onClick={() => openQuickView(prod, false)}
-                    className="font-extrabold text-lg text-slate-950 leading-snug line-clamp-2 hover:text-[#059669] transition-colors cursor-pointer"
+                    className="font-extrabold text-lg text-slate-950 leading-snug line-clamp-2 hover:text-[#059669] transition-all duration-300 cursor-pointer"
                   >
                     {prod.title}
                   </h3>
@@ -1181,14 +1164,14 @@ __html:
                     </span>
                   </div>
 
-                  {/* Stock Urgency Progress Bar */}
+                  {/* Low Stock Urgency Bar */}
                   <div className="pt-1 space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-bold text-[#DC2626]">
                       <span>🔥 Low Stock: Only {stockNum} left in US Warehouse</span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] to-[#DC2626]"
+                        className="h-full rounded-full bg-[#DC2626]"
                         style={{ width: String(stockPct) + "%" }}
                       />
                     </div>
@@ -1200,7 +1183,7 @@ __html:
                 <button
                   type="button"
                   onClick={() => addProductToCart(prod, "single", true)}
-                  className="py-3 px-4 rounded-xl border border-slate-300 hover:border-slate-950 hover:bg-slate-50 text-slate-900 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                  className="py-3 px-4 rounded-xl border border-slate-300 hover:border-slate-950 hover:bg-slate-50 text-slate-900 font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer"
                 >
                   Add to Cart
                 </button>
@@ -1208,10 +1191,9 @@ __html:
                 <button
                   type="button"
                   onClick={() => handleBuyNowDirect(prod, "single")}
-                  className="relative overflow-hidden py-3 px-4 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
+                  className="py-3 px-4 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all duration-300 hover:scale-105 cursor-pointer"
                 >
-                  <span className="relative z-10">Buy Now — 50% OFF</span>
-                  <span className="pointer-events-none absolute inset-0 w-1/2 bg-white/30 animate-shimmerSweep" />
+                  Buy Now — 50% OFF
                 </button>
               </div>
             </article>
@@ -1221,13 +1203,13 @@ __html:
     )}
   </section>
 
-  {/* Live Auto-Generating & Auto-Cycling Customer Reviews */}
-  <section className="bg-white border-y border-slate-200/80 py-14 sm:py-20">
+  {/* Live Auto-Generating Customer Reviews */}
+  <section className="bg-white border-y border-slate-200 py-14 sm:py-20">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-[#059669] mb-2">
-            <span className="w-2 h-2 rounded-full bg-[#059669] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#059669] animate-ping" />
             <span>LIVE VERIFIED BUYER FEED</span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950">
@@ -1238,7 +1220,7 @@ __html:
         <button
           type="button"
           onClick={() => setReviewFormOpen(!reviewFormOpen)}
-          className="px-5 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer self-start sm:self-auto"
+          className="px-5 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-all duration-300 cursor-pointer self-start sm:self-auto"
         >
           {reviewFormOpen ? "Close Review Form" : "Write a Review"}
         </button>
@@ -1247,10 +1229,10 @@ __html:
       {reviewFormOpen && (
         <form
           onSubmit={handleAddReview}
-          className="mb-10 rounded-3xl bg-slate-50 border border-slate-200 p-6 space-y-4 animate-fadeSlideUp"
+          className="mb-10 rounded-3xl bg-slate-50 border border-slate-200 p-6 space-y-4 transition-all duration-500"
         >
           <div className="font-extrabold text-base text-slate-950">
-            Share Your Experience with Nexora Global
+            Write a Review for Nexora Global
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
@@ -1261,7 +1243,7 @@ __html:
                 type="text"
                 value={revAuthor}
                 onChange={(e) => setRevAuthor(e.target.value)}
-                placeholder="e.g. Jordan M. • Chicago, IL"
+                placeholder="Jordan M. • Chicago, IL"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900"
               />
             </div>
@@ -1275,7 +1257,7 @@ __html:
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900"
               >
                 {products.map((p: any, i: number) => (
-                  <option key={"rev-opt-" + i} value={p.title}>
+                  <option key={"rev-opt-" + String(i)} value={p.title}>
                     {p.title}
                   </option>
                 ))}
@@ -1305,7 +1287,7 @@ __html:
               required
               value={revComment}
               onChange={(e) => setRevComment(e.target.value)}
-              placeholder="How did the item perform and how fast did shipping arrive?"
+              placeholder="Share how your order arrived and how the product performs..."
               className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-900"
             />
           </div>
@@ -1321,7 +1303,7 @@ __html:
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer"
             >
-              Publish Review
+              Post Review
             </button>
           </div>
         </form>
@@ -1331,11 +1313,11 @@ __html:
         {reviews.map((rev: any) => (
           <div
             key={rev.id}
-            className="rounded-2xl bg-[#F8FAFC] border border-slate-200/90 p-5 flex flex-col justify-between gap-4 animate-fadeSlideUp"
+            className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-5 flex flex-col justify-between gap-4 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[#F59E0B] font-bold text-sm tracking-tight">
+                <span className="text-[#F59E0B] font-bold text-sm">
                   {"★".repeat(Number(rev.rating) || 5)}
                 </span>
                 <span className="text-xs font-semibold text-slate-500">{rev.timeAgo}</span>
@@ -1343,7 +1325,7 @@ __html:
               <p className="text-sm text-slate-700 leading-relaxed">&quot;{rev.comment}&quot;</p>
             </div>
 
-            <div className="pt-3 border-t border-slate-200/80">
+            <div className="pt-3 border-t border-slate-200">
               <div className="text-xs font-extrabold text-slate-950">{rev.author}</div>
               <div className="text-[11px] font-medium text-[#059669] truncate mt-0.5">
                 Verified: {rev.product}
@@ -1355,7 +1337,7 @@ __html:
     </div>
   </section>
 
-  {/* Professional Flagship Footer */}
+  {/* Flagship Footer */}
   <footer className="bg-slate-950 text-slate-300 pt-14 pb-24 sm:pb-12 border-t border-slate-800">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-800">
@@ -1369,14 +1351,14 @@ __html:
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            OFFICIAL FLAGSHIP STORE delivering Trending Viral Drops at 50% OFF EXCLUSIVE FLASH
-            SALE pricing with full tracking and buyer protection.
+            OFFICIAL FLAGSHIP STORE offering Trending Viral Drops at 50% OFF EXCLUSIVE FLASH
+            SALE pricing with tracked shipping and customer support.
           </p>
         </div>
 
         <div className="space-y-2.5">
           <div className="text-xs font-extrabold uppercase tracking-wider text-white">
-            Global Delivery Partners &amp; Dispatch
+            Shipping &amp; Delivery
           </div>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             Priority Tracked Delivery via USPS, UPS, FedEx &amp; DHL Express (5–9 Business Days
@@ -1386,7 +1368,7 @@ __html:
 
         <div className="space-y-2.5">
           <div className="text-xs font-extrabold uppercase tracking-wider text-white">
-            Official Customer Support
+            Contact &amp; Support
           </div>
           <p className="text-xs sm:text-sm text-slate-300">
             Email:{" "}
@@ -1398,13 +1380,13 @@ __html:
             </a>
           </p>
           <p className="text-xs text-slate-400">
-            Available alongside 24/7 Live AI Concierge on every page.
+            24/7 Live AI Concierge available on every page.
           </p>
         </div>
 
         <div className="space-y-2.5">
           <div className="text-xs font-extrabold uppercase tracking-wider text-white">
-            Policies &amp; Order Tools
+            Policies &amp; Support
           </div>
           <div className="flex flex-col items-start gap-2 text-xs sm:text-sm">
             <button
@@ -1453,9 +1435,9 @@ __html:
     </div>
   </footer>
 
-  {/* Bottom-Left Live Purchase Pop-Up Toast */}
+  {/* Bottom-Left Floating Live Purchase Pop-Up Toast */}
   {toastVisible && activeToast && (
-    <div className="fixed bottom-4 left-4 z-30 max-w-xs sm:max-w-sm bg-white border border-slate-200 rounded-2xl shadow-xl p-3.5 flex items-center gap-3 animate-fadeSlideUp">
+    <div className="fixed bottom-4 left-4 z-30 max-w-xs sm:max-w-sm bg-white border border-slate-200 rounded-2xl shadow-xl p-3.5 flex items-center gap-3 transition-all duration-500">
       <span className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center justify-center font-black text-sm shrink-0">
         ✓
       </span>
@@ -1464,7 +1446,7 @@ __html:
           {activeToast.buyer}
         </div>
         <div className="text-xs text-slate-600 truncate">
-          Purchased {activeToast.item}
+          Ordered {activeToast.item}
         </div>
         <div className="text-[11px] font-semibold text-[#059669] mt-0.5">
           {activeToast.ago} • Verified Order
@@ -1473,10 +1455,10 @@ __html:
     </div>
   )}
 
-  {/* Quick-View Modal with Video Preview & Bundle Tier Selector */}
+  {/* Video & Gallery Quick-View Modal */}
   {quickViewProduct && (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-4xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8 animate-fadeSlideUp">
+    <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-4xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-[#DC2626] text-white text-xs font-extrabold">
@@ -1494,7 +1476,7 @@ __html:
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
-          {/* Left Media Column */}
+          {/* Media Column */}
           <div className="space-y-3">
             <div className="aspect-square rounded-2xl bg-slate-100 overflow-hidden border border-slate-200">
               {showVideoInModal && quickViewProduct.video ? (
@@ -1525,7 +1507,7 @@ __html:
               {(quickViewProduct.images || [quickViewProduct.image]).map(
                 (imgUrl: string, mIdx: number) => (
                   <button
-                    key={"thumb-" + mIdx}
+                    key={"thumb-" + String(mIdx)}
                     type="button"
                     onClick={() => {
                       setShowVideoInModal(false);
@@ -1564,7 +1546,7 @@ __html:
             </div>
           </div>
 
-          {/* Right Details & Bundle Column */}
+          {/* Bundle Selector & Details Column */}
           <div className="flex flex-col justify-between space-y-5">
             <div className="space-y-4">
               <h3 className="text-xl sm:text-2xl font-black text-slate-950 leading-snug">
@@ -1599,9 +1581,9 @@ __html:
                         type="button"
                         onClick={() => setBundleTier(tier.key)}
                         className={
-                          "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-bold transition-all cursor-pointer " +
+                          "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-bold transition-all duration-300 cursor-pointer " +
                           (selected
-                            ? "border-[#059669] bg-emerald-50/70 text-slate-950"
+                            ? "border-[#059669] bg-emerald-50 text-slate-950"
                             : "border-slate-200 bg-white text-slate-700 hover:border-slate-300")
                         }
                       >
@@ -1615,7 +1597,7 @@ __html:
                 </div>
               </div>
 
-              {/* Detail Tabs */}
+              {/* Tabbed Details */}
               <div>
                 <div className="flex items-center gap-2 border-b border-slate-200 pb-2 mb-3">
                   {[
@@ -1649,10 +1631,11 @@ __html:
                   <div className="text-xs sm:text-sm text-slate-600 space-y-1.5 leading-relaxed">
                     <p>
                       • Priority Tracked Delivery via USPS, UPS, FedEx &amp; DHL Express (5–9
-                      Business Days).
+                      Business Days to USA, UK, Canada, Australia, UAE &amp; Select EU
+                      Countries).
                     </p>
-                    <p>• Cancel within 12 hours of placing your order.</p>
-                    <p>• Return / Refund eligibility within 7 days of delivery.</p>
+                    <p>• 12-hour cancellation eligibility after order submission.</p>
+                    <p>• 7-day return / refund eligibility after delivery.</p>
                   </div>
                 )}
 
@@ -1681,7 +1664,7 @@ __html:
                   addProductToCart(quickViewProduct, bundleTier, true);
                   setQuickViewProduct(null);
                 }}
-                className="py-3.5 px-4 rounded-xl border border-slate-300 hover:border-slate-950 text-slate-900 font-bold text-sm cursor-pointer"
+                className="py-3.5 px-4 rounded-xl border border-slate-300 hover:border-slate-950 text-slate-900 font-bold text-sm transition-all duration-300 cursor-pointer"
               >
                 Add Bundle to Cart
               </button>
@@ -1693,10 +1676,9 @@ __html:
                   setQuickViewProduct(null);
                   handleBuyNowDirect(target, tier);
                 }}
-                className="relative overflow-hidden py-3.5 px-4 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md cursor-pointer"
+                className="py-3.5 px-4 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition-all duration-300 hover:scale-105 cursor-pointer"
               >
-                <span className="relative z-10">Buy Now — 50% OFF</span>
-                <span className="pointer-events-none absolute inset-0 w-1/2 bg-white/30 animate-shimmerSweep" />
+                Buy Now — 50% OFF
               </button>
             </div>
           </div>
@@ -1707,7 +1689,7 @@ __html:
 
   {/* Cart Drawer */}
   {cartOpen && (
-    <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex justify-end">
+    <div className="fixed inset-0 z-50 bg-slate-950/60 flex justify-end">
       <div className="bg-white w-full max-w-md h-full flex flex-col justify-between shadow-2xl border-l border-slate-200">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div className="font-extrabold text-lg text-slate-950">
@@ -1787,10 +1769,9 @@ __html:
                 setCartOpen(false);
                 beginCheckout(cart);
               }}
-              className="relative overflow-hidden w-full py-3.5 px-5 rounded-2xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg cursor-pointer"
+              className="w-full py-3.5 px-5 rounded-2xl bg-[#059669] hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
             >
-              <span className="relative z-10">Proceed to Checkout →</span>
-              <span className="pointer-events-none absolute inset-0 w-1/2 bg-white/30 animate-shimmerSweep" />
+              Proceed to Checkout →
             </button>
           </div>
         )}
@@ -1798,15 +1779,16 @@ __html:
     </div>
   )}
 
-  {/* Checkout Modal with Country Restriction & Order Submission */}
+  {/* Checkout Modal with Supported Country Restriction */}
   {checkoutOpen && (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden my-8 animate-fadeSlideUp">
+    <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h3 className="font-extrabold text-lg text-slate-950">Express Flagship Checkout</h3>
             <p className="text-xs text-slate-500">
-              Total Due: <strong className="text-slate-950">${computeCheckoutTotal().toFixed(2)}</strong>
+              Total Due:{" "}
+              <strong className="text-slate-950">${computeCheckoutTotal().toFixed(2)}</strong>
             </p>
           </div>
           <button
@@ -1895,7 +1877,7 @@ __html:
             type="submit"
             disabled={!isCountrySupported || checkoutSubmitting}
             className={
-              "w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm transition-all " +
+              "w-full py-3.5 px-5 rounded-2xl font-extrabold text-sm transition-all duration-300 " +
               (!isCountrySupported || checkoutSubmitting
                 ? "bg-slate-300 text-slate-500 cursor-not-allowed"
                 : "bg-[#059669] hover:bg-emerald-700 text-white shadow-lg cursor-pointer")
@@ -1912,8 +1894,8 @@ __html:
 
   {/* Track Order & Account Portal Modal */}
   {orderPortalOpen && (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8 animate-fadeSlideUp">
+    <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button
@@ -1984,7 +1966,9 @@ __html:
           {ordersList.length > 0 && (
             <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
               {ordersList.map((ord: any, oIdx: number) => {
-                const oid = String(ord.orderId || ord.id || ord.OrderId || ("ORD-" + (oIdx + 1)));
+                const oid = String(
+                  ord.orderId || ord.id || ord.OrderId || ("ORD-" + String(oIdx + 1))
+                );
                 const priceRaw = ord.price || ord["Selling Price"] || ord.totalPrice || "0.00";
                 const ageHrs = getOrderAgeHours(ord);
                 const canCancel12h = ageHrs <= 12;
@@ -1992,7 +1976,7 @@ __html:
 
                 return (
                   <div
-                    key={oid + "-" + oIdx}
+                    key={oid + "-" + String(oIdx)}
                     className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1">
@@ -2044,10 +2028,10 @@ __html:
     </div>
   )}
 
-  {/* Clickable Policy Modals */}
+  {/* Policy & Support Modal */}
   {policyModal && (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8 animate-fadeSlideUp">
+    <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-white rounded-3xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
           <h3 className="font-extrabold text-lg text-slate-950">
             {policyModal === "shipping" && "Shipping & Delivery"}
@@ -2073,8 +2057,8 @@ __html:
                 Days to USA, UK, Canada, Australia, UAE &amp; Select EU Countries)
               </p>
               <p>
-                Supported destinations: United States, Canada, United Kingdom, Australia,
-                Germany, France, Netherlands, Sweden, Switzerland, and United Arab Emirates.
+                Supported countries: United States, Canada, United Kingdom, Australia, Germany,
+                France, Netherlands, Sweden, Switzerland, and United Arab Emirates.
               </p>
               <p>
                 Official Customer Support Email:{" "}
@@ -2084,7 +2068,7 @@ __html:
                 >
                   {SUPPORT_EMAIL}
                 </a>{" "}
-                — also accessible anytime via our 24/7 Live AI Concierge.
+                — also available alongside our 24/7 Live AI Concierge.
               </p>
             </>
           )}
@@ -2093,11 +2077,11 @@ __html:
             <>
               <p className="font-bold text-slate-950">12-Hour Instant Cancellation Window</p>
               <p>
-                Orders can be cancelled within 12 hours of placement using the{" "}
-                <strong>Cancel Order (12h)</strong> action inside Track Order / Account.
+                Orders placed within the past 12 hours can be cancelled via{" "}
+                <strong>Cancel Order (12h)</strong> inside Track Order / Account.
               </p>
               <p>
-                Need help with a recent order? Contact{" "}
+                For direct assistance, email{" "}
                 <a
                   href={"mailto:" + SUPPORT_EMAIL}
                   className="text-[#059669] underline font-bold"
@@ -2113,11 +2097,11 @@ __html:
             <>
               <p className="font-bold text-slate-950">7-Day Return &amp; Refund Window</p>
               <p>
-                Eligible items can be submitted for return or refund within 7 days of delivery via
-                the <strong>Return / Refund (7d)</strong> option in your order lookup.
+                Orders older than 12 hours and within 7 days can request a return or refund
+                using <strong>Return / Refund (7d)</strong> in the order lookup portal.
               </p>
               <p>
-                Questions on eligibility? Write to{" "}
+                For support, reach out to{" "}
                 <a
                   href={"mailto:" + SUPPORT_EMAIL}
                   className="text-[#059669] underline font-bold"
@@ -2131,20 +2115,20 @@ __html:
 
           {policyModal === "privacy" && (
             <>
-              <p className="font-bold text-slate-950">Privacy &amp; Data Protection</p>
+              <p className="font-bold text-slate-950">Privacy &amp; Security</p>
               <p>
-                We collect only the order details needed to fulfill shipments, provide tracking
-                updates, and support customer care inquiries.
+                Customer contact and shipping information is used strictly for order processing,
+                delivery tracking, and customer support.
               </p>
               <p>
-                Privacy requests can be sent directly to{" "}
+                Contact{" "}
                 <a
                   href={"mailto:" + SUPPORT_EMAIL}
                   className="text-[#059669] underline font-bold"
                 >
                   {SUPPORT_EMAIL}
-                </a>
-                .
+                </a>{" "}
+                with any privacy inquiries.
               </p>
             </>
           )}
@@ -2156,7 +2140,7 @@ __html:
   {/* 24/7 Floating Live AI Concierge Chat Widget */}
   <div className="fixed bottom-4 right-4 z-40">
     {chatOpen ? (
-      <div className="w-80 sm:w-96 bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col animate-fadeSlideUp">
+      <div className="w-80 sm:w-96 bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
         <div className="px-4 py-3.5 bg-slate-950 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#059669] animate-pulse" />
@@ -2174,7 +2158,7 @@ __html:
         <div className="h-72 overflow-y-auto p-4 space-y-3 bg-slate-50">
           {chatLog.map((m: any, idx: number) => (
             <div
-              key={"chat-" + idx}
+              key={"chat-" + String(idx)}
               className={
                 "flex " + (m.from === "user" ? "justify-end" : "justify-start")
               }
@@ -2193,7 +2177,10 @@ __html:
           ))}
         </div>
 
-        <form onSubmit={handleSendConcierge} className="p-3 bg-white border-t border-slate-200 flex gap-2">
+        <form
+          onSubmit={handleSendConcierge}
+          className="p-3 bg-white border-t border-slate-200 flex gap-2"
+        >
           <input
             type="text"
             value={chatDraft}
@@ -2214,9 +2201,9 @@ __html:
       <button
         type="button"
         onClick={() => setChatOpen(true)}
-        className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-xl border border-slate-800 cursor-pointer"
+        className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold shadow-xl border border-slate-800 transition-all duration-300 hover:scale-105 cursor-pointer"
       >
-        <span className="w-2.5 h-2.5 rounded-full bg-[#059669] animate-pulse" />
+        <span className="w-2.5 h-2.5 rounded-full bg-[#059669] animate-ping" />
         <span>24/7 Live AI Concierge</span>
       </button>
     )}
