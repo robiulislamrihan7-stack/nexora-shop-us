@@ -263,7 +263,8 @@ const [galleryIndex, setGalleryIndex] = useState(0);
 const [modalTab, setModalTab] = useState<
 "overview" | "protection" | "reviews"
 
-> ("overview");
+const [quickTab, setQuickTab] = useState<string>("overview");
+
 > const [liveShoppers, setLiveShoppers] = useState(18);
 
 const [checkoutOpen, setCheckoutOpen] = useState(false);
