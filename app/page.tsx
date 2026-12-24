@@ -1,12 +1,15 @@
-Write a complete, standalone, zero-error Next.js 16 App Router client component for `app/page.tsx` using TypeScript (`TSX`) and Tailwind CSS for "NEXORA GLOBAL" (`nexora-shop-us.vercel.app`)—featuring high-converting viral YouTube Shorts flagship brand animations (floating product showcase, button light-sweep shimmer, pulsing live badges, smooth hover micro-interactions, and studio-white high-contrast luxury UI).
+Write a complete, standalone, zero-error Next.js 16 App Router client component (`app/page.tsx`) using TypeScript (`TSX`) and Tailwind CSS for "NEXORA GLOBAL" (`nexora-shop-us.vercel.app`)—featuring high-converting viral YouTube Shorts flagship brand animations (floating product showcase, button light-sweep shimmer, pulsing live badges, smooth hover micro-interactions, and studio-white high-contrast luxury UI).
 
 CRITICAL TYPESCRIPT & NEXT.JS 16 MODULE RULES (MANDATORY — ZERO ERRORS):
-1. Line 1 MUST be `"use client";` (with semicolon) followed immediately on Line 2 by `import React, { useState, useEffect } from "react";` and a valid `export default function NexoraFlagshipStore()` component so TypeScript ALWAYS recognizes `app/page.tsx` as a valid ES module with zero TS2306 or TS2349 errors.
+1. Start the file with these EXACT first 3 lines (with semicolons and proper module export) so TypeScript NEVER throws TS2306 or TS2349:
+   "use client";
+   import React, { useState, useEffect } from "react";
+   export default function NexoraFlagshipStore() {
 2. NEVER use template literals (`...`), `${...}` interpolation, OR multi-line single-quoted strings ANYWHERE in the file! Always concatenate strings using `+` (e.g., `String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0")`).
 3. For custom CSS keyframes (`floatSlow` and `shimmerSweep`), NEVER use `<style>{' ... '}</style>`! Always use a single-line double-quoted string inside `dangerouslySetInnerHTML`:
    `<style dangerouslySetInnerHTML={{ __html: "@keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } } @keyframes shimmerSweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } } .animate-floatSlow { animation: floatSlow 4s ease-in-out infinite; } .animate-shimmerSweep { animation: shimmerSweep 2.5s infinite; }" }} />`
 4. Do NOT use the word "VIP" anywhere in the UI text—use high-trust brand terms: "OFFICIAL FLAGSHIP STORE", "50% OFF EXCLUSIVE FLASH SALE", "Account", "Track Order", "24/7 Live AI Concierge", and "Trending Viral Drops".
-5. NEVER call `new Date()`, `Date.now()`, or `Math.random()` directly inside JSX or during initial render (hardcode `© 2026 NEXORA GLOBAL`, initialize `nowMs` state to `0`, and update timers/timestamps/social-proof popups ONLY inside `useEffect` or button `onClick` handlers).
+5. NEVER call `new Date()`, `Date.now()`, or `Math.random()` directly inside JSX or during initial render (hardcode `© 2026 NEXORA GLOBAL`, initialize `nowMs` state to `0`, and update timers/timestamps ONLY inside `useEffect` or button `onClick` handlers).
 
 EXACT API ENDPOINTS & GUMROAD URL (Define using `+` concatenation):
 const SCRIPT_HOST = "https://script.google.com/macros/s/";
