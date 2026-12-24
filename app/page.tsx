@@ -570,20 +570,11 @@ const leadProduct = products.length > 0 ? products[0] : null;
 const latestOrder = trackedOrders.length > 0 ? trackedOrders[0] : null;
 const currentToast = TOAST_POOL[toastIdx % TOAST_POOL.length];
 
-return (
+    <div className="min-h-screen bg-white text-slate-900">
+      <div className="bg-slate-950 px-4 py-2 text-center text-xs font-bold tracking-wide text-white">
+        <span>⚡ 50% OFF EXCLUSIVE FLASH SALE • FREE INSURED TRACKED SHIPPING • {formatTimer(nowMs)}</span>
+      </div>
 
-
-
-
-
-{"FLASH TIMER " + formatTimer(nowMs)}
-
-|
-⚡ 50% OFF EXCLUSIVE FLASH SALE • FREE INSURED TRACKED SHIPPING
-
-
-
-```
   <header className="sticky top-9 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200 shadow-sm">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
       <button
