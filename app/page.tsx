@@ -1455,8 +1455,7 @@ return (
             })}
           </div>
         )}
-      </div>
-    </div>
+        </div>
   )}
 
   {policyModalTitle && (
@@ -1476,6 +1475,10 @@ return (
   )}
 </div>
 
+      )}
+    </div>
+  );
+}
 
-);
+
 }
