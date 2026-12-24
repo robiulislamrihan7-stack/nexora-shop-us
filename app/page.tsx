@@ -522,10 +522,11 @@ const checkoutTotal = calcCheckoutTotal();
 return (
 
 
-{"⚡ 50% OFF EXCLUSIVE FLASH DROP • FREE TRACKED SHIPPING • ENDS IN " + formatCountdown(secondsLeft)}
+    <div className="min-h-screen bg-white text-slate-900">
+      <div className="bg-[#09090B] px-4 py-2 text-center text-xs font-bold text-white">
+        <span>{"⚡ 50% OFF EXCLUSIVE FLASH DROP • FREE TRACKED SHIPPING • ENDS IN " + formatCountdown(secondsLeft)}</span>
+      </div>
 
-
-```
   <header className="sticky top-0 z-40 bg-[#09090B]/90 backdrop-blur-xl border-b border-white/10 text-white">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <div className="flex items-center gap-2.5 shrink-0">
