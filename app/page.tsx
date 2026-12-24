@@ -32,64 +32,14 @@ const SUPPORTED_COUNTRIES = [
 "United Arab Emirates",
 ];
 
-interface ProductItem {
-id: string;
-title: string;
-price: number;
-image: string;
-images: string[];
-buyLink: string;
-description: string;
-video: string;
-}
-
-interface CartEntry {
-product: ProductItem;
-quantity: number;
-}
-
-interface OrderRecord {
-id: string;
-product: string;
-price: string;
-date: string;
-status: string;
-tracking: string;
-name: string;
-email: string;
-phone: string;
-country: string;
-address: string;
-}
-
-interface UserAccount {
-name: string;
-email: string;
-password?: string;
-}
-
-interface ChatTurn {
-role: "user" | "ai";
-text: string;
-}
-
-interface ReviewEntry {
-id: string;
-author: string;
-region: string;
-headline: string;
-comment: string;
-rating: number;
-}
-
-const INITIAL_REVIEWS: ReviewEntry[] = [
+const CUSTOMER_REVIEWS = [
 {
 id: "rev-1",
 author: "Marcus T.",
 region: "Seattle, WA",
-headline: "Instant setup and super crisp finish",
+headline: "Instant setup and crisp finish",
 comment:
-"Saw it in a viral clip, ordered during the 50% OFF EXCLUSIVE FLASH SALE, and received tracked shipping fast.",
+"Ordered during the 50% OFF EXCLUSIVE FLASH SALE and got tracked delivery right on time.",
 rating: 5,
 },
 {
@@ -98,52 +48,52 @@ author: "Chloe B.",
 region: "London, UK",
 headline: "Clean build quality right out of the box",
 comment:
-"Everything arrived neatly packed and worked immediately without any fuss.",
+"Looks great on the counter and works smoothly every single day.",
 rating: 5,
 },
 {
 id: "rev-3",
 author: "Liam O.",
 region: "Toronto, CA",
-headline: "Great value on a trending daily gadget",
+headline: "Solid viral gadget at half price",
 comment:
-"Half price compared to typical retail listings and the video demo matched what showed up.",
+"Matched the video demo closely and arrived neatly packaged.",
 rating: 5,
 },
 {
 id: "rev-4",
 author: "Hannah W.",
 region: "Sydney, AU",
-headline: "Smooth tracking and helpful concierge",
+headline: "Smooth tracking and helpful support",
 comment:
-"Checked shipping details with the 24/7 Live AI Concierge and delivery landed right on schedule.",
+"Quick answers from the 24/7 Live AI Concierge and reliable shipping.",
 rating: 5,
 },
 {
 id: "rev-5",
 author: "Ethan K.",
 region: "Denver, CO",
-headline: "Daily desk upgrade that actually sticks",
+headline: "Everyday desk upgrade that sticks",
 comment:
-"Compact, responsive, and easy to use every morning before work.",
+"Compact, responsive, and easy to use with zero setup friction.",
 rating: 5,
 },
 {
 id: "rev-6",
 author: "Sophia R.",
 region: "Miami, FL",
-headline: "Looks sharp and feels sturdy",
+headline: "Sharp look and sturdy feel",
 comment:
-"Ordered two during the flash sale—one for home and one as a gift.",
+"Grabbed two during the flash sale for home and travel.",
 rating: 5,
 },
 {
 id: "rev-7",
 author: "Noah G.",
 region: "Chicago, IL",
-headline: "Zero clutter and dependable performance",
+headline: "Dependable daily performance",
 comment:
-"Quick checkout and clear order tracking from dispatch to doorstep.",
+"Clear tracking from dispatch to arrival and very good value.",
 rating: 5,
 },
 {
@@ -152,34 +102,34 @@ author: "Amelia P.",
 region: "Manchester, UK",
 headline: "Just like the demo video",
 comment:
-"No surprises—clean presentation and easy everyday operation.",
+"Clean presentation and simple controls right away.",
 rating: 5,
 },
 {
 id: "rev-9",
 author: "Lucas V.",
 region: "Vancouver, CA",
-headline: "Fast turnaround and solid construction",
+headline: "Fast turnaround and nice build",
 comment:
-"Very happy with the 50% OFF flash pricing and insured tracked delivery.",
+"Very happy with the 50% OFF pricing and tracked shipping.",
 rating: 5,
 },
 {
 id: "rev-10",
 author: "Isabella C.",
 region: "Dallas, TX",
-headline: "Handy smart upgrade for travel and home",
+headline: "Handy smart upgrade for daily routines",
 comment:
-"Fits easily in a bag and stays ready whenever I need it.",
+"Easy to pack and dependable whenever I need it.",
 rating: 5,
 },
 {
 id: "rev-11",
 author: "Mason D.",
 region: "Phoenix, AZ",
-headline: "Straightforward ordering and clear policy",
+headline: "Clear policies and easy checkout",
 comment:
-"Appreciated having clear 12-hour cancel and 7-day return protections.",
+"Straightforward order flow with 12-hour cancel and 7-day return options.",
 rating: 5,
 },
 {
@@ -188,87 +138,43 @@ author: "Zoe H.",
 region: "Melbourne, AU",
 headline: "Impressed with the overall polish",
 comment:
-"Smart design, fair flash price, and responsive support.",
+"Smart design, great flash price, and responsive assistance.",
 rating: 5,
 },
 ];
 
 const RECENT_PURCHASES = [
-{
-buyer: "Caleb W.",
-city: "Boston, MA",
-ago: "2 mins ago",
-},
-{
-buyer: "Nora L.",
-city: "Dublin, IE",
-ago: "5 mins ago",
-},
-{
-buyer: "Owen S.",
-city: "Calgary, CA",
-ago: "8 mins ago",
-},
-{
-buyer: "Maya J.",
-city: "Atlanta, GA",
-ago: "12 mins ago",
-},
-{
-buyer: "Julian F.",
-city: "Brisbane, AU",
-ago: "15 mins ago",
-},
-{
-buyer: "Aria N.",
-city: "Portland, OR",
-ago: "19 mins ago",
-},
-{
-buyer: "Leo B.",
-city: "Bristol, UK",
-ago: "23 mins ago",
-},
-{
-buyer: "Layla H.",
-city: "San Jose, CA",
-ago: "27 mins ago",
-},
-{
-buyer: "Gabriel M.",
-city: "Auckland, NZ",
-ago: "31 mins ago",
-},
-{
-buyer: "Hazel R.",
-city: "Nashville, TN",
-ago: "36 mins ago",
-},
+{ buyer: "Caleb W.", city: "Boston, MA", ago: "2 mins ago" },
+{ buyer: "Nora L.", city: "Dublin, IE", ago: "5 mins ago" },
+{ buyer: "Owen S.", city: "Calgary, CA", ago: "8 mins ago" },
+{ buyer: "Maya J.", city: "Atlanta, GA", ago: "12 mins ago" },
+{ buyer: "Julian F.", city: "Brisbane, AU", ago: "15 mins ago" },
+{ buyer: "Aria N.", city: "Portland, OR", ago: "19 mins ago" },
+{ buyer: "Leo B.", city: "Bristol, UK", ago: "23 mins ago" },
+{ buyer: "Layla H.", city: "San Jose, CA", ago: "27 mins ago" },
+{ buyer: "Gabriel M.", city: "Auckland, NZ", ago: "31 mins ago" },
+{ buyer: "Hazel R.", city: "Nashville, TN", ago: "36 mins ago" },
 ];
 
 const [nowMs, setNowMs] = useState(0);
 const [countdownSeconds, setCountdownSeconds] = useState(
-11 * 3600 + 46 * 60 + 24
+11 * 3600 + 42 * 60 + 18
 );
 
-const [products, setProducts] = useState<ProductItem[]>([]);
+const [products, setProducts] = useState<any[]>([]);
 const [loadingProducts, setLoadingProducts] = useState(true);
 const [searchQuery, setSearchQuery] = useState("");
 
-const [cart, setCart] = useState<CartEntry[]>([]);
+const [cart, setCart] = useState<any[]>([]);
 const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
 
-const [quickViewItem, setQuickViewItem] = useState<ProductItem null |>(null);
+const [quickViewProduct, setQuickViewProduct] = useState(null);
 const [galleryIndex, setGalleryIndex] = useState(0);
-const [modalTab, setModalTab] = useState<
-"overview" | "protection" | "reviews"
-
-const [quickTab, setQuickTab] = useState<string>("overview");
-
-> const [liveShoppers, setLiveShoppers] = useState(18);
+const [modalTab, setModalTab] = useState("overview");
+const [liveShoppers, setLiveShoppers] = useState(19);
 
 const [checkoutOpen, setCheckoutOpen] = useState(false);
-const [checkoutBag, setCheckoutBag] = useState<CartEntry[]>([]);
+const [checkoutBag, setCheckoutBag] = useState<any[]>([]);
 const [fullName, setFullName] = useState("");
 const [emailInput, setEmailInput] = useState("");
 const [phoneInput, setPhoneInput] = useState("");
@@ -282,31 +188,25 @@ const [trackEmailInput, setTrackEmailInput] = useState("");
 const [trackingLoading, setTrackingLoading] = useState(false);
 const [trackingError, setTrackingError] = useState("");
 const [trackingSearched, setTrackingSearched] = useState(false);
-const [trackedOrders, setTrackedOrders] = useState<OrderRecord[]>([]);
+const [trackedOrders, setTrackedOrders] = useState<any[]>([]);
 
 const [accountOpen, setAccountOpen] = useState(false);
-const [authTab, setAuthTab] = useState<"login" | "signup">("login");
+const [authTab, setAuthTab] = useState("login");
 const [accountNameInput, setAccountNameInput] = useState("");
 const [accountEmailInput, setAccountEmailInput] = useState("");
 const [accountPasswordInput, setAccountPasswordInput] = useState("");
 const [accountError, setAccountError] = useState("");
-const [activeUser, setActiveUser] = useState<UserAccount null |>(null);
-const [savedOrders, setSavedOrders] = useState<OrderRecord[]>([]);
+const [activeUser, setActiveUser] = useState(null);
+const [savedOrders, setSavedOrders] = useState<any[]>([]);
 
-const [orderActionModal, setOrderActionModal] = useState<{
-actionType: "cancel" | "return";
-order: OrderRecord;
-} | null>(null);
+const [orderActionModal, setOrderActionModal] = useState(null);
 const [reasonInput, setReasonInput] = useState("");
 const [actionSubmitting, setActionSubmitting] = useState(false);
 const [actionStatusMsg, setActionStatusMsg] = useState("");
 
-const [policyModal, setPolicyModal] = useState<
-"shipping" | "cancel" | "return" | "privacy" | null
+const [policyModal, setPolicyModal] = useState("");
 
-> (null);
-
-const [reviewsList, setReviewsList] = useState<ReviewEntry[]>(INITIAL_REVIEWS);
+const [reviewsList, setReviewsList] = useState<any[]>(CUSTOMER_REVIEWS);
 const [reviewOffset, setReviewOffset] = useState(0);
 const [reviewFormOpen, setReviewFormOpen] = useState(false);
 const [newReviewerName, setNewReviewerName] = useState("");
@@ -324,16 +224,16 @@ useState(false);
 const [conciergeOpen, setConciergeOpen] = useState(false);
 const [conciergePrompt, setConciergePrompt] = useState("");
 const [conciergeSending, setConciergeSending] = useState(false);
-const [chatHistory, setChatHistory] = useState<ChatTurn[]>([
+const [chatHistory, setChatHistory] = useState<any[]>([
 {
 role: "ai",
-text: "Welcome to NEXORA GLOBAL! Ask our 24/7 Live AI Concierge about Trending Viral Drops, 5–9 day tracked shipping, or order support.",
+text: "Welcome to NEXORA GLOBAL! Ask our 24/7 Live AI Concierge anything about Trending Viral Drops, 5–9 day tracked shipping, or order support.",
 },
 ]);
 
 const [toastBanner, setToastBanner] = useState("");
 
-function formatTimer(totalSec: number): string {
+function formatTimer(totalSec: number) {
 const safe = Math.max(0, totalSec);
 const hours = Math.floor(safe / 3600);
 const minutes = Math.floor((safe % 3600) / 60);
@@ -347,31 +247,30 @@ String(seconds).padStart(2, "0")
 );
 }
 
-function buildGallery(primaryImg: string, csv?: string): string[] {
+function buildGallery(primaryImg: any, csv: any) {
 const out: string[] = [];
-if (primaryImg && primaryImg.trim()) {
+if (typeof primaryImg === "string" && primaryImg.trim()) {
 out.push(primaryImg.trim());
 }
-if (csv && typeof csv === "string") {
-const splitList = csv
+if (typeof csv === "string" && csv.trim()) {
+const parts = csv
 .split(",")
 .map((s) => s.trim())
 .filter((s) => s.length > 0 && !out.includes(s));
-out.push(...splitList);
+out.push(...parts);
 }
 return out.length > 0 ? out : [""];
 }
 
-function normalizeOrderRow(
-o: Record<string, unknown>,
-index: number
-): OrderRecord {
+function normalizeOrderRow(o: any, index: number) {
 const rawPrice =
-o["price"] !== undefined &&
-o["price"] !== null &&
-String(o["price"]).trim() !== ""
-? o["price"]
-: o["Selling Price"] !== undefined &&
+o &&
+o.price !== undefined &&
+o.price !== null &&
+String(o.price).trim() !== ""
+? o.price
+: o &&
+o["Selling Price"] !== undefined &&
 o["Selling Price"] !== null &&
 String(o["Selling Price"]).trim() !== ""
 ? o["Selling Price"]
@@ -379,22 +278,23 @@ String(o["Selling Price"]).trim() !== ""
 const cleanPrice = String(rawPrice).replace(/[^0-9.]/g, "") || "0.00";
 return {
 id: String(
-o["orderId"] || o["Order ID"] || o["id"] || "NX-" + String(100000 + index)
+(o && (o.orderId || o["Order ID"] || o.id)) ||
+"NX-" + String(100000 + index)
 ).trim(),
 product: String(
-o["product"] || o["Product Name"] || "NEXORA Viral Gadget"
+(o && (o.product || o["Product Name"])) || "NEXORA Viral Gadget"
 ).trim(),
 price: cleanPrice,
-date: String(o["orderDate"] || o["Date"] || "").trim(),
-status: String(o["status"] || o["Status"] || "Pending").trim(),
+date: String((o && (o.orderDate || o.Date)) || "").trim(),
+status: String((o && (o.status || o.Status)) || "Pending").trim(),
 tracking: String(
-o["tracking"] || o["Tracking Number"] || "Pending"
+(o && (o.tracking || o["Tracking Number"])) || "Pending"
 ).trim(),
-name: String(o["name"] || "").trim(),
-email: String(o["email"] || "").trim(),
-phone: String(o["phone"] || "").trim(),
-country: String(o["country"] || "United States").trim(),
-address: String(o["address"] || "").trim(),
+name: String((o && o.name) || "").trim(),
+email: String((o && o.email) || "").trim(),
+phone: String((o && o.phone) || "").trim(),
+country: String((o && o.country) || "United States").trim(),
+address: String((o && o.address) || "").trim(),
 };
 }
 
@@ -409,30 +309,26 @@ return () => window.clearInterval(id);
 
 useEffect(() => {
 try {
-const savedUser = window.localStorage.getItem("nexora_shorts_user");
+const savedUser = window.localStorage.getItem("nexora_flagship_user");
 if (savedUser) {
-const parsed = JSON.parse(savedUser) as UserAccount;
+const parsed = JSON.parse(savedUser);
 setActiveUser(parsed);
 setFullName(parsed.name || "");
 setEmailInput(parsed.email || "");
 setTrackEmailInput(parsed.email || "");
 }
-const savedOrd = window.localStorage.getItem("nexora_shorts_orders");
+const savedOrd = window.localStorage.getItem("nexora_flagship_orders");
 if (savedOrd) {
 const parsedOrd = JSON.parse(savedOrd);
 if (Array.isArray(parsedOrd)) {
-setSavedOrders(
-parsedOrd.map((row, idx) =>
-normalizeOrderRow(row as Record<string, unknown>, idx)
-)
-);
+setSavedOrders(parsedOrd.map((row, idx) => normalizeOrderRow(row, idx)));
 }
 }
-const savedCart = window.localStorage.getItem("nexora_shorts_cart");
+const savedCart = window.localStorage.getItem("nexora_flagship_cart");
 if (savedCart) {
 const parsedCart = JSON.parse(savedCart);
 if (Array.isArray(parsedCart)) {
-setCart(parsedCart as CartEntry[]);
+setCart(parsedCart);
 }
 }
 } catch {
@@ -442,7 +338,7 @@ setCart(parsedCart as CartEntry[]);
 
 useEffect(() => {
 try {
-window.localStorage.setItem("nexora_shorts_cart", JSON.stringify(cart));
+window.localStorage.setItem("nexora_flagship_cart", JSON.stringify(cart));
 } catch {
 // Safe fallback
 }
@@ -462,41 +358,33 @@ const list = Array.isArray(data)
 : [];
 
 ```
-    const mapped: ProductItem[] = list
-      .filter(
-        (row: Record<string, unknown>) =>
-          row && (row["title"] || row["Image"])
-      )
-      .map((row: Record<string, unknown>, idx: number) => {
+    const mapped = list
+      .filter((row: any) => row && (row.title || row.Image))
+      .map((row: any, idx: number) => {
         const pNum = Number(
-          String(row["price"] || "0").replace(/[^0-9.]/g, "")
+          String(row.price || "0").replace(/[^0-9.]/g, "")
         );
         const mainImg =
-          typeof row["Image"] === "string" ? row["Image"].trim() : "";
-        const gallery = buildGallery(
-          mainImg,
-          typeof row["Images"] === "string" ? row["Images"] : ""
-        );
+          typeof row.Image === "string" ? row.Image.trim() : "";
+        const gallery = buildGallery(mainImg, row.Images);
         return {
-          id: "shorts-drop-" + String(idx),
+          id: "viral-drop-" + String(idx),
           title:
-            typeof row["title"] === "string" && row["title"].trim()
-              ? row["title"].trim()
+            typeof row.title === "string" && row.title.trim()
+              ? row.title.trim()
               : "NEXORA Viral Gadget " + String(idx + 1),
           price: Number.isFinite(pNum) && pNum > 0 ? pNum : 39.99,
           image: gallery[0] || mainImg,
           images: gallery,
           buyLink:
-            typeof row["buy_link"] === "string" && row["buy_link"].trim()
-              ? row["buy_link"].trim()
+            typeof row.buy_link === "string" && row.buy_link.trim()
+              ? row.buy_link.trim()
               : GUMROAD_CHECKOUT_URL,
           description:
-            typeof row["description"] === "string" &&
-            row["description"].trim()
-              ? row["description"].trim()
+            typeof row.description === "string" && row.description.trim()
+              ? row.description.trim()
               : "Engineered for viral-grade simplicity, crisp studio presentation, and reliable everyday performance.",
-          video:
-            typeof row["Video"] === "string" ? row["Video"].trim() : "",
+          video: typeof row.Video === "string" ? row.Video.trim() : "",
         };
       });
 
@@ -565,24 +453,28 @@ const filteredProducts = products.filter((item) => {
 const q = searchQuery.trim().toLowerCase();
 if (!q) return true;
 return (
-item.title.toLowerCase().includes(q) ||
-item.description.toLowerCase().includes(q)
+String(item.title || "")
+.toLowerCase()
+.includes(q) ||
+String(item.description || "")
+.toLowerCase()
+.includes(q)
 );
 });
 
 const featuredDrop = products.length > 0 ? products[0] : null;
-const cartCount = cart.reduce((acc, c) => acc + c.quantity, 0);
+const cartCount = cart.reduce((acc, c) => acc + (c.quantity || 1), 0);
 const cartSubtotal = cart.reduce(
-(acc, c) => acc + c.product.price * c.quantity,
+(acc, c) => acc + Number(c.product.price || 0) * Number(c.quantity || 1),
 0
 );
 const checkoutTotal = checkoutBag.reduce(
-(acc, c) => acc + c.product.price * c.quantity,
+(acc, c) => acc + Number(c.product.price || 0) * Number(c.quantity || 1),
 0
 );
 const isCountrySupported = SUPPORTED_COUNTRIES.includes(countryChoice);
 
-const visibleReviews: ReviewEntry[] = [];
+const visibleReviews: any[] = [];
 if (reviewsList.length > 0) {
 const countToShow = Math.min(3, reviewsList.length);
 for (let i = 0; i < countToShow; i++) {
@@ -593,20 +485,26 @@ visibleReviews.push(reviewsList[(reviewOffset + i) % reviewsList.length]);
 const accountOrders =
 activeUser && activeUser.email
 ? savedOrders.filter(
-(o) => o.email.toLowerCase() === activeUser.email.toLowerCase()
+(o) =>
+String(o.email || "").toLowerCase() ===
+String(activeUser.email || "").toLowerCase()
 ).length > 0
 ? savedOrders.filter(
-(o) => o.email.toLowerCase() === activeUser.email.toLowerCase()
+(o) =>
+String(o.email || "").toLowerCase() ===
+String(activeUser.email || "").toLowerCase()
 )
 : savedOrders
 : savedOrders;
 
-function addItemToCart(prod: ProductItem) {
+function addItemToCart(prod: any) {
 setCart((prev) => {
 const existing = prev.find((e) => e.product.id === prod.id);
 if (existing) {
 return prev.map((e) =>
-e.product.id === prod.id ? { ...e, quantity: e.quantity + 1 } : e
+e.product.id === prod.id
+? { ...e, quantity: (e.quantity || 1) + 1 }
+: e
 );
 }
 return prev.concat([{ product: prod, quantity: 1 }]);
@@ -620,21 +518,21 @@ setCart((prev) =>
 prev
 .map((e) =>
 e.product.id === prodId
-? { ...e, quantity: Math.max(0, e.quantity + delta) }
+? { ...e, quantity: Math.max(0, (e.quantity || 1) + delta) }
 : e
 )
 .filter((e) => e.quantity > 0)
 );
 }
 
-function openQuickView(prod: ProductItem, showVideoFirst?: boolean) {
-setQuickViewItem(prod);
+function openQuickView(prod: any, showVideoFirst: boolean) {
+setQuickViewProduct(prod);
 setGalleryIndex(showVideoFirst && prod.video ? -1 : 0);
 setModalTab("overview");
-setLiveShoppers(18);
+setLiveShoppers(19);
 }
 
-function startDirectBuy(prod: ProductItem) {
+function startDirectBuy(prod: any) {
 setCheckoutBag([{ product: prod, quantity: 1 }]);
 setCheckoutError("");
 setCheckoutOpen(true);
@@ -671,7 +569,9 @@ setSubmittingCheckout(true);
 const orderId = "NX-" + Math.floor(100000 + Math.random() * 900000);
 const orderDate = new Date().toISOString();
 const productNames = checkoutBag
-  .map((i) => i.product.title + " (x" + String(i.quantity) + ")")
+  .map(
+    (i) => i.product.title + " (x" + String(i.quantity || 1) + ")"
+  )
   .join(", ");
 const totalPrice = checkoutTotal.toFixed(2);
 
@@ -699,20 +599,16 @@ try {
 }
 
 try {
-  const existingRaw = window.localStorage.getItem("nexora_shorts_orders");
+  const existingRaw = window.localStorage.getItem("nexora_flagship_orders");
   const existingArr = existingRaw ? JSON.parse(existingRaw) : [];
   const updatedArr = [payload].concat(
     Array.isArray(existingArr) ? existingArr : []
   );
   window.localStorage.setItem(
-    "nexora_shorts_orders",
+    "nexora_flagship_orders",
     JSON.stringify(updatedArr)
   );
-  setSavedOrders(
-    updatedArr.map((r, i) =>
-      normalizeOrderRow(r as Record<string, unknown>, i)
-    )
-  );
+  setSavedOrders(updatedArr.map((r, i) => normalizeOrderRow(r, i)));
   setCart([]);
 } catch {
   // Ignore storage error
@@ -753,13 +649,11 @@ const rows = Array.isArray(data)
 : data && (data.orderId || data["Order ID"])
 ? [data]
 : [];
-setTrackedOrders(
-rows.map((r, i) => normalizeOrderRow(r as Record<string, unknown>, i))
-);
+setTrackedOrders(rows.map((r, i) => normalizeOrderRow(r, i)));
 setTrackingSearched(true);
 } catch {
 const localFound = savedOrders.filter(
-(o) => o.email.toLowerCase() === qEmail.toLowerCase()
+(o) => String(o.email || "").toLowerCase() === qEmail.toLowerCase()
 );
 setTrackedOrders(localFound);
 setTrackingSearched(true);
@@ -786,13 +680,13 @@ return;
 
 ```
 try {
-  const rawUsers = window.localStorage.getItem("nexora_shorts_users");
+  const rawUsers = window.localStorage.getItem("nexora_flagship_users");
   const users = rawUsers ? JSON.parse(rawUsers) : [];
-  const list = Array.isArray(users) ? (users as UserAccount[]) : [];
+  const list = Array.isArray(users) ? users : [];
 
   if (authTab === "signup") {
     const exists = list.find(
-      (u) => String(u.email || "").toLowerCase() === cleanEmail
+      (u: any) => String(u.email || "").toLowerCase() === cleanEmail
     );
     if (exists) {
       setAccountError(
@@ -800,17 +694,17 @@ try {
       );
       return;
     }
-    const created: UserAccount = {
+    const created = {
       name: accountNameInput.trim(),
       email: cleanEmail,
       password: cleanPass,
     };
     window.localStorage.setItem(
-      "nexora_shorts_users",
+      "nexora_flagship_users",
       JSON.stringify(list.concat([created]))
     );
     window.localStorage.setItem(
-      "nexora_shorts_user",
+      "nexora_flagship_user",
       JSON.stringify(created)
     );
     setActiveUser(created);
@@ -821,7 +715,7 @@ try {
     setToastBanner("Signed in as " + created.name + ".");
   } else {
     const match = list.find(
-      (u) =>
+      (u: any) =>
         String(u.email || "").toLowerCase() === cleanEmail &&
         u.password === cleanPass
     );
@@ -830,7 +724,7 @@ try {
       return;
     }
     window.localStorage.setItem(
-      "nexora_shorts_user",
+      "nexora_flagship_user",
       JSON.stringify(match)
     );
     setActiveUser(match);
@@ -850,7 +744,7 @@ try {
 
 function handleSignOut() {
 try {
-window.localStorage.removeItem("nexora_shorts_user");
+window.localStorage.removeItem("nexora_flagship_user");
 } catch {
 // Ignore
 }
@@ -868,7 +762,8 @@ setActionSubmitting(true);
 setActionStatusMsg("");
 
 ```
-const { actionType, order } = orderActionModal;
+const actionType = orderActionModal.actionType;
+const order = orderActionModal.order;
 const url = actionType === "cancel" ? CANCEL_API_URL : RETURN_API_URL;
 const payload =
   actionType === "cancel"
@@ -910,7 +805,7 @@ try {
     );
     try {
       window.localStorage.setItem(
-        "nexora_shorts_orders",
+        "nexora_flagship_orders",
         JSON.stringify(updated)
       );
     } catch {
@@ -951,7 +846,7 @@ return;
 }
 
 ```
-const entry: ReviewEntry = {
+const entry = {
   id: "rev-" + String(Date.now()),
   author: newReviewerName.trim(),
   region: newReviewerCity.trim() || "Verified Buyer",
@@ -974,8 +869,9 @@ setToastBanner("Review added.");
 
 }
 
-async function sendConciergeMessage(preset?: string) {
-const text = (preset !== undefined ? preset : conciergePrompt).trim();
+async function sendConciergeMessage(preset: any) {
+const rawVal = typeof preset === "string" ? preset : conciergePrompt;
+const text = rawVal.trim();
 if (!text || conciergeSending) return;
 
 ```
@@ -1019,45 +915,44 @@ try {
 }
 
 const currentPurchase = RECENT_PURCHASES[purchaseToastIdx];
-const quickViewMedia = quickViewItem
-? quickViewItem.images[galleryIndex] || quickViewItem.image
+const quickViewMedia = quickViewProduct
+? (quickViewProduct.images && quickViewProduct.images[galleryIndex]) ||
+quickViewProduct.image
 : "";
 
-const policyDocs: Record<
-"shipping" | "cancel" | "return" | "privacy",
-{ badge: string; title: string; paragraphs: string[] }
+const policyDocs: any = {
+shipping: {
+badge: "5–9 Day Tracked Shipping",
+title: "Shipping & Delivery Policy",
+paragraphs: [
+"NEXORA GLOBAL ships to supported countries including United States, Canada, United Kingdom, Australia, Germany, France, Netherlands, Sweden, Switzerland, and United Arab Emirates.",
+"Every shipment includes insured tracking and typical 5–9 day transit.",
+],
+},
+cancel: {
+badge: "12-Hour Instant Cancel",
+title: "12-Hour Order Cancellation Policy",
+paragraphs: [
+"Orders within 12 hours of placement can be cancelled directly inside My Orders using Cancel Order (12h).",
+],
+},
+return: {
+badge: "7-Day Hassle-Free Return",
+title: "7-Day Return & Refund Policy",
+paragraphs: [
+"Orders between 12 hours and 7 days old (and not already cancelled or requested for return) qualify for Return / Refund (7d) in My Orders.",
+],
+},
+privacy: {
+badge: "Privacy & Security",
+title: "Privacy Policy",
+paragraphs: [
+"We protect order and account details and store account, cart, and order history in your browser localStorage for fast self-service.",
+],
+},
+};
 
-> = {
-> shipping: {
-> badge: "5–9 Day Tracked Shipping",
-> title: "Shipping & Delivery Policy",
-> paragraphs: [
-> "NEXORA GLOBAL ships to supported countries including United States, Canada, United Kingdom, Australia, Germany, France, Netherlands, Sweden, Switzerland, and United Arab Emirates.",
-> "Every shipment includes insured tracking and typical 5–9 day transit.",
-> ],
-> },
-> cancel: {
-> badge: "12-Hour Instant Cancel",
-> title: "12-Hour Order Cancellation Policy",
-> paragraphs: [
-> "Orders within 12 hours of placement can be cancelled directly inside My Orders using Cancel Order (12h).",
-> ],
-> },
-> return: {
-> badge: "7-Day Hassle-Free Return",
-> title: "7-Day Return & Refund Policy",
-> paragraphs: [
-> "Orders between 12 hours and 7 days old (and not already cancelled or requested for return) qualify for Return / Refund (7d) in My Orders.",
-> ],
-> },
-> privacy: {
-> badge: "Privacy & Security",
-> title: "Privacy Policy",
-> paragraphs: [
-> "We protect order and account details and store account, cart, and order history in your browser localStorage for fast self-service.",
-> ],
-> },
-> };
+const activePolicy = policyModal ? policyDocs[policyModal] : null;
 
 return (
 
@@ -1276,10 +1171,10 @@ return (
                     </h2>
                     <div className="flex items-baseline gap-2 shrink-0">
                       <span className="text-xl font-extrabold text-[#059669]">
-                        {"$" + featuredDrop.price.toFixed(2)}
+                        {"$" + Number(featuredDrop.price).toFixed(2)}
                       </span>
                       <span className="text-xs text-slate-400 line-through">
-                        {"$" + (featuredDrop.price * 2).toFixed(2)}
+                        {"$" + (Number(featuredDrop.price) * 2).toFixed(2)}
                       </span>
                     </div>
                   </div>
@@ -1410,10 +1305,10 @@ return (
                   </h3>
                   <div className="flex items-baseline gap-2 pt-0.5">
                     <span className="text-xl font-extrabold text-[#0F172A]">
-                      {"$" + prod.price.toFixed(2)}
+                      {"$" + Number(prod.price).toFixed(2)}
                     </span>
                     <span className="text-sm text-slate-400 line-through">
-                      {"$" + (prod.price * 2).toFixed(2)}
+                      {"$" + (Number(prod.price) * 2).toFixed(2)}
                     </span>
                   </div>
                 </div>
@@ -1459,10 +1354,10 @@ return (
         <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <div className="text-xs font-extrabold tracking-wider text-[#059669] uppercase">
-              Live Customer Reviews
+              Auto-Cycling Customer Reviews
             </div>
             <h2 className="mt-1 text-3xl font-extrabold text-[#0F172A]">
-              Verified Global Buyer Feedback
+              Verified Buyer Feedback
             </h2>
           </div>
 
@@ -1478,7 +1373,7 @@ return (
         {reviewFormOpen && (
           <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
             <h3 className="text-base font-extrabold text-[#0F172A]">
-              Share Your Review
+              Write a Review
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <input
@@ -1516,7 +1411,7 @@ return (
             />
             <textarea
               rows={3}
-              placeholder="Your experience *"
+              placeholder="Your review *"
               value={newReviewerComment}
               onChange={(e) => setNewReviewerComment(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 text-sm text-[#0F172A]"
@@ -1544,7 +1439,8 @@ return (
             >
               <div className="space-y-2">
                 <div className="text-sm text-amber-500">
-                  {"★".repeat(rev.rating) + "☆".repeat(5 - rev.rating)}
+                  {"★".repeat(rev.rating || 5) +
+                    "☆".repeat(Math.max(0, 5 - (rev.rating || 5)))}
                 </div>
                 <h3 className="text-base font-bold text-[#0F172A]">
                   {rev.headline}
@@ -1616,12 +1512,12 @@ return (
     </div>
   </footer>
 
-  {quickViewItem && (
+  {quickViewProduct && (
     <div className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
       <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-2xl transition-all duration-300">
         <button
           type="button"
-          onClick={() => setQuickViewItem(null)}
+          onClick={() => setQuickViewProduct(null)}
           aria-label="Close Quick View"
           className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-[#F8FAFC] text-slate-700 hover:bg-slate-100 cursor-pointer"
         >
@@ -1631,9 +1527,9 @@ return (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="space-y-3">
             <div className="aspect-square w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-950">
-              {quickViewItem.video && galleryIndex === -1 ? (
+              {quickViewProduct.video && galleryIndex === -1 ? (
                 <video
-                  src={quickViewItem.video}
+                  src={quickViewProduct.video}
                   controls
                   autoPlay
                   muted
@@ -1644,14 +1540,14 @@ return (
               ) : (
                 <img
                   src={quickViewMedia}
-                  alt={quickViewItem.title}
+                  alt={quickViewProduct.title}
                   className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                 />
               )}
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {quickViewItem.video && (
+              {quickViewProduct.video && (
                 <button
                   type="button"
                   onClick={() => setGalleryIndex(-1)}
@@ -1665,25 +1561,27 @@ return (
                   ▶ Video
                 </button>
               )}
-              {quickViewItem.images.map((gImg, idx) => (
-                <button
-                  key={gImg + "-" + String(idx)}
-                  type="button"
-                  onClick={() => setGalleryIndex(idx)}
-                  className={
-                    "h-14 w-14 overflow-hidden rounded-xl border transition-all duration-300 cursor-pointer " +
-                    (galleryIndex === idx
-                      ? "border-[#059669] scale-105"
-                      : "border-slate-200 opacity-75 hover:opacity-100")
-                  }
-                >
-                  <img
-                    src={gImg}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                </button>
-              ))}
+              {(quickViewProduct.images || []).map(
+                (gImg: string, idx: number) => (
+                  <button
+                    key={gImg + "-" + String(idx)}
+                    type="button"
+                    onClick={() => setGalleryIndex(idx)}
+                    className={
+                      "h-14 w-14 overflow-hidden rounded-xl border transition-all duration-300 cursor-pointer " +
+                      (galleryIndex === idx
+                        ? "border-[#059669] scale-105"
+                        : "border-slate-200 opacity-75 hover:opacity-100")
+                    }
+                  >
+                    <img
+                      src={gImg}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                )
+              )}
             </div>
           </div>
 
@@ -1701,15 +1599,15 @@ return (
               </div>
 
               <h3 className="text-2xl font-extrabold text-[#0F172A]">
-                {quickViewItem.title}
+                {quickViewProduct.title}
               </h3>
 
               <div className="flex items-baseline gap-2.5">
                 <span className="text-3xl font-extrabold text-[#059669]">
-                  {"$" + quickViewItem.price.toFixed(2)}
+                  {"$" + Number(quickViewProduct.price).toFixed(2)}
                 </span>
                 <span className="text-base text-slate-400 line-through">
-                  {"$" + (quickViewItem.price * 2).toFixed(2)}
+                  {"$" + (Number(quickViewProduct.price) * 2).toFixed(2)}
                 </span>
                 <span className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-bold text-[#DC2626]">
                   50% OFF EXCLUSIVE FLASH SALE
@@ -1756,7 +1654,9 @@ return (
               </div>
 
               <div className="min-h-[115px] pt-1 text-sm text-slate-600 leading-relaxed">
-                {modalTab === "overview" && <p>{quickViewItem.description}</p>}
+                {modalTab === "overview" && (
+                  <p>{quickViewProduct.description}</p>
+                )}
                 {modalTab === "protection" && (
                   <ul className="list-disc space-y-1.5 pl-4">
                     <li>5–9 Day Insured Tracked Shipping</li>
@@ -1782,15 +1682,15 @@ return (
               <button
                 type="button"
                 onClick={() => {
-                  const chosen = quickViewItem;
-                  setQuickViewItem(null);
+                  const chosen = quickViewProduct;
+                  setQuickViewProduct(null);
                   startDirectBuy(chosen);
                 }}
                 className="relative overflow-hidden w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
               >
                 <span className="relative z-10">
                   {"Buy Now — 50% OFF ($" +
-                    quickViewItem.price.toFixed(2) +
+                    Number(quickViewProduct.price).toFixed(2) +
                     ")"}
                 </span>
                 <span className="animate-shimmerSweep pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
@@ -1798,8 +1698,8 @@ return (
               <button
                 type="button"
                 onClick={() => {
-                  const chosen = quickViewItem;
-                  setQuickViewItem(null);
+                  const chosen = quickViewProduct;
+                  setQuickViewProduct(null);
                   addItemToCart(chosen);
                 }}
                 className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 text-sm font-bold text-slate-800 hover:bg-slate-100 transition-all duration-300 cursor-pointer"
@@ -1855,7 +1755,7 @@ return (
                       {entry.product.title}
                     </div>
                     <div className="text-xs font-extrabold text-[#059669]">
-                      {"$" + entry.product.price.toFixed(2)}
+                      {"$" + Number(entry.product.price).toFixed(2)}
                     </div>
                   </div>
                   <div className="mt-2 flex items-center gap-2">
@@ -1936,7 +1836,8 @@ return (
             <span className="truncate pr-2">
               {checkoutBag
                 .map(
-                  (i) => i.product.title + " (x" + String(i.quantity) + ")"
+                  (i) =>
+                    i.product.title + " (x" + String(i.quantity || 1) + ")"
                 )
                 .join(", ")}
             </span>
@@ -2355,28 +2256,30 @@ return (
     </div>
   )}
 
-  {policyModal && (
+  {activePolicy && (
     <div className="fixed inset-0 z-[85] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
       <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-2xl">
         <button
           type="button"
-          onClick={() => setPolicyModal(null)}
+          onClick={() => setPolicyModal("")}
           className="absolute top-4 right-4 text-slate-500 hover:text-slate-900 cursor-pointer"
         >
           ✕
         </button>
         <div>
           <div className="text-[11px] font-extrabold tracking-wider text-[#059669] uppercase">
-            {policyDocs[policyModal].badge}
+            {activePolicy.badge}
           </div>
           <h3 className="mt-0.5 text-xl font-extrabold text-[#0F172A]">
-            {policyDocs[policyModal].title}
+            {activePolicy.title}
           </h3>
         </div>
         <div className="space-y-3 text-sm text-slate-600 leading-relaxed">
-          {policyDocs[policyModal].paragraphs.map((line, i) => (
-            <p key={i}>{line}</p>
-          ))}
+          {(activePolicy.paragraphs || []).map(
+            (line: string, i: number) => (
+              <p key={i}>{line}</p>
+            )
+          )}
         </div>
       </div>
     </div>
@@ -2442,11 +2345,12 @@ return (
         </div>
 
         <div className="flex-1 overflow-y-auto bg-[#F8FAFC] p-3.5 space-y-2.5 text-xs">
-          {chatHistory.map((turn, i) => (
+          {chatHistory.map((turn: any, i: number) => (
             <div
               key={i}
               className={
-                "flex " + (turn.role === "user" ? "justify-end" : "justify-start")
+                "flex " +
+                (turn.role === "user" ? "justify-end" : "justify-start")
               }
             >
               <div
@@ -2490,14 +2394,14 @@ return (
             value={conciergePrompt}
             onChange={(e) => setConciergePrompt(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") sendConciergeMessage();
+              if (e.key === "Enter") sendConciergeMessage(conciergePrompt);
             }}
             className="flex-1 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#059669] focus:bg-white focus:outline-none"
           />
           <button
             type="button"
             disabled={conciergeSending}
-            onClick={() => sendConciergeMessage()}
+            onClick={() => sendConciergeMessage(conciergePrompt)}
             className="rounded-xl bg-[#059669] px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
           >
             Send
