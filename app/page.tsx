@@ -21,7 +21,7 @@ export default function NexoraFlagshipStore() {
   const SUPPORTED_COUNTRIES = ["United States", "Canada", "United Kingdom", "Australia", "Germany", "France"];
   // Add only genuine reviews from real buyers: { name, rating, text }
   const REAL_REVIEWS: any[] = [];
-  const BUNDLES = ["1x Single", "2x Duo — Extra 10% OFF", "3x Pack — Extra 15% OFF"];
+  const BUNDLES = ["1x Single — 50% OFF", "2x Duo Pack — Extra 10% OFF", "3x Pack — Extra 15% OFF"];
   const POLICIES: any = {
     "Shipping & Delivery": "We ship tracked to the USA, Canada, UK, Australia, Germany and France. Delivery takes 8–14 business days depending on the country. Customs can add time.",
     "12-Hour Cancel Policy": "Request cancellation from My Orders within 12 hours of ordering. Our team confirms each request.",
@@ -50,6 +50,7 @@ export default function NexoraFlagshipStore() {
   const [reviews, setReviews] = useState([] as any[]);
   const [writing, setWriting] = useState(false);
   const [slide, setSlide] = useState(0);
+  const [glide, setGlide] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [chatText, setChatText] = useState("");
   const [sending, setSending] = useState(false);
@@ -119,6 +120,7 @@ export default function NexoraFlagshipStore() {
     }, 0);
     const clock = setInterval(() => setNowMs(Date.now()), 1000);
     const rotate = setInterval(() => setSlide((s) => s + 1), 6000);
+    const drift = setInterval(() => setGlide((g) => !g), 4000);
     fetch(PRODUCT_API_URL)
       .then((r) => r.json())
       .then((d) => {
@@ -131,6 +133,7 @@ export default function NexoraFlagshipStore() {
       clearTimeout(first);
       clearInterval(clock);
       clearInterval(rotate);
+      clearInterval(drift);
     };
   }, []);
 
@@ -255,7 +258,7 @@ export default function NexoraFlagshipStore() {
   const picture = (src: string, alt: string, cls: string) => (src ? <img src={src} alt={alt} referrerPolicy="no-referrer" loading="lazy" className={cls} /> : <div className={cls + " bg-slate-100"} />);
   const priceTag = (p: any) => (
     <p className="flex items-baseline gap-2">
-      <span className="text-xl font-bold text-slate-900">{money(num(p.price))}</span>
+      <span className="text-3xl font-bold text-slate-900">{money(num(p.price))}</span>
       <s className="text-sm text-slate-400">{"$" + (num(p.price) * 2).toFixed(2)}</s>
     </p>
   );
@@ -303,11 +306,11 @@ export default function NexoraFlagshipStore() {
   return (
     <main className="min-h-screen bg-white text-slate-900">
       <div className="bg-slate-950 px-3 py-2 text-center text-xs text-white">
-        <span>{secondsLeft === 0 ? "This flash sale has ended" : "⚡ 50% OFF FLASH SALE • FREE TRACKED SHIPPING • ENDS IN " + formatCountdown(secondsLeft)}</span>
+        <span>{secondsLeft === 0 ? "This flash sale has ended" : "⚡ 50% OFF EXCLUSIVE FLASH SALE • FREE INSURED TRACKED SHIPPING • ENDS IN " + formatCountdown(secondsLeft)}</span>
       </div>
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-6 py-4">
-          <span className="font-black tracking-widest">◆ <span className="hidden sm:inline">NEXORA GLOBAL</span></span>
+        <div className="mx-auto flex max-w-[1536px] flex-wrap items-center gap-3 px-6 py-4">
+          <span className="font-black tracking-widest">◆ <span className="hidden sm:inline">NEXORA GLOBAL</span><span className="hidden text-[10px] font-medium tracking-normal text-slate-500 sm:block">Official Flagship Store</span></span>
           <input aria-label="Search products" placeholder="Search products" value={query} onChange={(e) => setQuery(e.target.value)} className="order-last w-full rounded-full bg-slate-100 px-5 py-2.5 text-sm outline-none md:order-none md:mx-auto md:max-w-sm" />
           <nav className="ml-auto flex items-center gap-4 text-sm font-semibold">
             <button type="button" onClick={() => openPanel("track")}>Track Order</button>
@@ -319,51 +322,60 @@ export default function NexoraFlagshipStore() {
 
       {trackedOrders.length > 0 && (
         <button type="button" onClick={() => openPanel("track")} className="block w-full bg-emerald-50 px-4 py-2 text-center text-xs font-semibold text-emerald-800">
-          {"📦 Order #" + trackedOrders[0].id + " • " + trackedOrders[0].status + " • Track Live >"}
+          {"📦 Order #" + trackedOrders[0].id + " • " + trackedOrders[0].status + " • Track Package >"}
         </button>
       )}
 
-      <section className="bg-slate-50/70 py-16">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 md:grid-cols-2">
+      <section className="bg-gradient-to-b from-slate-50 to-white py-16 md:py-24">
+        <div className="mx-auto grid max-w-[1536px] items-center gap-12 px-6 md:grid-cols-2">
           <div>
-            <p className="mb-5 text-xs font-semibold tracking-[0.25em] text-slate-500">OFFICIAL FLAGSHIP STORE</p>
-            <h1 className="text-4xl font-bold leading-tight tracking-tight md:text-6xl">Smart Tech Designed for Effortless Living.</h1>
-            <p className="my-8 max-w-md text-lg text-slate-500">Everyday essentials with 50% OFF Flagship Pricing &amp; 8–14 business day tracked delivery.</p>
-            <a href="#shop" className={primary + " inline-block"}>Shop Flash Deals</a>
+            <p className="mb-5 flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-slate-500"><span className="h-2 w-2 animate-ping rounded-full bg-[#059669] motion-reduce:animate-none" />OFFICIAL FLAGSHIP STORE</p>
+            <h1 className="text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl xl:text-8xl">Smart Tech Designed for Effortless Living.</h1>
+            <p className="my-8 max-w-xl text-xl text-slate-500 md:text-2xl">Everyday essentials with 50% OFF Flagship Pricing &amp; 8–14 business day tracked delivery.</p>
+            <a href="#shop" className={primary + " inline-block !px-10 !py-5 !text-lg duration-300 hover:scale-105 hover:shadow-xl hover:shadow-emerald-600/25"}>Claim 50% OFF Flash Drops</a>
           </div>
-          <div className="rounded-3xl bg-white p-4 shadow-xl">
+          <div className="group rounded-3xl border border-slate-200/80 bg-white p-4 shadow-2xl transition-all duration-700 hover:-translate-y-3 hover:scale-[1.03] hover:border-emerald-400 motion-reduce:transform-none">
             <div className="aspect-square overflow-hidden rounded-2xl bg-slate-50">
-              {hero && hero.Video ? <video src={hero.Video} poster={images(hero)[0]} autoPlay muted loop playsInline className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" /> : hero ? picture(images(hero)[0], hero.title, "h-full w-full object-cover transition-transform duration-700 hover:scale-105") : <div className={"h-full w-full bg-slate-100 " + (loading ? "animate-pulse" : "")} />}
+              {hero && hero.Video ? <video src={hero.Video} poster={images(hero)[0]} autoPlay muted loop playsInline className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" /> : hero ? picture(images(hero)[0], hero.title, "h-full w-full object-cover transition-transform duration-700 group-hover:scale-110") : <div className={"h-full w-full bg-slate-100 " + (loading ? "animate-pulse" : "")} />}
             </div>
             {hero && <button type="button" onClick={() => details(hero)} className="mt-4 w-full text-center font-semibold">{hero.title + " →"}</button>}
           </div>
         </div>
       </section>
 
-      <section id="shop" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
+      <div className="border-y border-slate-100 bg-white py-6">
+        <div className="mx-auto grid max-w-[1536px] grid-cols-2 gap-6 px-6 text-center text-sm font-semibold md:grid-cols-4">
+          {["🏷️ 50% OFF Direct Flagship Price", "📦 8–14 Day Insured Tracked Delivery", "⏱️ 12-Hour Instant Cancellation", "🛡️ 7-Day Money-Back Guarantee"].map((t) => <p key={t}>{t}</p>)}
+        </div>
+      </div>
+
+      <section id="shop" className="mx-auto max-w-[1536px] scroll-mt-24 px-6 py-16">
         {loadError && <p>Products could not load. Refresh to try again.</p>}
         {!loading && !loadError && !shown.length && <p>No products match your search.</p>}
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {loading && [1, 2, 3].map((n) => <div key={n} className="h-96 animate-pulse rounded-3xl bg-slate-100" />)}
+        <div className="grid gap-10 md:grid-cols-2 xl:grid-cols-3">
+          {loading && [1, 2, 3].map((n) => <div key={n} className="h-[32rem] animate-pulse rounded-3xl bg-slate-100" />)}
           {shown.map((p, i) => (
-            <article key={p.title + i} className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
+            <article key={p.title + i} className="group flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 transition-all duration-500 hover:-translate-y-3 hover:border-emerald-400 hover:shadow-2xl motion-reduce:transform-none">
               <div className="relative aspect-square overflow-hidden rounded-2xl bg-slate-50">
-                {picture(images(p)[0], p.title, "h-full w-full object-cover")}
+                {picture(images(p)[0], p.title, "h-full w-full object-cover transition-all duration-700 ease-out group-hover:rotate-1 group-hover:scale-110 motion-reduce:transform-none")}
                 <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#DC2626]">50% OFF</span>
+                {p.Video && <button type="button" onClick={() => details(p)} className="absolute right-3 top-3 rounded-full bg-slate-950/80 px-3 py-1 text-xs font-bold text-white">▶ Video</button>}
               </div>
-              <h3 className="my-4 line-clamp-2 font-bold text-slate-900">{p.title}</h3>
+              <h3 className="my-5 line-clamp-2 text-2xl font-bold text-slate-900">{p.title}</h3>
+              {num(p.rating) > 0 && <p className="mb-2 text-sm text-[#F59E0B]">{num(p.rating).toFixed(1) + " ★"}</p>}
               <div className="mt-auto">{priceTag(p)}</div>
+              <p className="mt-2 text-xs text-[#059669]">● In Stock • Ships in 24–48h</p>
               <div className="mt-4 grid grid-cols-2 gap-3">
-                <button type="button" onClick={() => details(p)} className={plain}>Details</button>
-                <button type="button" onClick={() => buy(p, 1)} className={primary}>Buy Now</button>
+                <button type="button" onClick={() => details(p)} className={plain + " !py-4 !text-base"}>Details</button>
+                <button type="button" onClick={() => buy(p, 1)} className={primary + " !py-4 !text-base duration-300 hover:scale-[1.03]"}>Buy Now</button>
               </div>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-16 text-center">
-        <h2 className="text-2xl font-bold">Customer Reviews</h2>
+      <section className="mx-auto max-w-[1536px] px-6 py-16 text-center">
+        <h2 className="text-4xl font-bold">Customer Reviews</h2>
         {!reviews.length && <p className="mt-3 text-slate-500">No reviews yet.</p>}
         <div className="mt-8 grid gap-8 md:grid-cols-3">
           {reviews.slice(0, 3).map((_, i) => {
@@ -389,14 +401,18 @@ export default function NexoraFlagshipStore() {
         )}
       </section>
 
-      <div className="flex items-baseline justify-center gap-8 overflow-hidden whitespace-nowrap border-t border-slate-100 py-10 text-slate-300">
-        <span className="font-serif text-2xl italic">Nexora Global</span>
-        <span className="text-2xl font-black tracking-widest">NEXORA GLOBAL</span>
-        <span className="hidden font-mono text-xl sm:inline">nexora global</span>
+      <div className="overflow-hidden border-t border-slate-100 py-10">
+        <div className={"flex items-baseline justify-center gap-10 whitespace-nowrap text-2xl text-slate-300 transition-transform duration-[4000ms] ease-in-out motion-reduce:transform-none " + (glide ? "translate-x-8" : "-translate-x-8")}>
+          <span className="font-serif italic">Nexora Global</span>
+          <span className="font-black tracking-widest">NEXORA GLOBAL</span>
+          <span className="font-mono">nexora global</span>
+          <span className="font-thin uppercase tracking-[0.4em]">Nexora Global</span>
+          <span className="font-serif font-bold uppercase">Nexora Global</span>
+        </div>
       </div>
 
       <footer className="bg-slate-950 px-6 py-12 text-sm text-slate-400">
-        <div className="mx-auto max-w-7xl space-y-4">
+        <div className="mx-auto max-w-[1536px] space-y-4">
           <p>Shipping to USA, Canada, UK, Australia, Germany &amp; France</p>
           <p>Couriers: USPS, UPS, Royal Mail, Canada Post, Australia Post &amp; DHL</p>
           <div className="flex flex-wrap gap-5 text-white">
@@ -423,7 +439,8 @@ export default function NexoraFlagshipStore() {
               {BUNDLES.map((label, i) => <button key={label} type="button" aria-pressed={bundle === i + 1} onClick={() => setBundle(i + 1)} className={plain + (bundle === i + 1 ? " !border-[#059669] !bg-emerald-50" : "")}>{label}</button>)}
             </div>
             <p className="font-bold">{"Total: " + money(lineTotal({ p: view, qty: bundle }))}</p>
-            <p className="text-sm text-slate-500">8–14 Business Days Tracked</p>
+            <p className="text-sm text-slate-500">📦 8–14 Business Days Tracked via USPS, Royal Mail, Canada Post, AusPost &amp; DHL</p>
+            <p className="text-xs font-semibold text-slate-500">256-Bit SSL • 12h Cancel • 7d Return</p>
             <div className="grid grid-cols-2 gap-3">
               <button type="button" onClick={() => buy(view, bundle)} className={primary}>Buy Now</button>
               <button type="button" onClick={() => { add(view, bundle); openPanel("cart"); }} className={plain}>Add to Cart</button>
@@ -502,4 +519,3 @@ export default function NexoraFlagshipStore() {
     </main>
   );
 }
-
