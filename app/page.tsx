@@ -1,3 +1,4 @@
+```tsx
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -130,23 +131,23 @@ const VERIFIED_REVIEWS = [
   {
     reviewer: "Jonathan H.",
     location: "San Francisco, CA",
-    title: "Looks clean on camera and works right out of the box.",
+    title: "Looks sharp on camera and works right out of the box.",
     quote:
-      "Saw it in a quick demo, ordered during the 50% OFF EXCLUSIVE FLASH SALE, and received tracked delivery in 6 days.",
+      "Caught the demo, ordered during the 50% OFF EXCLUSIVE FLASH SALE, and got tracked delivery in 6 days.",
   },
   {
     reviewer: "Claire D.",
     location: "Chicago, IL",
     title: "Fast concierge help and smooth checkout.",
     quote:
-      "Asked the 24/7 Live AI Concierge about delivery speed before buying. Super straightforward and well packed.",
+      "Asked the 24/7 Live AI Concierge about shipping speed before ordering. Super quick and well packed.",
   },
   {
     reviewer: "David W.",
     location: "Boston, MA",
-    title: "Practical everyday upgrade at half price.",
+    title: "Everyday upgrade at half price.",
     quote:
-      "Crisp studio build, zero clutter, and reliable performance for daily routines.",
+      "Clean studio finish, zero clutter, and reliable day-to-day performance.",
   },
 ];
 
@@ -158,8 +159,8 @@ const POLICY_DOCS: Record<
     heading: "5–9 Day Tracked Shipping",
     tag: "Insured Delivery • Supported Regions",
     items: [
-      "NEXORA GLOBAL provides free insured tracked shipping during our 50% OFF EXCLUSIVE FLASH SALE across supported countries including the USA, UK, Canada, Australia, UAE, and select European nations.",
-      "Standard delivery typically arrives within 5–9 business days with live tracking updates available via Track Order.",
+      "NEXORA GLOBAL offers free insured tracked shipping during our 50% OFF EXCLUSIVE FLASH SALE across supported countries including the USA, UK, Canada, Australia, UAE, and select EU countries.",
+      "Delivery typically arrives within 5–9 business days with live tracking available anytime via Track Order.",
     ],
   },
   cancel: {
@@ -167,14 +168,14 @@ const POLICY_DOCS: Record<
     tag: "Self-Service Order Window",
     items: [
       "Orders placed within the past 12 hours qualify for Cancel Order (12h) directly inside My Orders in your Account portal.",
-      "Select Cancel Order (12h), share your cancellation reason, and submit your request immediately.",
+      "Select Cancel Order (12h), provide your reason, and submit immediately.",
     ],
   },
   return: {
     heading: "7-Day Hassle-Free Return Policy",
     tag: "Post-Dispatch Protection Window",
     items: [
-      "Once an order is between 12 hours and 7 days old and has not been cancelled or already requested for return, Return / Refund (7d) becomes available in My Orders.",
+      "When an order is between 12 hours and 7 days old and has not been cancelled or already requested for return, Return / Refund (7d) appears in My Orders.",
       "Items should be returned in original condition with all accessories intact.",
     ],
   },
@@ -182,8 +183,8 @@ const POLICY_DOCS: Record<
     heading: "Privacy & Payment Security",
     tag: "256-Bit Encrypted Checkout",
     items: [
-      "Checkout flows are protected with 256-bit SSL encryption and trusted payment support.",
-      "Account details, bag items, and order history are stored in browser localStorage for convenient access and order self-service.",
+      "Checkout flows use 256-bit SSL encryption and trusted payment support.",
+      "Account details, bag items, and order history are stored in browser localStorage for fast access and self-service requests.",
     ],
   },
 };
@@ -221,15 +222,21 @@ function normalizeOrder(raw: RawOrderRow, fallbackIndex: number): NormalizedOrde
   const rawPrice = raw.price ?? raw["Selling Price"] ?? "0.00";
   const priceStr = String(rawPrice).replace(/[^0-9.]/g, "") || "0.00";
   return {
-    id:
-      String(
-        raw.orderId || raw["Order ID"] || raw.id || "NX-" + String(100000 + fallbackIndex)
-      ).trim(),
-    product: String(raw.product || raw["Product Name"] || "NEXORA Gadget").trim(),
+    id: String(
+      raw.orderId ||
+        raw["Order ID"] ||
+        raw.id ||
+        "NX-" + String(100000 + fallbackIndex)
+    ).trim(),
+    product: String(
+      raw.product || raw["Product Name"] || "NEXORA Gadget"
+    ).trim(),
     price: priceStr,
     date: String(raw.orderDate || raw.Date || "").trim(),
     status: String(raw.status || raw.Status || "Pending").trim(),
-    tracking: String(raw.tracking || raw["Tracking Number"] || "Pending").trim(),
+    tracking: String(
+      raw.tracking || raw["Tracking Number"] || "Pending"
+    ).trim(),
     name: String(raw.name || "").trim(),
     email: String(raw.email || "").trim(),
     phone: String(raw.phone || "").trim(),
@@ -241,7 +248,7 @@ function normalizeOrder(raw: RawOrderRow, fallbackIndex: number): NormalizedOrde
 // ==========================================
 // MAIN COMPONENT
 // ==========================================
-export default function NexoraGlobalViralPage() {
+export default function NexoraGlobalAnimatedPage() {
   // Hydration-safe timer & clock state (no Date.now(), new Date(), or Math.random() in render)
   const [nowMs, setNowMs] = useState<number>(0);
   const [countdownSeconds, setCountdownSeconds] = useState<number>(
@@ -891,22 +898,73 @@ export default function NexoraGlobalViralPage() {
     ? quickViewItem.images[mediaIndex] || quickViewItem.image
     : "";
 
+  const marqueeBadges = [
+    "50% OFF Flash Sale",
+    "5–9 Day Tracked Shipping",
+    "12-Hour Instant Cancel",
+    "7-Day Hassle-Free Return",
+    "256-Bit Encrypted Checkout",
+  ];
+
   // ==========================================
   // RENDER
   // ==========================================
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#0F172A] selection:bg-[#059669]/15 selection:text-[#0F172A]">
+      {/* Custom Viral Keyframe Animations (floatSlow & shimmerSweep) */}
+      <style>{`
+        @keyframes floatSlow {
+          0%, 100% {
+            transform: translateY(0px);
+          }
+          50% {
+            transform: translateY(-10px);
+          }
+        }
+        @keyframes shimmerSweep {
+          0% {
+            transform: translateX(-140%) skewX(-18deg);
+          }
+          55%, 100% {
+            transform: translateX(240%) skewX(-18deg);
+          }
+        }
+        .animate-float-slow {
+          animation: floatSlow 5.5s ease-in-out infinite;
+        }
+        .shimmer-btn {
+          position: relative;
+          overflow: hidden;
+        }
+        .shimmer-btn::after {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 45%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.38) 50%,
+            rgba(255, 255, 255, 0) 100%
+          );
+          animation: shimmerSweep 2.8s ease-in-out infinite;
+          pointer-events: none;
+        }
+      `}</style>
+
       {/* Transient Notification Pill */}
       {toastBanner && (
         <div className="fixed top-28 right-5 z-[95] rounded-xl border border-slate-200 bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-white shadow-xl">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+            <span className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
             <span>{toastBanner}</span>
           </div>
         </div>
       )}
 
-      {/* STICKY TOP URGENCY BAR + CLEAN WHITE HEADER */}
+      {/* STICKY TOP URGENCY BAR + FLOATING GLASS HEADER */}
       <div className="sticky top-0 z-50">
         <div className="bg-slate-950 px-4 py-2 text-center text-[11px] sm:text-xs font-semibold tracking-wider text-white">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1">
@@ -921,8 +979,11 @@ export default function NexoraGlobalViralPage() {
 
         <header className="border-b border-slate-200 bg-white/90 backdrop-blur-xl">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            {/* Bold NEXORA GLOBAL Geometric Logo */}
-            <a href="#top" className="flex items-center gap-2.5 shrink-0">
+            {/* Animated NEXORA GLOBAL Geometric Logo */}
+            <a
+              href="#top"
+              className="group flex items-center gap-2.5 shrink-0"
+            >
               <svg
                 width="34"
                 height="34"
@@ -930,6 +991,7 @@ export default function NexoraGlobalViralPage() {
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
                 aria-label="NEXORA GLOBAL"
+                className="transition-transform duration-300 group-hover:scale-105"
               >
                 <rect width="36" height="36" rx="10" fill="#0F172A" />
                 <path
@@ -951,8 +1013,8 @@ export default function NexoraGlobalViralPage() {
               </div>
             </a>
 
-            {/* Rounded Search Bar */}
-            <div className="hidden md:flex flex-1 max-w-md items-center rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2 focus-within:border-[#059669] focus-within:bg-white transition-colors">
+            {/* Live Search Bar */}
+            <div className="hidden md:flex flex-1 max-w-md items-center rounded-full border border-slate-200 bg-[#F8FAFC] px-4 py-2 focus-within:border-[#059669] focus-within:bg-white transition-all duration-300">
               <svg
                 className="mr-2 h-4 w-4 text-slate-400"
                 fill="none"
@@ -975,29 +1037,29 @@ export default function NexoraGlobalViralPage() {
               />
             </div>
 
-            {/* Header Buttons */}
+            {/* Header Controls */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setTrackOpen(true)}
-                className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
+                className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition-all duration-300 cursor-pointer"
               >
                 Track Order
               </button>
               <button
                 type="button"
                 onClick={() => setAccountOpen(true)}
-                className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition-all duration-300 cursor-pointer"
               >
                 Account
               </button>
               <button
                 type="button"
                 onClick={() => setCartDrawerOpen(true)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-all duration-300 cursor-pointer"
               >
                 <span>Cart</span>
-                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#059669] px-1.5 text-[11px] font-bold text-white">
+                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#059669] px-1.5 text-[11px] font-bold text-white transition-transform duration-300">
                   {cartItemCount}
                 </span>
               </button>
@@ -1008,23 +1070,31 @@ export default function NexoraGlobalViralPage() {
 
       {/* MAIN STUDIO CONTENT */}
       <main id="top">
-        {/* VIRAL PRODUCT SPOTLIGHT HERO + 4-PILLAR TRUST BAR */}
+        {/* ANIMATED SPOTLIGHT HERO + TRUST STRIP */}
         <section className="bg-[#F8FAFC] border-b border-slate-200/80">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+            {/* Pulsing Warehouse Status Pill */}
+            <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1.5 text-[11px] font-bold tracking-wider text-[#059669] uppercase shadow-2xs">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#059669]" />
+              </span>
+              <span>LIVE IN US &amp; GLOBAL WAREHOUSES</span>
+            </div>
+
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               {/* Hero Left */}
               <div className="lg:col-span-7 space-y-5">
                 <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1 text-xs font-bold tracking-wide text-[#059669] uppercase">
-                  <span className="h-2 w-2 rounded-full bg-[#059669]" />
                   OFFICIAL FLAGSHIP STORE
                 </div>
 
                 <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold leading-[1.08] tracking-tight text-[#0F172A]">
-                  Viral Smart Gadgets That Upgrade Your Everyday Life.
+                  Viral Smart Tech That Upgrades Your Everyday Life.
                 </h1>
 
                 <p className="max-w-xl text-base sm:text-lg text-slate-600 leading-relaxed">
-                  Studio-tested gadgets built for instant satisfaction. Grab{" "}
+                  Studio-tested gadgets engineered for instant impact. Claim{" "}
                   <span className="font-bold text-[#DC2626]">
                     50% OFF EXCLUSIVE FLASH SALE
                   </span>{" "}
@@ -1032,9 +1102,9 @@ export default function NexoraGlobalViralPage() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2.5 text-sm">
-                  <span className="font-bold text-amber-500">4.9 ★</span>
+                  <span className="font-bold text-amber-500">4.98 ★</span>
                   <span className="font-medium text-slate-700">
-                    (2,480+ Verified US &amp; Global Reviews)
+                    (2,480+ Verified US &amp; Global Buyers)
                   </span>
                 </div>
 
@@ -1042,30 +1112,33 @@ export default function NexoraGlobalViralPage() {
                   <button
                     type="button"
                     onClick={jumpToViralDrops}
-                    className="rounded-xl bg-[#059669] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 transition-colors cursor-pointer"
+                    className="shimmer-btn rounded-xl bg-[#059669] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
                   >
-                    Shop 50% OFF Flash Deals
+                    Claim 50% OFF Flash Drops
                   </button>
                   <button
                     type="button"
                     onClick={() => setTrackOpen(true)}
-                    className="rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
                   >
                     Track Order
                   </button>
                 </div>
               </div>
 
-              {/* Hero Right: Elevated Spotlight Card */}
+              {/* Hero Right: Floating Levitating Showcase Card */}
               <div className="lg:col-span-5">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl space-y-4">
+                <div className="animate-float-slow rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="rounded-md bg-[#DC2626] px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-white uppercase">
                       50% OFF FLASH DEAL
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#059669]">
-                      <span className="h-2 w-2 rounded-full bg-[#059669]" />
-                      In Stock
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#059669]" />
+                      </span>
+                      <span>In Stock</span>
                     </span>
                   </div>
 
@@ -1091,7 +1164,7 @@ export default function NexoraGlobalViralPage() {
                           <img
                             src={heroProduct.image}
                             alt={heroProduct.title}
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
@@ -1117,7 +1190,7 @@ export default function NexoraGlobalViralPage() {
                       <button
                         type="button"
                         onClick={() => openQuickViewModal(heroProduct, true)}
-                        className="w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+                        className="shimmer-btn w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
                       >
                         Watch Demo &amp; Buy
                       </button>
@@ -1127,35 +1200,15 @@ export default function NexoraGlobalViralPage() {
               </div>
             </div>
 
-            {/* 4-COLUMN TRUST STRIP */}
-            <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                {
-                  title: "50% OFF Flash Sale",
-                  sub: "Instant flagship savings",
-                },
-                {
-                  title: "5–9 Day Tracked Shipping",
-                  sub: "Insured priority dispatch",
-                },
-                {
-                  title: "12-Hour Instant Cancel",
-                  sub: "Direct self-service option",
-                },
-                {
-                  title: "7-Day Hassle-Free Return",
-                  sub: "Protected return window",
-                },
-              ].map((pillar) => (
+            {/* HORIZONTAL TRUST & GUARANTEE STRIP */}
+            <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {marqueeBadges.map((badge) => (
                 <div
-                  key={pillar.title}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 shadow-xs"
+                  key={badge}
+                  className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-[#0F172A] shadow-2xs hover:border-emerald-300 transition-all duration-300"
                 >
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                    <span className="h-2 w-2 rounded-full bg-[#059669]" />
-                    <span>{pillar.title}</span>
-                  </div>
-                  <p className="mt-1 pl-4 text-xs text-slate-500">{pillar.sub}</p>
+                  <span className="h-2 w-2 rounded-full bg-[#059669] shrink-0" />
+                  <span>{badge}</span>
                 </div>
               ))}
             </div>
@@ -1221,7 +1274,7 @@ export default function NexoraGlobalViralPage() {
               {visibleProducts.map((product) => (
                 <article
                   key={product.id}
-                  className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-xl transition"
+                  className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:-translate-y-2 hover:shadow-2xl transition-all duration-500"
                 >
                   <div
                     onClick={() => openQuickViewModal(product, false)}
@@ -1231,7 +1284,7 @@ export default function NexoraGlobalViralPage() {
                       <img
                         src={product.image}
                         alt={product.title}
-                        className="h-full w-full object-cover hover:scale-105 transition-transform duration-300"
+                        className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
@@ -1274,14 +1327,14 @@ export default function NexoraGlobalViralPage() {
                         <button
                           type="button"
                           onClick={() => openQuickViewModal(product, false)}
-                          className="rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"
+                          className="rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 transition-all duration-300 cursor-pointer"
                         >
                           Quick View
                         </button>
                         <button
                           type="button"
                           onClick={() => addProductToCart(product)}
-                          className="rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
+                          className="rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 transition-all duration-300 cursor-pointer"
                         >
                           Add to Cart
                         </button>
@@ -1290,7 +1343,7 @@ export default function NexoraGlobalViralPage() {
                       <button
                         type="button"
                         onClick={() => startSingleBuy(product)}
-                        className="w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+                        className="shimmer-btn w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
                       >
                         Buy Now — 50% OFF
                       </button>
@@ -1318,7 +1371,7 @@ export default function NexoraGlobalViralPage() {
               {VERIFIED_REVIEWS.map((rev) => (
                 <div
                   key={rev.reviewer}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4"
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:-translate-y-1 hover:shadow-lg transition-all duration-300 space-y-4"
                 >
                   <div className="space-y-2">
                     <div className="text-sm text-amber-500">★★★★★</div>
@@ -1361,28 +1414,28 @@ export default function NexoraGlobalViralPage() {
               <button
                 type="button"
                 onClick={() => setActivePolicy("shipping")}
-                className="hover:text-[#0F172A] cursor-pointer"
+                className="hover:text-[#0F172A] transition-colors cursor-pointer"
               >
                 Shipping Policy
               </button>
               <button
                 type="button"
                 onClick={() => setActivePolicy("cancel")}
-                className="hover:text-[#0F172A] cursor-pointer"
+                className="hover:text-[#0F172A] transition-colors cursor-pointer"
               >
                 12-Hour Cancel
               </button>
               <button
                 type="button"
                 onClick={() => setActivePolicy("return")}
-                className="hover:text-[#0F172A] cursor-pointer"
+                className="hover:text-[#0F172A] transition-colors cursor-pointer"
               >
                 7-Day Return
               </button>
               <button
                 type="button"
                 onClick={() => setActivePolicy("privacy")}
-                className="hover:text-[#0F172A] cursor-pointer"
+                className="hover:text-[#0F172A] transition-colors cursor-pointer"
               >
                 Privacy Policy
               </button>
@@ -1400,7 +1453,7 @@ export default function NexoraGlobalViralPage() {
       {/* ========================================== */}
       {quickViewItem && (
         <div className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
-          <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-2xl">
+          <div className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-2xl transition-all duration-300">
             <button
               type="button"
               onClick={() => setQuickViewItem(null)}
@@ -1428,7 +1481,7 @@ export default function NexoraGlobalViralPage() {
                     <img
                       src={quickViewMediaUrl}
                       alt={quickViewItem.title}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                     />
                   )}
                 </div>
@@ -1454,9 +1507,9 @@ export default function NexoraGlobalViralPage() {
                       type="button"
                       onClick={() => setMediaIndex(idx)}
                       className={
-                        "h-14 w-14 overflow-hidden rounded-xl border cursor-pointer " +
+                        "h-14 w-14 overflow-hidden rounded-xl border transition-all duration-300 cursor-pointer " +
                         (mediaIndex === idx
-                          ? "border-[#059669]"
+                          ? "border-[#059669] scale-105"
                           : "border-slate-200 opacity-75 hover:opacity-100")
                       }
                     >
@@ -1474,8 +1527,13 @@ export default function NexoraGlobalViralPage() {
               <div className="flex flex-col justify-between space-y-5">
                 <div className="space-y-3">
                   <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-800">
-                    <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
-                    {String(viewersCount) + " people viewing this right now"}
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DC2626] opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#DC2626]" />
+                    </span>
+                    <span>
+                      {String(viewersCount) + " shoppers viewing this right now"}
+                    </span>
                   </div>
 
                   <h3 className="text-2xl font-extrabold text-[#0F172A]">
@@ -1508,7 +1566,7 @@ export default function NexoraGlobalViralPage() {
                         type="button"
                         onClick={() => setDetailTab(tab.key)}
                         className={
-                          "pb-2 text-xs font-bold uppercase tracking-wider border-b-2 cursor-pointer " +
+                          "pb-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors cursor-pointer " +
                           (detailTab === tab.key
                             ? "border-[#059669] text-[#059669]"
                             : "border-transparent text-slate-400 hover:text-slate-700")
@@ -1552,7 +1610,7 @@ export default function NexoraGlobalViralPage() {
                       setQuickViewItem(null);
                       startSingleBuy(chosen);
                     }}
-                    className="w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                    className="shimmer-btn w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
                   >
                     {"Buy Now — 50% OFF ($" + quickViewItem.price.toFixed(2) + ")"}
                   </button>
@@ -1563,7 +1621,7 @@ export default function NexoraGlobalViralPage() {
                       setQuickViewItem(null);
                       addProductToCart(chosen);
                     }}
-                    className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 text-sm font-bold text-slate-800 hover:bg-slate-100 cursor-pointer"
+                    className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-3 text-sm font-bold text-slate-800 hover:bg-slate-100 transition-all duration-300 cursor-pointer"
                   >
                     Add to Cart
                   </button>
@@ -1579,7 +1637,7 @@ export default function NexoraGlobalViralPage() {
       {/* ========================================== */}
       {cartDrawerOpen && (
         <div className="fixed inset-0 z-[75] flex justify-end bg-slate-950/60 backdrop-blur-xs">
-          <div className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+          <div className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl transition-all duration-300">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <h3 className="text-base font-extrabold text-[#0F172A]">
                 {"Your Cart (" + String(cartItemCount) + ")"}
@@ -1626,7 +1684,7 @@ export default function NexoraGlobalViralPage() {
                         <button
                           type="button"
                           onClick={() => adjustQty(entry.product.id, -1)}
-                          className="h-7 w-7 rounded-md border border-slate-200 bg-white text-xs font-bold cursor-pointer"
+                          className="h-7 w-7 rounded-md border border-slate-200 bg-white text-xs font-bold hover:bg-slate-50 cursor-pointer"
                         >
                           −
                         </button>
@@ -1636,7 +1694,7 @@ export default function NexoraGlobalViralPage() {
                         <button
                           type="button"
                           onClick={() => adjustQty(entry.product.id, 1)}
-                          className="h-7 w-7 rounded-md border border-slate-200 bg-white text-xs font-bold cursor-pointer"
+                          className="h-7 w-7 rounded-md border border-slate-200 bg-white text-xs font-bold hover:bg-slate-50 cursor-pointer"
                         >
                           +
                         </button>
@@ -1662,7 +1720,7 @@ export default function NexoraGlobalViralPage() {
                 <button
                   type="button"
                   onClick={startCartCheckout}
-                  className="w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                  className="shimmer-btn w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 transition-all duration-300 cursor-pointer"
                 >
                   Proceed to Express Checkout
                 </button>
@@ -1773,7 +1831,7 @@ export default function NexoraGlobalViralPage() {
               type="button"
               disabled={!isCountrySupported || submittingCheckout}
               onClick={submitCheckoutOrder}
-              className="w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="shimmer-btn w-full rounded-xl bg-[#059669] py-3.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 cursor-pointer"
             >
               {submittingCheckout
                 ? "Submitting Order..."
@@ -1952,7 +2010,7 @@ export default function NexoraGlobalViralPage() {
                 <button
                   type="button"
                   onClick={handleAccountSubmit}
-                  className="w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                  className="shimmer-btn w-full rounded-xl bg-[#059669] py-3 text-sm font-bold text-white hover:bg-emerald-700 cursor-pointer"
                 >
                   {authMode === "login" ? "Sign In" : "Sign Up"}
                 </button>
@@ -2084,7 +2142,10 @@ export default function NexoraGlobalViralPage() {
                 : "Return / Refund (7d)"}
             </h4>
             <p className="text-xs text-slate-500">
-              {"Order " + orderActionState.order.id + " — " + orderActionState.order.product}
+              {"Order " +
+                orderActionState.order.id +
+                " — " +
+                orderActionState.order.product}
             </p>
             <textarea
               rows={3}
@@ -2153,11 +2214,11 @@ export default function NexoraGlobalViralPage() {
       {/* LIVE SOCIAL-PROOF TOAST (BOTTOM-LEFT)      */}
       {/* ========================================== */}
       {!popupDismissed && popupVisible && currentPopup && (
-        <div className="fixed bottom-5 left-5 z-[60] max-w-xs rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xl">
+        <div className="fixed bottom-5 left-5 z-[60] max-w-xs rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xl transition-all duration-500">
           <div className="flex items-start justify-between gap-3">
             <div className="text-xs">
               <div className="flex items-center gap-1.5 font-bold text-[#0F172A]">
-                <span className="h-2 w-2 rounded-full bg-[#059669]" />
+                <span className="h-2 w-2 rounded-full bg-[#059669] animate-pulse" />
                 <span>{currentPopup.name + " • " + currentPopup.city}</span>
               </div>
               <div className="mt-0.5 text-slate-500">
@@ -2184,14 +2245,17 @@ export default function NexoraGlobalViralPage() {
       {/* ========================================== */}
       <div className="fixed bottom-5 right-5 z-[65]">
         {conciergeOpen && (
-          <div className="mb-3 flex h-[420px] w-[320px] sm:w-[350px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+          <div className="mb-3 flex h-[420px] w-[320px] sm:w-[350px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all duration-300">
             <div className="flex items-center justify-between bg-[#0F172A] px-4 py-3 text-white">
               <div>
                 <div className="text-xs font-extrabold">
                   24/7 Live AI Concierge
                 </div>
-                <div className="flex items-center gap-1 text-[10px] text-emerald-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <div className="flex items-center gap-1.5 text-[10px] text-emerald-400">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                  </span>
                   <span>Online</span>
                 </div>
               </div>
@@ -2240,7 +2304,7 @@ export default function NexoraGlobalViralPage() {
                   key={chip}
                   type="button"
                   onClick={() => sendConciergeMessage(chip)}
-                  className="rounded-full border border-slate-200 bg-[#F8FAFC] px-2.5 py-1 text-[10px] font-semibold text-slate-700 hover:border-[#059669] hover:text-[#059669] cursor-pointer"
+                  className="rounded-full border border-slate-200 bg-[#F8FAFC] px-2.5 py-1 text-[10px] font-semibold text-slate-700 hover:border-[#059669] hover:text-[#059669] transition-colors cursor-pointer"
                 >
                   {chip}
                 </button>
@@ -2273,7 +2337,7 @@ export default function NexoraGlobalViralPage() {
         <button
           type="button"
           onClick={() => setConciergeOpen((prev) => !prev)}
-          className="ml-auto flex items-center gap-2 rounded-full bg-[#059669] px-5 py-3.5 text-xs font-bold text-white shadow-lg shadow-emerald-700/30 hover:bg-emerald-700 cursor-pointer"
+          className="shimmer-btn ml-auto flex items-center gap-2 rounded-full bg-[#059669] px-5 py-3.5 text-xs font-bold text-white shadow-lg shadow-emerald-700/30 hover:bg-emerald-700 hover:scale-105 transition-all duration-300 cursor-pointer"
         >
           <span>24/7 Live AI Concierge</span>
         </button>
@@ -2281,3 +2345,5 @@ export default function NexoraGlobalViralPage() {
     </div>
   );
 }
+
+```
