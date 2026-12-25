@@ -367,12 +367,11 @@ const cartTotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (
 const topTrackedOrder = trackedOrders[0] || null;
 
 return (
+    <div className="min-h-screen bg-white text-slate-900">
+      <div className="sticky top-0 z-50 flex h-8 items-center justify-center bg-[#09090B] px-4 text-xs font-bold text-white">
+        <span>{t.flashPrefix + formatCountdown(secondsLeft)}</span>
+      </div>
 
-
-{t.flashPrefix + formatCountdown(secondsLeft)}
-
-
-```
   <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090B]/95 text-white backdrop-blur-xl">
     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
       <a href="#top" className="flex items-center gap-2 text-base font-black tracking-tight">
