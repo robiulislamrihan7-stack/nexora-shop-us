@@ -543,7 +543,7 @@ return (
 
 
 ```
-  <header className="sticky top-8 z-40 border-b border-white/10 bg-[#09090B]/95 text-white backdrop-blur-xl">
+  <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090B]/95 text-white backdrop-blur-xl">
     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
       <a href="#top" className="flex items-center gap-2.5 text-base font-black tracking-tight text-white">
         <span className="inline-block h-3 w-3 rounded-full bg-emerald-400 shadow-lg shadow-emerald-400/70" />
