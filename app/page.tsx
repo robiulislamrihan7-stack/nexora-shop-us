@@ -33,14 +33,14 @@ liveBannerPrefix: "Package Status: ",
 heroBadge: "AS SEEN ON VIRAL SHORTS • OFFICIAL FLAGSHIP STORE",
 heroTitle: "Precision Engineering Meets Viral Everyday Luxury.",
 heroSub: "Curated high-demand essentials shipped directly with live tracking across 6 core global markets.",
-trustText: "4.98 ★ • 2,480+ Verified Global Buyers",
+trustText: "4.98 ★ (2,480+ Verified Buyers)",
 heroCta: "Shop Viral Flagship",
 viralBadge: "#1 VIRAL DROP",
 buyNow50: "Buy Now — 50% OFF",
 buyNow: "Buy Now",
 quickView: "Quick View",
 save50: "SAVE 50%",
-watchDemo: "Watch Demo",
+watchVideo: "Video",
 addToCart: "Add to Cart",
 chatTitle: "24/7 Live Support",
 chatPlaceholder: "Ask about shipping, orders, or returns..."
@@ -55,14 +55,14 @@ liveBannerPrefix: "Paketstatus: ",
 heroBadge: "BEKANNT AUS VIRALEN SHORTS • OFFIZIELLER FLAGSHIP-STORE",
 heroTitle: "Präzision trifft auf viralen Alltagsluxus.",
 heroSub: "Ausgewählte Bestseller mit Live-Sendungsverfolgung in 6 ausgewählte Länder.",
-trustText: "4,98 ★ • 2.480+ Verifizierte Käufer",
+trustText: "4,98 ★ (2.480+ Verifizierte Käufer)",
 heroCta: "Bestseller entdecken",
 viralBadge: "#1 VIRALER DROP",
 buyNow50: "Jetzt kaufen — 50 % RABATT",
 buyNow: "Jetzt kaufen",
 quickView: "Schnellansicht",
 save50: "50 % SPAREN",
-watchDemo: "Demo ansehen",
+watchVideo: "Video",
 addToCart: "In den Warenkorb",
 chatTitle: "24/7 Live-Support",
 chatPlaceholder: "Fragen zu Versand, Bestellung oder Rückgabe..."
@@ -77,14 +77,14 @@ liveBannerPrefix: "Statut du colis : ",
 heroBadge: "VU SUR LES VIDÉOS VIRALES • BOUTIQUE OFFICIELLE",
 heroTitle: "L'ingénierie de précision au service du quotidien.",
 heroSub: "Essentiels très demandés avec suivi en direct vers 6 pays desservis.",
-trustText: "4,98 ★ • 2 480+ Acheteurs vérifiés",
+trustText: "4,98 ★ (2 480+ Acheteurs vérifiés)",
 heroCta: "Découvrir la sélection",
 viralBadge: "#1 TENDANCE",
 buyNow50: "Acheter maintenant — -50 %",
 buyNow: "Acheter maintenant",
 quickView: "Aperçu rapide",
 save50: "ÉCONOMISEZ 50 %",
-watchDemo: "Voir la démo",
+watchVideo: "Video",
 addToCart: "Ajouter au panier",
 chatTitle: "Support en direct 24/7",
 chatPlaceholder: "Question sur la livraison, commande ou retour..."
@@ -92,67 +92,25 @@ chatPlaceholder: "Question sur la livraison, commande ou retour..."
 };
 
 const FALLBACK_PRODUCTS = [
-{
-id: "nx-01",
-title: "AeroPulse Pro Magnetic Gimbal & Dock",
-price: "39.99",
-Image: "[https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80](https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80)",
-Images: "[https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80,https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80](https://www.google.com/search?q=https://images.unsplash.com/photo-1583394838336-acd977736f90%3Fauto%3Dformat%26fit%3Dcrop%26w%3D900%26q%3D80,https://images.unsplash.com/photo-1505740420928-5e560c06d30e%3Fauto%3Dformat%26fit%3Dcrop%26w%3D900%26q%3D80)",
-description: "Ultra-smooth 3-axis stabilization with instant magnetic lock and all-day battery endurance.",
-Video: "",
-buy_link: GUMROAD_CHECKOUT_URL
-},
-{
-id: "nx-02",
-title: "ChronoCore Minimalist Ceramic Timepiece",
-price: "54.00",
-Image: "[https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80](https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80)",
-Images: "[https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80,https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80](https://www.google.com/search?q=https://images.unsplash.com/photo-1523275335684-37898b6baf30%3Fauto%3Dformat%26fit%3Dcrop%26w%3D900%26q%3D80,https://images.unsplash.com/photo-1524592094714-0f0654e20314%3Fauto%3Dformat%26fit%3Dcrop%26w%3D900%26q%3D80)",
-description: "Scratch-resistant matte finish, sapphire-coated glass, and precision quartz movement.",
-Video: "",
-buy_link: GUMROAD_CHECKOUT_URL
-},
-{
-id: "nx-03",
-title: "LuminaBrew Portable Thermal Carafe",
-price: "34.50",
-Image: "[https://images.unsplash.com/photo-1514228742587-6b1558fcf93a?auto=format&fit=crop&w=900&q=80](https://images.unsplash.com/photo-1514228742587-6b1558fcf93a?auto=format&fit=crop&w=900&q=80)",
-Images: "[https://images.unsplash.com/photo-1514228742587-6b1558fcf93a?auto=format&fit=crop&w=900&q=80](https://images.unsplash.com/photo-1514228742587-6b1558fcf93a?auto=format&fit=crop&w=900&q=80)",
-description: "Double-wall vacuum insulation keeps drinks hot for 14 hours with leak-proof travel seal.",
-Video: "",
-buy_link: GUMROAD_CHECKOUT_URL
-},
-{
-id: "nx-04",
-title: "VeloxCharge 140W GaN Compact Hub",
-price: "44.90",
-Image: "[https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=900&q=80](https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=900&q=80)",
-Images: "[https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=900&q=80](https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=900&q=80)",
-description: "Simultaneously fast-charges laptop, tablet, and phone in a pocket-sized travel body.",
-Video: "",
-buy_link: GUMROAD_CHECKOUT_URL
-}
+{ id: "nx-1", title: "AeroPulse Pro Magnetic Gimbal", price: "39.99", Image: "[https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80](https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80)", Images: "[https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=900&q=80,https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80](https://www.google.com/search?q=https://images.unsplash.com/photo-1583394838336-acd977736f90%3Fauto%3Dformat%26fit%3Dcrop%26w%3D900%26q%3D80,https://images.unsplash.com/photo-1505740420928-5e560c06d30e%3Fauto%3Dformat%26fit%3Dcrop%26w%3D900%26q%3D80)", description: "Smooth 3-axis stabilization with magnetic lock and long battery life.", Video: "", buy_link: GUMROAD_CHECKOUT_URL },
+{ id: "nx-2", title: "ChronoCore Ceramic Timepiece", price: "54.00", Image: "[https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80](https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80)", Images: "[https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80,https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80](https://www.google.com/search?q=https://images.unsplash.com/photo-1523275335684-37898b6baf30%3Fauto%3Dformat%26fit%3Dcrop%26w%3D900%26q%3D80,https://images.unsplash.com/photo-1524592094714-0f0654e20314%3Fauto%3Dformat%26fit%3Dcrop%26w%3D900%26q%3D80)", description: "Matte ceramic finish with precision quartz movement.", Video: "", buy_link: GUMROAD_CHECKOUT_URL },
+{ id: "nx-3", title: "LuminaBrew Thermal Carafe", price: "34.50", Image: "[https://images.unsplash.com/photo-1514228742587-6b1558fcf93a?auto=format&fit=crop&w=900&q=80](https://images.unsplash.com/photo-1514228742587-6b1558fcf93a?auto=format&fit=crop&w=900&q=80)", Images: "[https://images.unsplash.com/photo-1514228742587-6b1558fcf93a?auto=format&fit=crop&w=900&q=80](https://images.unsplash.com/photo-1514228742587-6b1558fcf93a?auto=format&fit=crop&w=900&q=80)", description: "Double-wall vacuum insulation with leak-proof travel lid.", Video: "", buy_link: GUMROAD_CHECKOUT_URL }
 ];
 
 const INITIAL_REVIEWS = [
-{ id: "r1", author: "Hannah W.", rating: 5, text: "Arrived well-packed and works smoothly every day. Worth the flash price.", time: "2h ago" },
-{ id: "r2", author: "Lukas M.", rating: 5, text: "Clean build quality and fast tracking updates to Germany.", time: "5h ago" },
-{ id: "r3", author: "Claire D.", rating: 5, text: "Ordered the 2x bundle for home and travel—super convenient.", time: "1d ago" }
+{ id: "r1", author: "Hannah W.", text: "Well-packed and easy to use daily.", time: "2h ago" },
+{ id: "r2", author: "Lukas M.", text: "Solid build quality and clear tracking updates.", time: "5h ago" }
 ];
 
-const REVIEW_NAME_POOL = [
-"Oliver T.", "Sophia R.", "Mateo G.", "Amelie L.", "Noah B.",
-"Freya H.", "Julian K.", "Isabella C.", "Theo P.", "Maya S.",
-"Ethan V.", "Zoe N.", "Leon F.", "Camille B.", "Liam O."
-];
+const REVIEW_NAMES = ["Oliver T.", "Sophia R.", "Mateo G.", "Amelie L.", "Noah B.", "Freya H.", "Julian K.", "Isabella C.", "Theo P.", "Maya S.", "Ethan V.", "Zoe N."];
 
-const TOAST_BUYER_POOL = [
-"Daniel M. (Austin, TX) just ordered a Flagship Drop • 2 mins ago ✓",
-"Charlotte B. (London, UK) just ordered a Flagship Drop • 4 mins ago ✓",
-"Max K. (Munich, DE) just ordered a Flagship Drop • 1 min ago ✓",
-"Chloe R. (Toronto, CA) just ordered a Flagship Drop • 3 mins ago ✓",
-"Lucas D. (Lyon, FR) just ordered a Flagship Drop • 5 mins ago ✓",
-"Grace W. (Sydney, AU) just ordered a Flagship Drop • 2 mins ago ✓"
+const TOAST_BUYERS = [
+"Daniel M. (Austin, TX) ordered 2 mins ago ✓",
+"Charlotte B. (London, UK) ordered 4 mins ago ✓",
+"Max K. (Munich, DE) ordered 1 min ago ✓",
+"Chloe R. (Toronto, CA) ordered 3 mins ago ✓",
+"Lucas D. (Lyon, FR) ordered 5 mins ago ✓",
+"Grace W. (Sydney, AU) ordered 2 mins ago ✓"
 ];
 
 function extractImageList(item: any): string[] {
@@ -183,7 +141,6 @@ const [lang, setLang] = useState("EN");
 const [nowMs, setNowMs] = useState(0);
 const [secondsLeft, setSecondsLeft] = useState(14320);
 const [products, setProducts] = useState(FALLBACK_PRODUCTS as any[]);
-const [loadingProducts, setLoadingProducts] = useState(false);
 const [searchQuery, setSearchQuery] = useState("");
 const [cart, setCart] = useState([] as any[]);
 const [isCartOpen, setIsCartOpen] = useState(false);
@@ -203,7 +160,6 @@ const [isAccountOpen, setIsAccountOpen] = useState(false);
 const [accountEmailInput, setAccountEmailInput] = useState("");
 const [savedEmail, setSavedEmail] = useState("");
 const [trackedOrders, setTrackedOrders] = useState([] as any[]);
-const [loadingOrders, setLoadingOrders] = useState(false);
 const [actionFeedback, setActionFeedback] = useState("");
 const [reviews, setReviews] = useState(INITIAL_REVIEWS as any[]);
 const [reviewAuthor, setReviewAuthor] = useState("");
@@ -213,9 +169,7 @@ const [showToast, setShowToast] = useState(true);
 const [policyModal, setPolicyModal] = useState("");
 const [chatOpen, setChatOpen] = useState(false);
 const [chatInput, setChatInput] = useState("");
-const [chatMessages, setChatMessages] = useState([
-{ sender: "bot", text: "Welcome to NEXORA GLOBAL Support. Ask us about shipping times, order tracking, or returns." }
-] as any[]);
+const [chatMessages, setChatMessages] = useState([{ sender: "bot", text: "Welcome to NEXORA GLOBAL Support." }] as any[]);
 
 const t = I18N[lang] || I18N.EN;
 const regionInfo = SHIPPING_REGIONS[selectedCountry] || null;
@@ -224,26 +178,20 @@ const isSupportedCountry = SUPPORTED_COUNTRIES.indexOf(selectedCountry) !== -1;
 function applyCountryAndLanguage(countryName: string) {
 setSelectedCountry(countryName);
 const info = SHIPPING_REGIONS[countryName];
-if (info && info.lang) {
-setLang(info.lang);
-}
+if (info && info.lang) setLang(info.lang);
 }
 
 function fetchOrdersByEmail(emailToLoad: string) {
 const clean = String(emailToLoad || "").trim();
 if (!clean) return;
-setLoadingOrders(true);
 setActionFeedback("");
 fetch(ORDER_API_URL + "?email=" + encodeURIComponent(clean))
 .then((res) => res.json())
 .then((data) => {
 const list = Array.isArray(data) ? data : (data && Array.isArray(data.orders) ? data.orders : []);
 setTrackedOrders(list);
-setLoadingOrders(false);
 })
-.catch(() => {
-setLoadingOrders(false);
-});
+.catch(() => {});
 }
 
 useEffect(() => {
@@ -256,9 +204,6 @@ setSelectedCountry("Germany");
 } else if (navLang.indexOf("fr") === 0) {
 setLang("FR");
 setSelectedCountry("France");
-} else {
-setLang("EN");
-setSelectedCountry("United States");
 }
 const storedEmail = String(window.localStorage.getItem("nexora_buyer_email") || "").trim();
 if (storedEmail) {
@@ -267,24 +212,16 @@ setAccountEmailInput(storedEmail);
 setCustEmail(storedEmail);
 fetchOrdersByEmail(storedEmail);
 }
-} catch (e) {
-// Ignore storage access errors
-}
+} catch (e) {}
 
 ```
-setLoadingProducts(true);
 fetch(PRODUCT_API_URL)
   .then((res) => res.json())
   .then((data) => {
     const items = Array.isArray(data) ? data : (data && Array.isArray(data.products) ? data.products : []);
-    if (items.length > 0) {
-      setProducts(items);
-    }
-    setLoadingProducts(false);
+    if (items.length > 0) setProducts(items);
   })
-  .catch(() => {
-    setLoadingProducts(false);
-  });
+  .catch(() => {});
 
 ```
 
@@ -301,16 +238,9 @@ return () => window.clearInterval(timer);
 useEffect(() => {
 let idx = 0;
 const revTimer = window.setInterval(() => {
-const name = REVIEW_NAME_POOL[idx % REVIEW_NAME_POOL.length];
+const name = REVIEW_NAMES[idx % REVIEW_NAMES.length];
 idx += 1;
-const newRev = {
-id: "auto-" + String(Date.now()) + "-" + String(idx),
-author: name,
-rating: 5,
-text: "Smooth ordering experience and solid everyday build quality.",
-time: "Just now"
-};
-setReviews((prev) => [newRev].concat(prev.slice(0, 7)));
+setReviews((prev) => [{ id: "auto-" + String(Date.now()) + "-" + String(idx), author: name, text: "Smooth ordering and clean build quality.", time: "Just now" }].concat(prev.slice(0, 6)));
 }, 5000);
 return () => window.clearInterval(revTimer);
 }, []);
@@ -319,23 +249,17 @@ useEffect(() => {
 const toastTimer = window.setInterval(() => {
 setShowToast(false);
 window.setTimeout(() => {
-setToastIndex((prev) => (prev + 1) % TOAST_BUYER_POOL.length);
+setToastIndex((prev) => (prev + 1) % TOAST_BUYERS.length);
 setShowToast(true);
 }, 300);
 }, 12000);
 return () => window.clearInterval(toastTimer);
 }, []);
 
-function getBundleUnitMultiplier(tier: number): number {
-if (tier === 2) return 0.9;
-if (tier === 3) return 0.85;
-return 1;
-}
-
 function computeBundlePrice(basePriceStr: any, tier: number): string {
 const base = Number(basePriceStr) || 39.99;
-const total = base * tier * getBundleUnitMultiplier(tier);
-return total.toFixed(2);
+const mult = tier === 2 ? 0.9 : (tier === 3 ? 0.85 : 1);
+return (base * tier * mult).toFixed(2);
 }
 
 function openQuickView(prod: any) {
@@ -344,32 +268,16 @@ setActiveGalleryIdx(0);
 setBundleTier(1);
 }
 
-function addItemToCart(prod: any, qty: number, overridePriceStr?: string) {
-const unitPrice = overridePriceStr
-? (Number(overridePriceStr) / Math.max(1, qty)).toFixed(2)
-: (Number(prod && prod.price) || 39.99).toFixed(2);
-const imgs = extractImageList(prod);
-const entry = {
-id: String((prod && prod.id) || (prod && prod.title) || "item") + "-" + String(qty),
-title: String((prod && prod.title) || "Flagship Drop"),
-price: unitPrice,
-qty: qty,
-image: imgs[0]
-};
-setCart((prev) => prev.concat([entry]));
+function addItemToCart(prod: any, qty: number, overrideTotalStr?: string) {
+const unitPrice = overrideTotalStr ? (Number(overrideTotalStr) / Math.max(1, qty)).toFixed(2) : (Number(prod && prod.price) || 39.99).toFixed(2);
+setCart((prev) => prev.concat([{ id: String((prod && prod.id) || "p") + "-" + String(qty), title: String((prod && prod.title) || "Flagship Drop"), price: unitPrice, qty: qty, image: extractImageList(prod)[0] }]));
 setActiveProduct(null);
 setIsCartOpen(true);
 }
 
 function startCheckout(prod: any, qty: number, customTotalStr?: string) {
 const base = Number((prod && prod.price) || 39.99);
-const computed = customTotalStr || (base * qty).toFixed(2);
-setCheckoutItem({
-title: String((prod && prod.title) || "Flagship Drop"),
-unitPrice: base.toFixed(2),
-totalPrice: computed,
-image: extractImageList(prod)[0]
-});
+setCheckoutItem({ title: String((prod && prod.title) || "Flagship Drop"), totalPrice: customTotalStr || (base * qty).toFixed(2), image: extractImageList(prod)[0] });
 setCheckoutQty(qty);
 setActiveProduct(null);
 setIsCartOpen(false);
@@ -385,7 +293,7 @@ const orderId = "NX-" + String(Date.now()).slice(-6);
 const payload = {
 orderId: orderId,
 createdAt: new Date().toISOString(),
-productTitle: checkoutItem ? checkoutItem.title : "Cart Bundle (" + String(cart.length) + " items)",
+productTitle: checkoutItem ? checkoutItem.title : "Cart Bundle",
 quantity: checkoutQty,
 totalPrice: totalVal,
 customerName: String(custName || "").trim(),
@@ -397,44 +305,18 @@ country: selectedCountry,
 courier: regionInfo ? regionInfo.courier : "Tracked Courier",
 status: "Pending"
 };
-
-```
-try {
-  window.localStorage.setItem("nexora_buyer_email", cleanEmail);
-} catch (err) {
-  // Ignore storage error
-}
+try { window.localStorage.setItem("nexora_buyer_email", cleanEmail); } catch (err) {}
 setSavedEmail(cleanEmail);
 setTrackedOrders((prev) => [payload].concat(prev));
-
-fetch(ORDER_API_URL, {
-  method: "POST",
-  mode: "no-cors",
-  headers: { "Content-Type": "text/plain" },
-  body: JSON.stringify(payload)
-}).catch(() => {});
-
-const redirectUrl =
-  GUMROAD_CHECKOUT_URL +
-  "?wanted=true&email=" +
-  encodeURIComponent(cleanEmail) +
-  "&price=" +
-  encodeURIComponent(totalVal);
-window.location.href = redirectUrl;
-
-```
-
+fetch(ORDER_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).catch(() => {});
+window.location.href = GUMROAD_CHECKOUT_URL + "?wanted=true&email=" + encodeURIComponent(cleanEmail) + "&price=" + encodeURIComponent(totalVal);
 }
 
 function handleAccountSignIn(e: any) {
 if (e && e.preventDefault) e.preventDefault();
 const clean = String(accountEmailInput || "").trim();
 if (!clean) return;
-try {
-window.localStorage.setItem("nexora_buyer_email", clean);
-} catch (err) {
-// Ignore storage error
-}
+try { window.localStorage.setItem("nexora_buyer_email", clean); } catch (err) {}
 setSavedEmail(clean);
 setCustEmail(clean);
 fetchOrdersByEmail(clean);
@@ -442,54 +324,23 @@ fetchOrdersByEmail(clean);
 
 function handleCancelOrder(order: any) {
 const oid = String((order && (order.orderId || order.id)) || "");
-fetch(CANCEL_API_URL, {
-method: "POST",
-mode: "no-cors",
-headers: { "Content-Type": "text/plain" },
-body: JSON.stringify({ orderId: oid, email: savedEmail, status: "Cancelled" })
-}).catch(() => {});
-setTrackedOrders((prev) =>
-prev.map((o) => {
-const curId = String((o && (o.orderId || o.id)) || "");
-return curId === oid ? Object.assign({}, o, { status: "Cancelled" }) : o;
-})
-);
+fetch(CANCEL_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ orderId: oid, email: savedEmail, status: "Cancelled" }) }).catch(() => {});
+setTrackedOrders((prev) => prev.map((o) => (String((o && (o.orderId || o.id)) || "") === oid ? Object.assign({}, o, { status: "Cancelled" }) : o)));
 setActionFeedback("Cancellation submitted for Order #" + oid + ".");
 }
 
 function handleReturnOrder(order: any) {
 const oid = String((order && (order.orderId || order.id)) || "");
-fetch(RETURN_API_URL, {
-method: "POST",
-mode: "no-cors",
-headers: { "Content-Type": "text/plain" },
-body: JSON.stringify({ orderId: oid, email: savedEmail, status: "Return Requested" })
-}).catch(() => {});
-setTrackedOrders((prev) =>
-prev.map((o) => {
-const curId = String((o && (o.orderId || o.id)) || "");
-return curId === oid ? Object.assign({}, o, { status: "Return Requested" }) : o;
-})
-);
+fetch(RETURN_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ orderId: oid, email: savedEmail, status: "Return Requested" }) }).catch(() => {});
+setTrackedOrders((prev) => prev.map((o) => (String((o && (o.orderId || o.id)) || "") === oid ? Object.assign({}, o, { status: "Return Requested" }) : o)));
 setActionFeedback("Return / refund request submitted for Order #" + oid + ".");
 }
 
 function handleAddReview(e: any) {
 if (e && e.preventDefault) e.preventDefault();
-const author = String(reviewAuthor || "").trim() || "Verified Buyer";
 const comment = String(reviewText || "").trim();
 if (!comment) return;
-setReviews((prev) =>
-[
-{
-id: "rev-" + String(Date.now()),
-author: author,
-rating: 5,
-text: comment,
-time: "Just now"
-}
-].concat(prev)
-);
+setReviews((prev) => [{ id: "rev-" + String(Date.now()), author: String(reviewAuthor || "").trim() || "Verified Buyer", text: comment, time: "Just now" }].concat(prev));
 setReviewAuthor("");
 setReviewText("");
 }
@@ -500,40 +351,19 @@ const msg = String(chatInput || "").trim();
 if (!msg) return;
 setChatMessages((prev) => prev.concat([{ sender: "user", text: msg }]));
 setChatInput("");
-fetch(WEB_SUPPORT_API_URL, {
-method: "POST",
-mode: "no-cors",
-headers: { "Content-Type": "text/plain" },
-body: JSON.stringify({
-message: msg,
-email: savedEmail || custEmail || "",
-country: selectedCountry,
-ownerNotifyFormat: "BANGLA_AND_ENGLISH"
-})
-}).catch(() => {});
-setChatMessages((prev) =>
-prev.concat([
-{
-sender: "bot",
-text: "Message received. Our support desk is reviewing your inquiry or you can email " + SUPPORT_EMAIL + "."
-}
-])
-);
+fetch(WEB_SUPPORT_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ message: msg, email: savedEmail || custEmail || "", country: selectedCountry, ownerNotifyFormat: "BANGLA_AND_ENGLISH" }) }).catch(() => {});
+setChatMessages((prev) => prev.concat([{ sender: "bot", text: "Received. Reach us anytime at " + SUPPORT_EMAIL + "." }]));
 }
 
 const filteredProducts = products.filter((p) => {
 const q = String(searchQuery || "").trim().toLowerCase();
 if (!q) return true;
-const title = String((p && p.title) || "").toLowerCase();
-const desc = String((p && p.description) || "").toLowerCase();
-return title.indexOf(q) !== -1 || desc.indexOf(q) !== -1;
+return String((p && p.title) || "").toLowerCase().indexOf(q) !== -1;
 });
 
 const heroProduct = filteredProducts[0] || FALLBACK_PRODUCTS[0];
 const heroImages = extractImageList(heroProduct);
-const cartTotal = cart
-.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0)
-.toFixed(2);
+const cartTotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0).toFixed(2);
 const topTrackedOrder = trackedOrders[0] || null;
 
 return (
@@ -544,277 +374,105 @@ return (
 
 ```
   <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090B]/95 text-white backdrop-blur-xl">
-    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-      <a href="#top" className="flex items-center gap-2.5 text-base font-black tracking-tight text-white">
-        <span className="inline-block h-3 w-3 rounded-full bg-emerald-400 shadow-lg shadow-emerald-400/70" />
+    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <a href="#top" className="flex items-center gap-2 text-base font-black tracking-tight">
+        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
         <span>NEXORA GLOBAL</span>
       </a>
 
-      <div className="order-3 w-full sm:order-2 sm:w-64 md:w-80">
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={t.searchPlaceholder}
-          className="w-full rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs text-white placeholder-slate-400 focus:border-emerald-400 focus:outline-none"
-        />
-      </div>
+      <input
+        type="text"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder={t.searchPlaceholder}
+        className="w-full rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs text-white placeholder-slate-400 sm:w-64"
+      />
 
-      <div className="order-2 flex items-center gap-2 sm:order-3">
-        <div className="flex items-center rounded-full border border-white/15 bg-white/5 p-0.5 text-[11px] font-bold">
-          <button
-            type="button"
-            onClick={() => setLang("EN")}
-            className={lang === "EN" ? "rounded-full bg-emerald-500 px-2.5 py-1 text-slate-950" : "px-2.5 py-1 text-slate-300 hover:text-white"}
-          >
-            EN
-          </button>
-          <button
-            type="button"
-            onClick={() => setLang("DE")}
-            className={lang === "DE" ? "rounded-full bg-emerald-500 px-2.5 py-1 text-slate-950" : "px-2.5 py-1 text-slate-300 hover:text-white"}
-          >
-            DE
-          </button>
-          <button
-            type="button"
-            onClick={() => setLang("FR")}
-            className={lang === "FR" ? "rounded-full bg-emerald-500 px-2.5 py-1 text-slate-950" : "px-2.5 py-1 text-slate-300 hover:text-white"}
-          >
-            FR
-          </button>
+      <div className="flex items-center gap-2">
+        <div className="flex rounded-full border border-white/15 bg-white/5 p-0.5 text-[11px] font-bold">
+          <button type="button" onClick={() => setLang("EN")} className={lang === "EN" ? "rounded-full bg-emerald-500 px-2 py-1 text-slate-950" : "px-2 py-1 text-slate-300"}>EN</button>
+          <button type="button" onClick={() => setLang("DE")} className={lang === "DE" ? "rounded-full bg-emerald-500 px-2 py-1 text-slate-950" : "px-2 py-1 text-slate-300"}>DE</button>
+          <button type="button" onClick={() => setLang("FR")} className={lang === "FR" ? "rounded-full bg-emerald-500 px-2 py-1 text-slate-950" : "px-2 py-1 text-slate-300"}>FR</button>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setIsAccountOpen(true)}
-          className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-emerald-400"
-        >
-          {t.trackOrder}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setIsAccountOpen(true)}
-          className="hidden rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:border-emerald-400 md:inline-flex"
-        >
-          {t.signInOrders}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setIsCartOpen(true)}
-          className="flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
-        >
-          <span>{t.cart}</span>
-          <span className="rounded-full bg-slate-950 px-1.5 py-0.5 text-[10px] font-black text-emerald-400">
-            {String(cart.length)}
-          </span>
+        <button type="button" onClick={() => setIsAccountOpen(true)} className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold hover:border-emerald-400">{t.trackOrder}</button>
+        <button type="button" onClick={() => setIsAccountOpen(true)} className="hidden rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold hover:border-emerald-400 md:inline-flex">{t.signInOrders}</button>
+        <button type="button" onClick={() => setIsCartOpen(true)} className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400">
+          {t.cart + " (" + String(cart.length) + ")"}
         </button>
       </div>
     </div>
   </header>
 
   {topTrackedOrder ? (
-    <div className="border-b border-emerald-500/20 bg-emerald-950 px-4 py-2 text-center text-xs font-semibold text-emerald-200">
-      <button
-        type="button"
-        onClick={() => setIsAccountOpen(true)}
-        className="hover:underline"
-      >
-        {t.liveBannerPrefix +
-          String(topTrackedOrder.status || "Pending") +
-          " • Order #" +
-          String(topTrackedOrder.orderId || topTrackedOrder.id || "ACTIVE") +
-          " • Track Package >"}
+    <div className="bg-emerald-950 px-4 py-2 text-center text-xs font-semibold text-emerald-200">
+      <button type="button" onClick={() => setIsAccountOpen(true)} className="hover:underline">
+        {t.liveBannerPrefix + String(topTrackedOrder.status || "Pending") + " • Order #" + String(topTrackedOrder.orderId || topTrackedOrder.id || "ACTIVE") + " • Track >"}
       </button>
     </div>
   ) : null}
 
-  <section id="top" className="bg-[#09090B] py-16 text-white lg:py-24">
-    <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
-      <div className="space-y-6 lg:col-span-7">
-        <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-emerald-300">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-          </span>
+  <section id="top" className="bg-[#09090B] py-14 text-white">
+    <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+      <div className="space-y-5 lg:col-span-7">
+        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-bold text-emerald-300">
+          <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
           <span>{t.heroBadge}</span>
         </div>
-
-        <h1 className="bg-gradient-to-r from-white via-emerald-100 to-amber-200 bg-clip-text text-4xl font-black tracking-tight text-transparent sm:text-5xl lg:text-6xl">
-          {t.heroTitle}
-        </h1>
-
-        <p className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-          {t.heroSub}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-amber-300">
-          <span>{t.trustText}</span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4 pt-2">
-          <a
-            href="#catalog"
-            className="rounded-full bg-emerald-500 px-7 py-3.5 text-sm font-black text-slate-950 shadow-lg shadow-emerald-500/30 transition-all duration-300 hover:scale-105 hover:bg-emerald-400 hover:shadow-2xl hover:shadow-emerald-500/40"
-          >
-            {t.heroCta}
-          </a>
-          <button
-            type="button"
-            onClick={() => openQuickView(heroProduct)}
-            className="rounded-full border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition hover:border-amber-400 hover:text-amber-300"
-          >
-            {t.quickView}
-          </button>
+        <h1 className="bg-gradient-to-r from-white via-emerald-100 to-amber-200 bg-clip-text text-4xl font-black text-transparent sm:text-5xl">{t.heroTitle}</h1>
+        <p className="max-w-xl text-base text-slate-300">{t.heroSub}</p>
+        <p className="text-sm font-semibold text-amber-300">{t.trustText}</p>
+        <div className="flex flex-wrap gap-3 pt-1">
+          <a href="#catalog" className="rounded-full bg-emerald-500 px-6 py-3 text-sm font-black text-slate-950 transition-all duration-300 hover:scale-105 hover:bg-emerald-400">{t.heroCta}</a>
+          <button type="button" onClick={() => openQuickView(heroProduct)} className="rounded-full border border-white/20 bg-white/5 px-5 py-3 text-sm font-bold hover:border-amber-400">{t.quickView}</button>
         </div>
       </div>
 
       <div className="lg:col-span-5">
-        <div className="group relative rounded-3xl border border-white/15 bg-white/10 p-4 shadow-2xl transition-all duration-700 hover:-translate-y-3 hover:scale-[1.03] hover:border-emerald-400/60">
+        <div className="group rounded-3xl border border-white/15 bg-white/10 p-4 shadow-2xl transition-all duration-700 hover:-translate-y-2 hover:scale-[1.03]">
           <div className="mb-3 flex items-center justify-between">
-            <span className="rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-950">
-              {t.viralBadge}
-            </span>
-            <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-300">
-              {"$" + String(Number(heroProduct.price || 39.99).toFixed(2))}
-            </span>
+            <span className="rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-950">{t.viralBadge}</span>
+            <span className="text-sm font-black text-emerald-300">{"$" + Number(heroProduct.price || 39.99).toFixed(2)}</span>
           </div>
-
-          <div className="relative h-72 w-full overflow-hidden rounded-2xl bg-slate-900">
+          <div className="h-64 overflow-hidden rounded-2xl bg-slate-900">
             {heroProduct && heroProduct.Video ? (
-              <video
-                src={String(heroProduct.Video)}
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-              />
+              <video src={String(heroProduct.Video)} autoPlay muted loop playsInline className="h-full w-full object-cover" />
             ) : (
-              <img
-                src={heroImages[0]}
-                alt={String(heroProduct.title || "Featured Product")}
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                className="h-full w-full object-contain p-4 transition-transform duration-700 group-hover:scale-110"
-              />
+              <img src={heroImages[0]} alt={String(heroProduct.title || "Hero")} referrerPolicy="no-referrer" loading="lazy" className="h-full w-full object-contain p-4 transition-transform duration-700 group-hover:scale-110" />
             )}
           </div>
-
           <div className="mt-4 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-white">{String(heroProduct.title || "")}</p>
-              <p className="text-xs text-slate-400 line-through">
-                {"$" + String((Number(heroProduct.price || 39.99) * 2).toFixed(2))}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => startCheckout(heroProduct, 1)}
-              className="shrink-0 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-black text-slate-950 transition hover:bg-emerald-400"
-            >
-              {t.buyNow50}
-            </button>
+            <span className="truncate text-sm font-bold">{String(heroProduct.title || "")}</span>
+            <button type="button" onClick={() => startCheckout(heroProduct, 1)} className="shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 hover:bg-emerald-400">{t.buyNow50}</button>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="catalog" className="bg-[#F8FAFC] py-16">
+  <section id="catalog" className="bg-[#F8FAFC] py-14">
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className="text-xs font-black uppercase tracking-wider text-emerald-600">
-            CURATED FLAGSHIP CATALOG
-          </span>
-          <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-            Trending Drops Ready to Ship
-          </h2>
-        </div>
-        {loadingProducts ? (
-          <span className="text-xs font-semibold text-slate-500">Syncing live catalog...</span>
-        ) : (
-          <span className="text-xs font-semibold text-slate-500">
-            {String(filteredProducts.length) + " items available"}
-          </span>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <h2 className="mb-6 text-2xl font-black text-slate-900">Flagship Catalog</h2>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {filteredProducts.map((item, idx) => {
           const imgs = extractImageList(item);
           const priceNum = Number(item && item.price) || 39.99;
-          const origPrice = (priceNum * 2).toFixed(2);
-          const stockPct = idx % 2 === 0 ? "w-1/4" : "w-1/3";
           return (
-            <div
-              key={String((item && item.id) || (item && item.title) || idx)}
-              className="group flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-500 hover:-translate-y-3 hover:border-emerald-400 hover:shadow-2xl"
-            >
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-black text-emerald-700">
-                  {t.save50}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => openQuickView(item)}
-                  className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-slate-200"
-                >
-                  {t.watchDemo}
-                </button>
+            <div key={String((item && item.id) || idx)} className="group flex flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-black text-emerald-700">{t.save50}</span>
+                <button type="button" onClick={() => openQuickView(item)} className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">{t.watchVideo}</button>
               </div>
-
-              <div className="relative h-52 w-full overflow-hidden rounded-2xl bg-slate-50">
-                <img
-                  src={imgs[0]}
-                  alt={String((item && item.title) || "Product")}
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  className="h-full w-full object-contain p-3 transition-all duration-700 ease-out group-hover:scale-110 group-hover:rotate-1"
-                />
+              <div className="h-52 overflow-hidden rounded-2xl bg-slate-50">
+                <img src={imgs[0]} alt={String((item && item.title) || "Product")} referrerPolicy="no-referrer" loading="lazy" className="h-full w-full object-contain p-3 transition-transform duration-700 group-hover:scale-110" />
               </div>
-
-              <h3 className="mt-4 line-clamp-2 text-sm font-bold text-slate-900">
-                {String((item && item.title) || "Flagship Drop")}
-              </h3>
-
+              <h3 className="mt-4 text-sm font-bold text-slate-900">{String((item && item.title) || "Flagship Drop")}</h3>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-lg font-black text-slate-900">
-                  {"$" + priceNum.toFixed(2)}
-                </span>
-                <span className="text-xs font-medium text-slate-400 line-through">
-                  {"$" + origPrice}
-                </span>
+                <span className="text-lg font-black text-slate-900">{"$" + priceNum.toFixed(2)}</span>
+                <span className="text-xs text-slate-400 line-through">{"$" + (priceNum * 2).toFixed(2)}</span>
               </div>
-
-              <div className="mt-3">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-amber-700">
-                  <span>Low stock alert</span>
-                  <span>Selling fast</span>
-                </div>
-                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                  <div className={"h-full rounded-full bg-amber-400 " + stockPct} />
-                </div>
-              </div>
-
               <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
-                <button
-                  type="button"
-                  onClick={() => openQuickView(item)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 transition hover:border-slate-400"
-                >
-                  {t.quickView}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => startCheckout(item, 1)}
-                  className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white transition hover:bg-emerald-500"
-                >
-                  {t.buyNow}
-                </button>
+                <button type="button" onClick={() => openQuickView(item)} className="rounded-xl border border-slate-200 py-2 text-xs font-bold text-slate-800">{t.quickView}</button>
+                <button type="button" onClick={() => startCheckout(item, 1)} className="rounded-xl bg-emerald-600 py-2 text-xs font-black text-white hover:bg-emerald-500">{t.buyNow}</button>
               </div>
             </div>
           );
@@ -823,332 +481,121 @@ return (
     </div>
   </section>
 
-  <section className="border-t border-slate-200 bg-white py-16">
-    <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12">
-      <div className="lg:col-span-7">
-        <h2 className="text-2xl font-black tracking-tight text-slate-900">
-          Verified Buyer Reviews
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Live feedback from recent shipments across supported regions.
-        </p>
-
-        <div className="mt-6 space-y-4">
-          {reviews.map((rev) => (
-            <div
-              key={String(rev.id)}
-              className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-900">{String(rev.author)}</span>
-                <span className="text-xs font-semibold text-slate-400">{String(rev.time)}</span>
-              </div>
-              <p className="mt-1 text-xs font-bold text-amber-500">★★★★★</p>
-              <p className="mt-1.5 text-sm text-slate-700">{String(rev.text)}</p>
+  <section className="border-t border-slate-200 bg-white py-14">
+    <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12">
+      <div className="space-y-3 lg:col-span-7">
+        <h2 className="text-xl font-black text-slate-900">Verified Buyer Reviews</h2>
+        {reviews.map((rev) => (
+          <div key={String(rev.id)} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex justify-between text-xs font-bold">
+              <span>{String(rev.author)}</span>
+              <span className="text-slate-400">{String(rev.time)}</span>
             </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="lg:col-span-5">
-        <form
-          onSubmit={handleAddReview}
-          className="rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-sm"
-        >
-          <h3 className="text-lg font-black text-slate-900">Write a Review</h3>
-          <p className="mt-1 text-xs text-slate-500">
-            Share how your order performed after delivery.
-          </p>
-
-          <div className="mt-4 space-y-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700">Your Name</label>
-              <input
-                type="text"
-                value={reviewAuthor}
-                onChange={(e) => setReviewAuthor(e.target.value)}
-                placeholder="e.g. Jordan K."
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700">Review</label>
-              <textarea
-                rows={3}
-                value={reviewText}
-                onChange={(e) => setReviewText(e.target.value)}
-                placeholder="Tell other buyers about shipping speed and product quality..."
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-black text-white transition hover:bg-emerald-600"
-            >
-              Publish Review
-            </button>
+            <p className="mt-1 text-xs text-amber-500">★★★★★</p>
+            <p className="mt-1 text-sm text-slate-700">{String(rev.text)}</p>
           </div>
-        </form>
+        ))}
       </div>
+
+      <form onSubmit={handleAddReview} className="space-y-3 rounded-3xl border border-slate-200 bg-slate-50 p-6 lg:col-span-5">
+        <h3 className="text-base font-black text-slate-900">Write a Review</h3>
+        <input type="text" value={reviewAuthor} onChange={(e) => setReviewAuthor(e.target.value)} placeholder="Your name" className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+        <textarea rows={3} value={reviewText} onChange={(e) => setReviewText(e.target.value)} placeholder="Share your feedback..." className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+        <button type="submit" className="w-full rounded-xl bg-slate-900 py-2.5 text-xs font-black text-white hover:bg-emerald-600">Submit Review</button>
+      </form>
     </div>
   </section>
 
-  <div className="overflow-hidden border-y border-white/10 bg-[#09090B] py-5 text-white">
-    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-around gap-6 px-4 sm:px-6">
-      <span className="text-xl font-black tracking-widest text-white">NEXORA GLOBAL</span>
-      <span className="font-mono text-lg font-bold tracking-tight text-emerald-400">
-        NEXORA // GLOBAL
-      </span>
-      <span className="text-lg font-light tracking-[0.28em] text-amber-300">
-        NEXORA GLOBAL
-      </span>
-      <span className="italic text-lg font-extrabold tracking-wide text-slate-200">
-        NEXORA GLOBAL
-      </span>
+  <div className="border-y border-white/10 bg-[#09090B] py-4 text-white">
+    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-around gap-4 px-4 text-base font-black">
+      <span className="tracking-widest">NEXORA GLOBAL</span>
+      <span className="font-mono text-emerald-400">NEXORA // GLOBAL</span>
+      <span className="font-light tracking-[0.25em] text-amber-300">NEXORA GLOBAL</span>
+      <span className="italic">NEXORA GLOBAL</span>
     </div>
   </div>
 
-  <footer className="bg-[#09090B] pt-14 pb-24 text-slate-300">
+  <footer className="bg-[#09090B] pt-12 pb-24 text-xs text-slate-300">
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-      <div className="space-y-3">
-        <p className="text-base font-black text-white">NEXORA GLOBAL</p>
-        <p className="text-xs leading-relaxed text-slate-400">
-          Official flagship storefront at nexora-shop-us.vercel.app. Tracked dispatch to 6 supported countries only.
-        </p>
-        <p className="text-xs font-semibold text-emerald-400">
-          {"Support: " + SUPPORT_EMAIL}
-        </p>
+      <div className="space-y-2">
+        <p className="text-sm font-black text-white">NEXORA GLOBAL</p>
+        <p className="text-slate-400">Shipping exclusively to United States, Canada, United Kingdom, Australia, Germany & France.</p>
+        <p className="font-semibold text-emerald-400">{SUPPORT_EMAIL}</p>
       </div>
-
-      <div className="space-y-2 text-xs">
-        <p className="font-bold uppercase tracking-wider text-white">Supported Countries</p>
-        <p className="text-slate-400">United States (8–12 Business Days)</p>
-        <p className="text-slate-400">Canada (9–14 Business Days)</p>
-        <p className="text-slate-400">United Kingdom (8–12 Business Days)</p>
-        <p className="text-slate-400">Australia (8–13 Business Days)</p>
-        <p className="text-slate-400">Germany (9–14 Business Days)</p>
-        <p className="text-slate-400">France (9–14 Business Days)</p>
+      <div className="space-y-1 text-slate-400">
+        <p className="font-bold text-white">Delivery Windows</p>
+        <p>United States: 8–12 Business Days</p>
+        <p>Canada: 9–14 Business Days</p>
+        <p>United Kingdom: 8–12 Business Days</p>
+        <p>Australia: 8–13 Business Days</p>
+        <p>Germany: 9–14 Business Days</p>
+        <p>France: 9–14 Business Days</p>
       </div>
-
-      <div className="space-y-2 text-xs">
-        <p className="font-bold uppercase tracking-wider text-white">Policies & Care</p>
-        <div>
-          <button
-            type="button"
-            onClick={() => setPolicyModal("shipping")}
-            className="text-slate-300 hover:text-emerald-400"
-          >
-            Shipping & Delivery Policy
-          </button>
-        </div>
-        <div>
-          <button
-            type="button"
-            onClick={() => setPolicyModal("returns")}
-            className="text-slate-300 hover:text-emerald-400"
-          >
-            Returns, Cancellations & Refunds
-          </button>
-        </div>
-        <div>
-          <button
-            type="button"
-            onClick={() => setPolicyModal("privacy")}
-            className="text-slate-300 hover:text-emerald-400"
-          >
-            Privacy & Terms
-          </button>
-        </div>
+      <div className="space-y-1.5">
+        <p className="font-bold text-white">Policies</p>
+        <div><button type="button" onClick={() => setPolicyModal("shipping")} className="hover:text-emerald-400">Shipping & Delivery Policy</button></div>
+        <div><button type="button" onClick={() => setPolicyModal("returns")} className="hover:text-emerald-400">Returns & Cancellations</button></div>
       </div>
-
-      <div className="space-y-2 text-xs">
-        <p className="font-bold uppercase tracking-wider text-white">Order Portal</p>
-        <div>
-          <button
-            type="button"
-            onClick={() => setIsAccountOpen(true)}
-            className="text-slate-300 hover:text-emerald-400"
-          >
-            Sign In / Track My Orders
-          </button>
-        </div>
-        <p className="text-slate-400">
-          Orders outside United States, Canada, United Kingdom, Australia, Germany & France are not accepted.
-        </p>
+      <div className="space-y-1.5">
+        <p className="font-bold text-white">Order Portal</p>
+        <div><button type="button" onClick={() => setIsAccountOpen(true)} className="hover:text-emerald-400">Sign In / Track My Orders</button></div>
+        <p className="text-slate-400">Orders outside the 6 supported countries are not accepted.</p>
       </div>
     </div>
-
-    <div className="mx-auto mt-10 max-w-7xl border-t border-white/10 px-4 pt-6 text-center text-xs text-slate-500 sm:px-6">
-      © 2026 NEXORA GLOBAL
-    </div>
+    <div className="mx-auto mt-8 max-w-7xl border-t border-white/10 px-4 pt-5 text-center text-slate-500">© 2026 NEXORA GLOBAL</div>
   </footer>
 
   {activeProduct ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 text-slate-900 shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-          <div>
-            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black text-emerald-800">
-              QUICK VIEW & BUNDLE CUSTOMIZER
-            </span>
-            <h3 className="mt-1 text-xl font-black text-slate-900">
-              {String(activeProduct.title || "")}
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActiveProduct(null)}
-            className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-200"
-          >
-            Close
-          </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 text-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 className="text-lg font-black">{String(activeProduct.title || "")}</h3>
+          <button type="button" onClick={() => setActiveProduct(null)} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">Close</button>
         </div>
-
-        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
           <div>
-            <div className="h-64 w-full overflow-hidden rounded-2xl bg-slate-100">
+            <div className="h-56 overflow-hidden rounded-2xl bg-slate-100">
               {activeProduct.Video ? (
-                <video
-                  src={String(activeProduct.Video)}
-                  controls
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className="h-full w-full object-cover"
-                />
+                <video src={String(activeProduct.Video)} controls autoPlay muted loop playsInline className="h-full w-full object-cover" />
               ) : (
-                <img
-                  src={extractImageList(activeProduct)[activeGalleryIdx] || extractImageList(activeProduct)[0]}
-                  alt={String(activeProduct.title || "Product")}
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  className="h-full w-full object-contain p-4"
-                />
+                <img src={extractImageList(activeProduct)[activeGalleryIdx] || extractImageList(activeProduct)[0]} alt="Preview" referrerPolicy="no-referrer" loading="lazy" className="h-full w-full object-contain p-3" />
               )}
             </div>
-
-            <div className="mt-3 flex gap-2">
+            <div className="mt-2 flex gap-2">
               {extractImageList(activeProduct).map((gUrl, gIdx) => (
-                <button
-                  key={gUrl + "-" + String(gIdx)}
-                  type="button"
-                  onClick={() => setActiveGalleryIdx(gIdx)}
-                  className={
-                    activeGalleryIdx === gIdx
-                      ? "h-14 w-14 overflow-hidden rounded-xl border-2 border-emerald-500 bg-slate-50 p-1"
-                      : "h-14 w-14 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1"
-                  }
-                >
-                  <img
-                    src={gUrl}
-                    alt={"Thumbnail " + String(gIdx + 1)}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    className="h-full w-full object-contain"
-                  />
+                <button key={gUrl + "-" + String(gIdx)} type="button" onClick={() => setActiveGalleryIdx(gIdx)} className={activeGalleryIdx === gIdx ? "h-12 w-12 rounded-lg border-2 border-emerald-500 p-1" : "h-12 w-12 rounded-lg border border-slate-200 p-1"}>
+                  <img src={gUrl} alt="Thumb" referrerPolicy="no-referrer" loading="lazy" className="h-full w-full object-contain" />
                 </button>
               ))}
             </div>
           </div>
-
-          <div className="space-y-4">
-            <p className="text-sm leading-relaxed text-slate-600">
-              {String(activeProduct.description || "High-demand flagship release built for daily reliability.")}
-            </p>
-
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Select Bundle Tier
-              </p>
-              <div className="mt-2 space-y-2">
-                <button
-                  type="button"
-                  onClick={() => setBundleTier(1)}
-                  className={
-                    bundleTier === 1
-                      ? "flex w-full items-center justify-between rounded-xl border-2 border-emerald-500 bg-emerald-50/50 px-3.5 py-2.5 text-left text-xs font-bold"
-                      : "flex w-full items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-left text-xs font-semibold"
-                  }
-                >
-                  <span>1x Single — 50% OFF</span>
-                  <span>{"$" + computeBundlePrice(activeProduct.price, 1)}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBundleTier(2)}
-                  className={
-                    bundleTier === 2
-                      ? "flex w-full items-center justify-between rounded-xl border-2 border-emerald-500 bg-emerald-50/50 px-3.5 py-2.5 text-left text-xs font-bold"
-                      : "flex w-full items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-left text-xs font-semibold"
-                  }
-                >
-                  <span>2x Duo Pack — Extra 10% OFF</span>
-                  <span>{"$" + computeBundlePrice(activeProduct.price, 2)}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBundleTier(3)}
-                  className={
-                    bundleTier === 3
-                      ? "flex w-full items-center justify-between rounded-xl border-2 border-emerald-500 bg-emerald-50/50 px-3.5 py-2.5 text-left text-xs font-bold"
-                      : "flex w-full items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-left text-xs font-semibold"
-                  }
-                >
-                  <span>3x Family Pack — Extra 15% OFF</span>
-                  <span>{"$" + computeBundlePrice(activeProduct.price, 3)}</span>
-                </button>
-              </div>
+          <div className="space-y-3">
+            <p className="text-xs text-slate-600">{String(activeProduct.description || "")}</p>
+            <div className="space-y-1.5">
+              <button type="button" onClick={() => setBundleTier(1)} className={bundleTier === 1 ? "flex w-full justify-between rounded-xl border-2 border-emerald-500 px-3 py-2 text-xs font-bold" : "flex w-full justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs"}>
+                <span>1x Single</span><span>{"$" + computeBundlePrice(activeProduct.price, 1)}</span>
+              </button>
+              <button type="button" onClick={() => setBundleTier(2)} className={bundleTier === 2 ? "flex w-full justify-between rounded-xl border-2 border-emerald-500 px-3 py-2 text-xs font-bold" : "flex w-full justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs"}>
+                <span>2x Duo — Extra 10% OFF</span><span>{"$" + computeBundlePrice(activeProduct.price, 2)}</span>
+              </button>
+              <button type="button" onClick={() => setBundleTier(3)} className={bundleTier === 3 ? "flex w-full justify-between rounded-xl border-2 border-emerald-500 px-3 py-2 text-xs font-bold" : "flex w-full justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs"}>
+                <span>3x Pack — Extra 15% OFF</span><span>{"$" + computeBundlePrice(activeProduct.price, 3)}</span>
+              </button>
             </div>
-
             <div>
-              <label className="block text-xs font-bold text-slate-700">
-                Delivery Country Preview
-              </label>
-              <select
-                value={selectedCountry}
-                onChange={(e) => applyCountryAndLanguage(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900"
-              >
-                {SUPPORTED_COUNTRIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
+              <select value={selectedCountry} onChange={(e) => applyCountryAndLanguage(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                {SUPPORTED_COUNTRIES.map((c) => (<option key={c} value={c}>{c}</option>))}
                 <option value="Other Country (Not Supported)">Other Country (Not Supported)</option>
               </select>
               {regionInfo ? (
-                <p className="mt-1.5 text-xs font-semibold text-emerald-700">
-                  {regionInfo.days +
-                    " via " +
-                    regionInfo.courier +
-                    " • Est. " +
-                    formatEtaDate(nowMs + regionInfo.minDays * 86400000) +
-                    " – " +
-                    formatEtaDate(nowMs + regionInfo.maxDays * 86400000)}
-                </p>
+                <p className="mt-1 text-xs font-semibold text-emerald-700">{regionInfo.days + " • Est. " + formatEtaDate(nowMs + regionInfo.minDays * 86400000) + " – " + formatEtaDate(nowMs + regionInfo.maxDays * 86400000)}</p>
               ) : (
-                <p className="mt-1.5 text-xs font-bold text-red-600">
-                  Ordering Unavailable: NEXORA GLOBAL ships exclusively to United States, Canada, United Kingdom, Australia, Germany & France.
-                </p>
+                <p className="mt-1 text-xs font-bold text-red-600">Shipping only to United States, Canada, United Kingdom, Australia, Germany & France.</p>
               )}
             </div>
-
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => addItemToCart(activeProduct, bundleTier, computeBundlePrice(activeProduct.price, bundleTier))}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-black text-slate-900 hover:bg-slate-50"
-              >
-                {t.addToCart}
-              </button>
-              <button
-                type="button"
-                onClick={() => startCheckout(activeProduct, bundleTier, computeBundlePrice(activeProduct.price, bundleTier))}
-                className="rounded-xl bg-emerald-600 px-4 py-3 text-xs font-black text-white hover:bg-emerald-500"
-              >
-                {t.buyNow + " — $" + computeBundlePrice(activeProduct.price, bundleTier)}
-              </button>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onClick={() => addItemToCart(activeProduct, bundleTier, computeBundlePrice(activeProduct.price, bundleTier))} className="rounded-xl border border-slate-300 py-2.5 text-xs font-black">{t.addToCart}</button>
+              <button type="button" onClick={() => startCheckout(activeProduct, bundleTier, computeBundlePrice(activeProduct.price, bundleTier))} className="rounded-xl bg-emerald-600 py-2.5 text-xs font-black text-white">{t.buyNow + " — $" + computeBundlePrice(activeProduct.price, bundleTier)}</button>
             </div>
           </div>
         </div>
@@ -1157,75 +604,24 @@ return (
   ) : null}
 
   {isCartOpen ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-3xl bg-white p-6 text-slate-900 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+      <div className="w-full max-w-md rounded-3xl bg-white p-6 text-slate-900">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="text-lg font-black text-slate-900">{t.cart}</h3>
-          <button
-            type="button"
-            onClick={() => setIsCartOpen(false)}
-            className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700"
-          >
-            Close
-          </button>
+          <h3 className="text-base font-black">{t.cart}</h3>
+          <button type="button" onClick={() => setIsCartOpen(false)} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">Close</button>
         </div>
-
         {cart.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-500">Your cart is currently empty.</p>
+          <p className="py-6 text-center text-xs text-slate-500">Your cart is empty.</p>
         ) : (
-          <div className="mt-4 space-y-3">
+          <div className="mt-3 space-y-2.5">
             {cart.map((cItem, idx) => (
-              <div
-                key={String(cItem.id) + "-" + String(idx)}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 p-3"
-              >
-                <div className="flex items-center gap-3">
-                  <img
-                    src={cItem.image}
-                    alt={String(cItem.title)}
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                    className="h-12 w-12 rounded-lg object-contain bg-slate-50 p-1"
-                  />
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">{String(cItem.title)}</p>
-                    <p className="text-[11px] text-slate-500">
-                      {"Qty: " + String(cItem.qty) + " • $" + String(cItem.price)}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setCart((prev) => prev.filter((_, i) => i !== idx))}
-                  className="text-xs font-bold text-red-600 hover:underline"
-                >
-                  Remove
-                </button>
+              <div key={String(cItem.id) + "-" + String(idx)} className="flex items-center justify-between rounded-xl border border-slate-200 p-2.5 text-xs">
+                <span className="font-bold">{String(cItem.title) + " x" + String(cItem.qty)}</span>
+                <button type="button" onClick={() => setCart((prev) => prev.filter((_, i) => i !== idx))} className="font-bold text-red-600">Remove</button>
               </div>
             ))}
-
-            <div className="flex items-center justify-between border-t border-slate-200 pt-3 text-sm font-black">
-              <span>Subtotal</span>
-              <span>{"$" + cartTotal}</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsCartOpen(false);
-                setCheckoutItem({
-                  title: "Cart Bundle (" + String(cart.length) + " items)",
-                  unitPrice: cartTotal,
-                  totalPrice: cartTotal,
-                  image: cart[0] ? cart[0].image : heroImages[0]
-                });
-                setCheckoutQty(1);
-                setIsCheckoutOpen(true);
-              }}
-              className="w-full rounded-xl bg-emerald-600 py-3 text-xs font-black text-white hover:bg-emerald-500"
-            >
-              Proceed to Checkout
-            </button>
+            <div className="flex justify-between border-t pt-2.5 text-sm font-black"><span>Total</span><span>{"$" + cartTotal}</span></div>
+            <button type="button" onClick={() => { setIsCartOpen(false); setCheckoutItem({ title: "Cart Order", totalPrice: cartTotal }); setCheckoutQty(1); setIsCheckoutOpen(true); }} className="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-black text-white">Checkout</button>
           </div>
         )}
       </div>
@@ -1233,199 +629,58 @@ return (
   ) : null}
 
   {isCheckoutOpen ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 text-slate-900 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 text-slate-900">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="text-lg font-black text-slate-900">Express Global Checkout</h3>
-          <button
-            type="button"
-            onClick={() => setIsCheckoutOpen(false)}
-            className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700"
-          >
-            Close
-          </button>
+          <h3 className="text-base font-black">Checkout</h3>
+          <button type="button" onClick={() => setIsCheckoutOpen(false)} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">Close</button>
         </div>
-
-        <form onSubmit={handleCheckoutSubmit} className="mt-4 space-y-3">
-          <div className="flex items-center justify-between rounded-2xl bg-slate-50 p-3 text-xs font-bold">
-            <span>{checkoutItem ? checkoutItem.title : "Selected Order"}</span>
-            <span className="text-sm font-black text-emerald-700">
-              {"$" + String((checkoutItem && checkoutItem.totalPrice) || cartTotal)}
-            </span>
+        <form onSubmit={handleCheckoutSubmit} className="mt-3 space-y-2.5">
+          <div className="flex justify-between rounded-xl bg-slate-50 p-3 text-xs font-bold">
+            <span>{checkoutItem ? checkoutItem.title : "Order"}</span>
+            <span className="text-emerald-700">{"$" + String((checkoutItem && checkoutItem.totalPrice) || cartTotal)}</span>
           </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700">Country / Region</label>
-            <select
-              value={selectedCountry}
-              onChange={(e) => applyCountryAndLanguage(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900"
-            >
-              {SUPPORTED_COUNTRIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-              <option value="Other Country (Not Supported)">Other Country (Not Supported)</option>
-            </select>
-          </div>
-
+          <select value={selectedCountry} onChange={(e) => applyCountryAndLanguage(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+            {SUPPORTED_COUNTRIES.map((c) => (<option key={c} value={c}>{c}</option>))}
+            <option value="Other Country (Not Supported)">Other Country (Not Supported)</option>
+          </select>
           {!isSupportedCountry ? (
-            <div className="rounded-xl border border-red-300 bg-red-50 p-3 text-xs font-black text-red-700">
-              ⚠️ Ordering Unavailable: NEXORA GLOBAL ships exclusively to United States, Canada, United Kingdom, Australia, Germany & France.
+            <div className="rounded-xl border border-red-300 bg-red-50 p-2.5 text-xs font-bold text-red-700">
+              Only United States, Canada, United Kingdom, Australia, Germany & France are supported.
             </div>
           ) : regionInfo ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900">
-              {regionInfo.days +
-                " via " +
-                regionInfo.courier +
-                " • Estimated Arrival: " +
-                formatEtaDate(nowMs + regionInfo.minDays * 86400000) +
-                " – " +
-                formatEtaDate(nowMs + regionInfo.maxDays * 86400000)}
+            <div className="rounded-xl bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-900">
+              {regionInfo.courier + " • " + regionInfo.days + " • " + formatEtaDate(nowMs + regionInfo.minDays * 86400000) + " – " + formatEtaDate(nowMs + regionInfo.maxDays * 86400000)}
             </div>
           ) : null}
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-bold text-slate-700">Full Name</label>
-              <input
-                type="text"
-                required
-                value={custName}
-                onChange={(e) => setCustName(e.target.value)}
-                placeholder="Alex Morgan"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700">Email for Order Tracking</label>
-              <input
-                type="email"
-                required
-                value={custEmail}
-                onChange={(e) => setCustEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
+          <input type="text" required value={custName} onChange={(e) => setCustName(e.target.value)} placeholder="Full Name" className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <input type="email" required value={custEmail} onChange={(e) => setCustEmail(e.target.value)} placeholder="Email" className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <input type="text" required value={custAddress} onChange={(e) => setCustAddress(e.target.value)} placeholder="Street Address" className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <div className="grid grid-cols-2 gap-2">
+            <input type="text" required value={custCity} onChange={(e) => setCustCity(e.target.value)} placeholder="City" className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+            <input type="text" required value={custPostal} onChange={(e) => setCustPostal(e.target.value)} placeholder="Postal Code" className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
           </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700">Street Address</label>
-            <input
-              type="text"
-              required
-              value={custAddress}
-              onChange={(e) => setCustAddress(e.target.value)}
-              placeholder="742 Evergreen Terrace"
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700">City</label>
-              <input
-                type="text"
-                required
-                value={custCity}
-                onChange={(e) => setCustCity(e.target.value)}
-                placeholder="City"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700">Postal Code</label>
-              <input
-                type="text"
-                required
-                value={custPostal}
-                onChange={(e) => setCustPostal(e.target.value)}
-                placeholder="Postal / ZIP"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={!isSupportedCountry}
-            className={
-              !isSupportedCountry
-                ? "w-full cursor-not-allowed rounded-xl bg-slate-300 py-3 text-xs font-black text-slate-500"
-                : "w-full rounded-xl bg-emerald-600 py-3 text-xs font-black text-white hover:bg-emerald-500"
-            }
-          >
-            Continue to Secure Checkout
-          </button>
+          <button type="submit" disabled={!isSupportedCountry} className={!isSupportedCountry ? "w-full cursor-not-allowed rounded-xl bg-slate-300 py-2.5 text-xs font-black text-slate-500" : "w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-black text-white"}>Continue to Checkout</button>
         </form>
       </div>
     </div>
   ) : null}
 
   {isAccountOpen ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 text-slate-900 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 text-slate-900">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div>
-            <h3 className="text-lg font-black text-slate-900">My Orders & Live Tracking</h3>
-            <p className="text-xs text-slate-500">
-              Sign in with your checkout Gmail/email to view live shipment status.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsAccountOpen(false)}
-            className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700"
-          >
-            Close
-          </button>
+          <h3 className="text-base font-black">{t.signInOrders}</h3>
+          <button type="button" onClick={() => setIsAccountOpen(false)} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">Close</button>
         </div>
-
-        <form onSubmit={handleAccountSignIn} className="mt-4 flex flex-col gap-2 sm:flex-row">
-          <input
-            type="email"
-            required
-            value={accountEmailInput}
-            onChange={(e) => setAccountEmailInput(e.target.value)}
-            placeholder="Enter your order email..."
-            className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
-          />
-          <button
-            type="submit"
-            className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-black text-white hover:bg-emerald-600"
-          >
-            Sign In & Sync
-          </button>
+        <form onSubmit={handleAccountSignIn} className="mt-3 flex gap-2">
+          <input type="email" required value={accountEmailInput} onChange={(e) => setAccountEmailInput(e.target.value)} placeholder="Enter your Gmail / email..." className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <button type="submit" className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-black text-white">Sync</button>
         </form>
-
-        {savedEmail ? (
-          <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-            <span>{"Active email: " + savedEmail}</span>
-            <button
-              type="button"
-              onClick={() => fetchOrdersByEmail(savedEmail)}
-              className="font-bold text-emerald-700 hover:underline"
-            >
-              Refresh Orders
-            </button>
-          </div>
-        ) : null}
-
-        {actionFeedback ? (
-          <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs font-bold text-emerald-800">
-            {actionFeedback}
-          </div>
-        ) : null}
-
-        <div className="mt-5 space-y-4">
-          {loadingOrders ? (
-            <p className="text-sm text-slate-500">Loading your orders...</p>
-          ) : trackedOrders.length === 0 ? (
-            <p className="rounded-2xl bg-slate-50 p-5 text-center text-sm text-slate-500">
-              No orders synced for this email yet.
-            </p>
+        {actionFeedback ? <p className="mt-2 text-xs font-bold text-emerald-700">{actionFeedback}</p> : null}
+        <div className="mt-4 space-y-3">
+          {trackedOrders.length === 0 ? (
+            <p className="rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">No orders synced yet.</p>
           ) : (
             trackedOrders.map((ord, idx) => {
               const oid = String((ord && (ord.orderId || ord.id)) || ("ORD-" + String(idx + 1)));
@@ -1434,61 +689,19 @@ return (
               const elapsedMs = createdMs > 0 && nowMs > 0 ? nowMs - createdMs : -1;
               const canCancel = statusStr === "Pending" && elapsedMs >= 0 && elapsedMs <= 12 * 3600 * 1000;
               const canReturn = statusStr.toLowerCase() === "delivered";
-
               return (
-                <div
-                  key={oid + "-" + String(idx)}
-                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-black text-slate-900">{"Order #" + oid}</p>
-                      <p className="text-xs text-slate-600">
-                        {String((ord && ord.productTitle) || "Flagship Drop") +
-                          " • $" +
-                          String((ord && ord.totalPrice) || "")}
-                      </p>
-                    </div>
-                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
-                      {statusStr}
-                    </span>
+                <div key={oid + "-" + String(idx)} className="rounded-2xl border border-slate-200 p-4 text-xs">
+                  <div className="flex justify-between font-black">
+                    <span>{"Order #" + oid}</span>
+                    <span className="text-emerald-700">{statusStr}</span>
                   </div>
-
-                  <div className="mt-4 border-l-2 border-emerald-500 pl-4 text-xs text-slate-600 space-y-2">
-                    <div>
-                      <span className="font-bold text-slate-900">Order Placed</span> — Confirmed in system
-                    </div>
-                    <div>
-                      <span className="font-bold text-slate-900">Courier Dispatch</span> —{" "}
-                      {String((ord && ord.country) || selectedCountry) +
-                        " (" +
-                        String((ord && ord.courier) || "Tracked Courier") +
-                        ")"}
-                    </div>
-                    <div>
-                      <span className="font-bold text-slate-900">Current Status</span> — {statusStr}
-                    </div>
+                  <div className="mt-3 space-y-1 border-l-2 border-emerald-500 pl-3 text-slate-600">
+                    <p>Confirmed • {String((ord && ord.country) || selectedCountry)}</p>
+                    <p>Status: {statusStr}</p>
                   </div>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {canCancel ? (
-                      <button
-                        type="button"
-                        onClick={() => handleCancelOrder(ord)}
-                        className="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50"
-                      >
-                        Cancel Order (12h)
-                      </button>
-                    ) : null}
-                    {canReturn ? (
-                      <button
-                        type="button"
-                        onClick={() => handleReturnOrder(ord)}
-                        className="rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-50"
-                      >
-                        Request Return / Refund (7d)
-                      </button>
-                    ) : null}
+                  <div className="mt-3 flex gap-2">
+                    {canCancel ? <button type="button" onClick={() => handleCancelOrder(ord)} className="rounded-lg border border-red-300 px-3 py-1 font-bold text-red-700">Cancel Order (12h)</button> : null}
+                    {canReturn ? <button type="button" onClick={() => handleReturnOrder(ord)} className="rounded-lg border border-amber-400 px-3 py-1 font-bold text-amber-800">Request Return / Refund (7d)</button> : null}
                   </div>
                 </div>
               );
@@ -1500,102 +713,48 @@ return (
   ) : null}
 
   {policyModal ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-3xl bg-white p-6 text-slate-900 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="text-lg font-black text-slate-900">
-            {policyModal === "shipping"
-              ? "Shipping & Delivery Policy"
-              : policyModal === "returns"
-                ? "Returns, Cancellations & Refunds"
-                : "Privacy & Terms"}
-          </h3>
-          <button
-            type="button"
-            onClick={() => setPolicyModal("")}
-            className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700"
-          >
-            Close
-          </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+      <div className="w-full max-w-md rounded-3xl bg-white p-6 text-xs text-slate-700">
+        <div className="flex items-center justify-between border-b pb-2.5">
+          <h3 className="text-sm font-black text-slate-900">Store Policy</h3>
+          <button type="button" onClick={() => setPolicyModal("")} className="rounded-full bg-slate-100 px-3 py-1 font-bold">Close</button>
         </div>
-
-        <div className="mt-4 space-y-3 text-xs leading-relaxed text-slate-700">
-          <p>
-            NEXORA GLOBAL ships exclusively to 6 supported countries: United States, Canada, United Kingdom, Australia, Germany & France. Orders outside these 6 countries are not accepted.
-          </p>
-          <p>
-            Transit windows (8–14 Business Days): United States (8–12 Business Days), United Kingdom (8–12 Business Days), Australia (8–13 Business Days), Canada (9–14 Business Days), Germany (9–14 Business Days), and France (9–14 Business Days).
-          </p>
-          <p>
-            Pending orders may be cancelled within 12 hours of placement, and delivered orders are eligible for return/refund requests within 7 days of delivery.
-          </p>
-          <p className="font-bold text-slate-900">
-            {"Official Support Email: " + SUPPORT_EMAIL}
-          </p>
+        <div className="mt-3 space-y-2">
+          <p>Supported countries: United States, Canada, United Kingdom, Australia, Germany & France (8–14 business days). Orders outside these 6 countries are not accepted.</p>
+          <p className="font-bold text-slate-900">{"Support: " + SUPPORT_EMAIL}</p>
         </div>
       </div>
     </div>
   ) : null}
 
   {showToast ? (
-    <div className="fixed bottom-4 left-4 z-40 max-w-xs rounded-2xl border border-white/15 bg-[#09090B]/95 px-4 py-3 text-xs font-semibold text-white shadow-2xl backdrop-blur-md">
-      {TOAST_BUYER_POOL[toastIndex]}
+    <div className="fixed bottom-4 left-4 z-40 rounded-2xl border border-white/15 bg-[#09090B]/95 px-4 py-2.5 text-xs font-semibold text-white shadow-xl">
+      {TOAST_BUYERS[toastIndex]}
     </div>
   ) : null}
 
   <div className="fixed bottom-4 right-4 z-40">
     {chatOpen ? (
-      <div className="w-80 rounded-3xl border border-slate-200 bg-white p-4 text-slate-900 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-          <span className="text-xs font-black text-slate-900">{t.chatTitle}</span>
-          <button
-            type="button"
-            onClick={() => setChatOpen(false)}
-            className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700"
-          >
-            Close
-          </button>
+      <div className="w-72 rounded-3xl border border-slate-200 bg-white p-4 text-xs text-slate-900 shadow-2xl">
+        <div className="flex items-center justify-between border-b pb-2 font-black">
+          <span>{t.chatTitle}</span>
+          <button type="button" onClick={() => setChatOpen(false)} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px]">Close</button>
         </div>
-
-        <div className="mt-3 max-h-48 space-y-2 overflow-y-auto text-xs">
+        <div className="mt-2 max-h-40 space-y-1.5 overflow-y-auto">
           {chatMessages.map((m, idx) => (
-            <div
-              key={String(idx)}
-              className={
-                m.sender === "user"
-                  ? "ml-auto rounded-2xl bg-emerald-600 px-3 py-2 text-white"
-                  : "mr-auto rounded-2xl bg-slate-100 px-3 py-2 text-slate-800"
-              }
-            >
+            <div key={String(idx)} className={m.sender === "user" ? "ml-auto rounded-xl bg-emerald-600 px-2.5 py-1.5 text-white" : "rounded-xl bg-slate-100 px-2.5 py-1.5"}>
               {String(m.text)}
             </div>
           ))}
         </div>
-
-        <form onSubmit={handleSendChat} className="mt-3 flex gap-1.5">
-          <input
-            type="text"
-            value={chatInput}
-            onChange={(e) => setChatInput(e.target.value)}
-            placeholder={t.chatPlaceholder}
-            className="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-black text-white hover:bg-emerald-500"
-          >
-            Send
-          </button>
+        <form onSubmit={handleSendChat} className="mt-2 flex gap-1">
+          <input type="text" value={chatInput} onChange={(e) => setChatInput(e.target.value)} placeholder={t.chatPlaceholder} className="flex-1 rounded-xl border border-slate-300 px-2.5 py-1.5" />
+          <button type="submit" className="rounded-xl bg-emerald-600 px-3 font-black text-white">Send</button>
         </form>
       </div>
     ) : (
-      <button
-        type="button"
-        onClick={() => setChatOpen(true)}
-        className="flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-3 text-xs font-black text-slate-950 shadow-xl transition hover:scale-105 hover:bg-emerald-400"
-      >
-        <span className="h-2 w-2 rounded-full bg-slate-950" />
-        <span>{t.chatTitle}</span>
+      <button type="button" onClick={() => setChatOpen(true)} className="rounded-full bg-emerald-500 px-4 py-3 text-xs font-black text-slate-950 shadow-xl hover:bg-emerald-400">
+        {t.chatTitle}
       </button>
     )}
   </div>
