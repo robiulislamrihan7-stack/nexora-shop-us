@@ -537,13 +537,13 @@ const cartTotal = cart
 const topTrackedOrder = trackedOrders[0] || null;
 
 return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <div className="sticky top-0 z-50 flex h-8 items-center justify-center bg-[#09090B] px-4 text-xs font-bold text-white">
-        <span>{t.flashPrefix + formatCountdown(secondsLeft)}</span>
-      </div>
 
 
-  <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090B]/95 text-white backdrop-blur-xl">
+{t.flashPrefix + formatCountdown(secondsLeft)}
+
+
+```
+  <header className="sticky top-8 z-40 border-b border-white/10 bg-[#09090B]/95 text-white backdrop-blur-xl">
     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
       <a href="#top" className="flex items-center gap-2.5 text-base font-black tracking-tight text-white">
         <span className="inline-block h-3 w-3 rounded-full bg-emerald-400 shadow-lg shadow-emerald-400/70" />
@@ -1600,6 +1600,8 @@ return (
     )}
   </div>
 </div>
+
+```
 
 );
 }
