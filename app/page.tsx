@@ -406,9 +406,11 @@ const topTrackedOrder = trackedOrders && trackedOrders.length > 0 ? trackedOrder
 
 return (
 
-{t.flashPrefix + formatCountdown(secondsLeft)}
+    <div className="min-h-screen bg-white text-slate-900">
+      <div className="bg-[#09090B] px-4 py-2 text-center text-xs font-bold text-white">
+        <span>{t.flashPrefix + formatCountdown(secondsLeft)}</span>
+      </div>
 
-```
   {topTrackedOrder ? (
     <div className="bg-emerald-600 text-white py-2 px-4 text-center text-xs font-semibold flex items-center justify-center gap-3">
       <span>{"📦 Package Status: " + String(topTrackedOrder.status || "Processing") + " • Order #" + String(topTrackedOrder.id || topTrackedOrder.orderId || "")}</span>
