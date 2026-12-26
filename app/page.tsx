@@ -180,7 +180,6 @@ fetch(PRODUCT_API_URL)
     setLoadingProducts(false);
   });
 
-```
 
 }, []);
 
@@ -294,7 +293,7 @@ headers: { "Content-Type": "text/plain" },
 body: JSON.stringify(orderPayload)
 }).catch(() => {});
 
-```
+
 try {
   window.localStorage.setItem("nexora_user_email", custEmail);
 } catch (err) {}
@@ -304,7 +303,6 @@ setTimeout(() => {
   window.location.href = targetUrl;
 }, 350);
 
-```
 
 };
 
@@ -364,7 +362,6 @@ setChatSending(true);
 setChatMessages((prev: any) => [...prev, { sender: "user", text: userText }]);
 setChatInput("");
 
-```
 const topOrderId = trackedOrders && trackedOrders.length > 0 ? String(trackedOrders[0].id || trackedOrders[0].orderId || "None") : "None";
 fetch(WEB_SUPPORT_API_URL, {
   method: "POST",
@@ -389,7 +386,6 @@ setTimeout(() => {
   setChatSending(false);
 }, 450);
 
-```
 
 };
 
@@ -877,8 +873,6 @@ return (
     )}
   </div>
 </div>
-
-```
 
 );
 }
