@@ -128,6 +128,17 @@ const getCleanImage = (raw: any) => {
     .filter((s) => s.startsWith("http"));
   return parts.length > 0 ? parts[0] : "";
 };
+
+const getUniqueStats = (title: any, idx: number) => {
+  const str = String(title || "NEXORA");
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) % 10000;
+  }
+  const soldCount = 680 + ((hash + (idx + 1) * 373) % 2640);
+  const stockLeft = 3 + ((hash + idx * 7) % 8);
+  return { sold: soldCount.toLocaleString(), stock: stockLeft };
+};
 export default function NexoraFlagshipStore() {
   const [lang, setLang] = useState("EN");
   const [products, setProducts] = useState([] as any[]);
@@ -136,6 +147,7 @@ export default function NexoraFlagshipStore() {
   const [nowMs, setNowMs] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(14285);
   const [brandGlide, setBrandGlide] = useState(0);
+  const [heroIdx, setHeroIdx] = useState(0);
 
   const [reviews, setReviews] = useState(REVIEW_POOL as any[]);
   const [poolCursor, setPoolCursor] = useState(3);
@@ -283,7 +295,25 @@ export default function NexoraFlagshipStore() {
     fetch(PRODUCT_API_URL)
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data)) setProducts(data);
+        const rawArr = Array.isArray(data)
+          ? data
+          : Array.isArray(data && data.products)
+          ? data.products
+          : Array.isArray(data && data.data)
+          ? data.data
+          : new Array();
+        const normalized = rawArr
+          .map((p: any) => ({
+            title: p.title || p.Title || p.name || p.Name || "",
+            price: p.price || p.Price || p.sellingPrice || "19.99",
+            Image: p.Image || p.image || p.Images || p.images || "",
+            Images: p.Images || p.images || p.Image || p.image || "",
+            Video: p.Video || p.video || "",
+            description: p.description || p.Description || "",
+            buy_link: p.buy_link || p.link || ""
+          }))
+          .filter((p: any) => String(p.title).trim() !== "");
+        setProducts(normalized);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -296,7 +326,6 @@ export default function NexoraFlagshipStore() {
       clearInterval(toastTimer);
     };
   }, []);
-
   const formatCountdown = (sec: number) => {
     const h = Math.floor(sec / 3600);
     const m = Math.floor((sec % 3600) / 60);
@@ -534,7 +563,11 @@ export default function NexoraFlagshipStore() {
   const filteredProducts = products.filter((p: any) =>
     String(p.title || "").toLowerCase().includes(searchQuery.toLowerCase())
   );
-  const spotlightProduct = products.length > 0 ? products[0] : null;
+  const videoProducts = products.filter((p: any) =>
+    String(p.Video || "").trim().startsWith("http")
+  );
+  const spotlightProduct =
+    products.length > 0 ? products[heroIdx % products.length] : null;
   const visibleReviews = reviews.slice(0, 3);
   const activeToast = RECENT_PURCHASES[purchaseIdx % RECENT_PURCHASES.length];
 
@@ -638,9 +671,11 @@ export default function NexoraFlagshipStore() {
           </span>
         </div>
       )}
+      <section className="relative overflow-hidden bg-[#09090B] py-14 text-white sm:py-20">
+        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 animate-pulse rounded-full bg-emerald-500/20 blur-3xl"></div>
+        <div className="pointer-events-none absolute -right-24 bottom-10 h-72 w-72 animate-pulse rounded-full bg-amber-500/15 blur-3xl"></div>
 
-      <section className="bg-[#09090B] py-14 text-white sm:py-20">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-bold text-emerald-400">
               <span className="relative flex h-2 w-2">
@@ -680,7 +715,7 @@ export default function NexoraFlagshipStore() {
           </div>
 
           <div className="mx-auto w-full max-w-md">
-            <div className="group rounded-3xl border border-white/15 bg-white/10 p-4 shadow-2xl transition-all duration-700 hover:-translate-y-3 hover:scale-[1.03] hover:border-emerald-400/60">
+            <div className="group rounded-3xl border border-white/15 bg-white/10 p-4 shadow-2xl backdrop-blur-md transition-all duration-700 hover:-translate-y-3 hover:scale-[1.03] hover:border-emerald-400/60">
               {spotlightProduct ? (
                 <div>
                   <div className="relative aspect-square overflow-hidden rounded-2xl bg-white p-3">
@@ -699,13 +734,14 @@ export default function NexoraFlagshipStore() {
                         alt={spotlightProduct.title}
                         referrerPolicy="no-referrer"
                         loading="lazy"
-                        className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1"
+                        className="h-full w-full object-contain transition-transform duration-700 group-hover:rotate-1 group-hover:scale-110"
                       />
                     )}
                     <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-extrabold text-white">
                       🔥 #1 VIRAL DROP
                     </span>
                   </div>
+
                   <div className="mt-4 flex items-center justify-between gap-3">
                     <div>
                       <p className="line-clamp-1 text-sm font-extrabold text-white">
@@ -737,6 +773,60 @@ export default function NexoraFlagshipStore() {
           </div>
         </div>
       </section>
+
+      {videoProducts.length > 0 && (
+        <section className="border-b border-slate-200 bg-white py-10">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="mb-5 flex items-center justify-between">
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-widest text-red-600">
+                  ▶ Live Viral Shorts &amp; Reels
+                </span>
+                <h2 className="mt-1 text-2xl font-black text-slate-950">
+                  Watch Viral Demos &amp; Shop Instantly
+                </h2>
+              </div>
+              <span className="text-xs font-bold text-slate-500">Tap any reel to shop</span>
+            </div>
+
+            <div className="flex gap-4 overflow-x-auto pb-2">
+              {videoProducts.map((vp: any, i: number) => {
+                const stats = getUniqueStats(vp.title, i);
+                return (
+                  <div
+                    key={String(vp.title) + i}
+                    onClick={() => openQuickView(vp)}
+                    className="group relative h-80 w-48 shrink-0 cursor-pointer overflow-hidden rounded-3xl bg-slate-950 shadow-lg transition-transform duration-500 hover:-translate-y-2"
+                  >
+                    <video
+                      src={String(vp.Video).trim()}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="h-full w-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                      {"🔥 " + stats.sold + " Sold"}
+                    </span>
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent p-3.5 text-white">
+                      <p className="line-clamp-1 text-xs font-extrabold">{vp.title}</p>
+                      <div className="mt-1.5 flex items-center justify-between">
+                        <span className="text-sm font-black text-emerald-400">
+                          {"$" + vp.price}
+                        </span>
+                        <span className="rounded-lg bg-emerald-500 px-2.5 py-1 text-[10px] font-extrabold text-slate-950">
+                          {t.buyNow}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
       <main id="flash-drops" className="bg-[#F8FAFC] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
@@ -767,6 +857,7 @@ export default function NexoraFlagshipStore() {
               {filteredProducts.map((item: any, idx: number) => {
                 const imgUrl = getCleanImage(item.Image || item.Images);
                 const hasVideo = String(item.Video || "").trim().startsWith("http");
+                const stats = getUniqueStats(item.title, idx);
                 return (
                   <div
                     key={String(item.title) + idx}
@@ -809,9 +900,10 @@ export default function NexoraFlagshipStore() {
                       </span>
                     </div>
 
-                    <p className="mt-1 text-xs font-bold text-emerald-600">
-                      ● In Stock • Tracked US &amp; Europe Shipping
-                    </p>
+                    <div className="mt-2.5 flex items-center justify-between rounded-xl bg-amber-50 px-3 py-1.5 text-[11px] font-extrabold text-amber-900">
+                      <span>{"🔥 " + stats.sold + "+ Sold"}</span>
+                      <span className="text-red-600">{"⚡ Only " + stats.stock + " left"}</span>
+                    </div>
 
                     <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
                       <button
@@ -834,7 +926,6 @@ export default function NexoraFlagshipStore() {
           )}
         </div>
       </main>
-
       <section className="border-t border-slate-200 bg-white py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
@@ -915,6 +1006,7 @@ export default function NexoraFlagshipStore() {
           </div>
         </div>
       </section>
+
       <section className="overflow-hidden border-t border-slate-200 bg-white py-6">
         <div
           className={
@@ -998,7 +1090,6 @@ export default function NexoraFlagshipStore() {
           </div>
         </div>
       </footer>
-
       {showPurchaseToast && activeToast && (
         <div className="fixed bottom-5 left-4 z-30 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-2xl backdrop-blur-md">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-xs font-black text-emerald-700">
@@ -1117,6 +1208,7 @@ export default function NexoraFlagshipStore() {
           </button>
         )}
       </div>
+
       {selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
@@ -1264,7 +1356,6 @@ export default function NexoraFlagshipStore() {
           </div>
         </div>
       )}
-
       {cartOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
           <div className="flex h-full w-full max-w-md flex-col bg-white p-6 shadow-2xl">
@@ -1279,6 +1370,12 @@ export default function NexoraFlagshipStore() {
                 ✕
               </button>
             </div>
+
+            {cartCount === 1 && (
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-900">
+                ⚡ Add 1 more item to unlock an Extra 10% Bundle Discount!
+              </div>
+            )}
 
             <div className="flex-1 space-y-3 overflow-y-auto py-4">
               {cart.length === 0 ? (
