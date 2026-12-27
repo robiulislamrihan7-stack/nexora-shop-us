@@ -196,6 +196,7 @@ export default function NexoraFlagshipStore() {
   ] as any[]);
 
   const [policyModal, setPolicyModal] = useState("");
+  const [paymentSuccessOpen, setPaymentSuccessOpen] = useState(false);
 
   const normalizeOrders = (rawList: any[], targetEmail: string) => {
     const cleanEmail = targetEmail.trim().toLowerCase();
@@ -249,6 +250,10 @@ export default function NexoraFlagshipStore() {
 
   useEffect(() => {
     setNowMs(Date.now());
+    if (window.location.search.indexOf("payment=success") !== -1) {
+      setPaymentSuccessOpen(true);
+    }
+
     const navLang = String(navigator.language || "").toLowerCase();
     if (navLang.startsWith("de")) setLang("DE");
     else if (navLang.startsWith("fr")) setLang("FR");
@@ -763,6 +768,20 @@ export default function NexoraFlagshipStore() {
                       {t.buyNow}
                     </button>
                   </div>
+
+                  {products.length > 1 && (
+                    <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
+                      <span className="font-bold text-slate-400">
+                        {"Flagship Drop " + ((heroIdx % products.length) + 1) + " of " + products.length}
+                      </span>
+                      <button
+                        onClick={() => setHeroIdx((prev) => prev + 1)}
+                        className="rounded-full bg-white/15 px-3 py-1 font-bold text-white hover:bg-emerald-500 hover:text-slate-950"
+                      >
+                        Next Drop →
+                      </button>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="flex aspect-square items-center justify-center rounded-2xl bg-white/5 text-sm font-bold text-slate-400">
@@ -774,6 +793,38 @@ export default function NexoraFlagshipStore() {
         </div>
       </section>
 
+      <section className="border-b border-slate-200 bg-slate-950 py-5 text-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 text-xs sm:px-6 lg:grid-cols-4">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 p-3">
+            <span className="text-lg">✈️</span>
+            <div>
+              <p className="font-extrabold">8–14 Day Insured Air</p>
+              <p className="text-[11px] text-slate-400">USPS, UPS, DHL &amp; Royal Mail</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 p-3">
+            <span className="text-lg">🛡️</span>
+            <div>
+              <p className="font-extrabold">7-Day Return Protection</p>
+              <p className="text-[11px] text-slate-400">+ 12-Hour Instant Cancel</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 p-3">
+            <span className="text-lg">🔒</span>
+            <div>
+              <p className="font-extrabold">256-Bit SSL Checkout</p>
+              <p className="text-[11px] text-slate-400">Cards, Apple Pay &amp; PayPal</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 p-3">
+            <span className="text-lg">⭐</span>
+            <div>
+              <p className="font-extrabold">4.98 / 5.0 Verified Rating</p>
+              <p className="text-[11px] text-slate-400">2,480+ US &amp; EU Customers</p>
+            </div>
+          </div>
+        </div>
+      </section>
       {videoProducts.length > 0 && (
         <section className="border-b border-slate-200 bg-white py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -827,6 +878,7 @@ export default function NexoraFlagshipStore() {
           </div>
         </section>
       )}
+
       <main id="flash-drops" className="bg-[#F8FAFC] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
@@ -858,6 +910,7 @@ export default function NexoraFlagshipStore() {
                 const imgUrl = getCleanImage(item.Image || item.Images);
                 const hasVideo = String(item.Video || "").trim().startsWith("http");
                 const stats = getUniqueStats(item.title, idx);
+                const unitNum = Number(item.price || 0);
                 return (
                   <div
                     key={String(item.title) + idx}
@@ -891,12 +944,15 @@ export default function NexoraFlagshipStore() {
                       {item.title}
                     </h3>
 
-                    <div className="mt-2 flex items-baseline gap-2">
+                    <div className="mt-2 flex items-center gap-2">
                       <span className="text-2xl font-black text-slate-950">
                         {"$" + item.price}
                       </span>
                       <span className="text-xs font-semibold text-slate-400 line-through">
-                        {"$" + (Number(item.price || 0) * 2).toFixed(2)}
+                        {"$" + (unitNum * 2).toFixed(2)}
+                      </span>
+                      <span className="ml-auto rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700">
+                        {"Save $" + unitNum.toFixed(2)}
                       </span>
                     </div>
 
@@ -1208,7 +1264,6 @@ export default function NexoraFlagshipStore() {
           </button>
         )}
       </div>
-
       {selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
@@ -1448,6 +1503,40 @@ export default function NexoraFlagshipStore() {
             </div>
 
             <form onSubmit={handleOrderSubmit} className="mt-4 space-y-3 text-xs">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  {"Daraz-Style Order Summary (" + checkoutItems.length + " Item)"}
+                </p>
+                <div className="max-h-36 space-y-2 overflow-y-auto">
+                  {checkoutItems.map((c: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2"
+                    >
+                      <img
+                        src={getCleanImage(c.product.Image || c.product.Images)}
+                        alt={c.product.title}
+                        referrerPolicy="no-referrer"
+                        className="h-11 w-11 rounded-lg bg-slate-50 object-contain p-1"
+                      />
+                      <div className="flex-1">
+                        <p className="line-clamp-1 font-extrabold text-slate-950">
+                          {c.product.title}
+                        </p>
+                        <p className="text-[11px] font-bold text-emerald-600">
+                          {"Qty: " +
+                            c.qty +
+                            " × $" +
+                            Number(c.product.price || 0).toFixed(2) +
+                            " = $" +
+                            getBundlePrice(Number(c.product.price || 0), c.qty).toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div>
                 <label className="mb-1 block font-bold text-slate-700">Full Name *</label>
                 <input
@@ -1732,6 +1821,58 @@ export default function NexoraFlagshipStore() {
           </div>
         </div>
       )}
+      {paymentSuccessOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-white p-7 text-center shadow-2xl">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-3xl font-black text-emerald-600">
+              ✓
+            </div>
+            <h3 className="mt-4 text-2xl font-black text-slate-950">
+              {lang === "DE"
+                ? "Vielen Dank! Bestellung bestätigt"
+                : lang === "FR"
+                ? "Merci ! Commande confirmée"
+                : lang === "ES"
+                ? "¡Gracias! Pedido confirmado"
+                : "Thank You! Order Confirmed"}
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+              {lang === "DE"
+                ? "Ihre Zahlung war erfolgreich. Ihr Paket wird jetzt für den versicherten Versand (8–14 Werktage) vorbereitet."
+                : lang === "FR"
+                ? "Votre paiement est confirmé. Votre colis est en cours de préparation pour une livraison suivie (8–14 jours ouvrés)."
+                : lang === "ES"
+                ? "Tu pago ha sido confirmado. Tu paquete se está preparando para envío asegurado con seguimiento (8–14 días hábiles)."
+                : "Your payment is confirmed! Your order is now in our flagship fulfillment queue with insured tracked shipping (8–14 business days)."}
+            </p>
+            <div className="mt-6 flex flex-col gap-2.5">
+              <button
+                onClick={() => {
+                  setPaymentSuccessOpen(false);
+                  setTrackOpen(true);
+                  if (trackQuery) syncOrders(trackQuery);
+                }}
+                className="w-full rounded-2xl bg-emerald-600 py-3.5 text-xs font-extrabold text-white shadow-lg hover:bg-emerald-700"
+              >
+                {lang === "DE"
+                  ? "📦 Sendung live verfolgen"
+                  : lang === "FR"
+                  ? "📦 Suivre mon colis en direct"
+                  : lang === "ES"
+                  ? "📦 Rastrear mi pedido en vivo"
+                  : "📦 Track My Package Live"}
+              </button>
+              <button
+                onClick={() => setPaymentSuccessOpen(false)}
+                className="w-full rounded-2xl border border-slate-200 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              >
+                Continue Shopping
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {policyModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
