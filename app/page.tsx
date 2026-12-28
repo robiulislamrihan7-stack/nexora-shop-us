@@ -6,7 +6,7 @@ const PRODUCT_API_URL = SCRIPT_HOST + "AKfycbwwKUeRWrCAQBuX7gyrnmCFpyF8My5DR-MOY
 const ORDER_API_URL = SCRIPT_HOST + "AKfycbwZg_Ky74xbWOTSPqSXzV82QLEc0DScrtWo2rNVBE9iHBqVW1sML9dlxdofodfC1hAsQw/exec";
 const CANCEL_API_URL = SCRIPT_HOST + "AKfycbxP6DA54kl1prIzR4ieDw7bAAgpIxnU6gPV3f48jDOTJY1g-tS5L2O2OT34gAa_VtIC/exec";
 const RETURN_API_URL = SCRIPT_HOST + "AKfycbzNb5iiwQY3nGbXn3tlUChMC_AYfKCi8GUi2xumCaPWY1hRGMQuqTbAym127yS-Euf5/exec";
-const WEB_SUPPORT_API_URL = SCRIPT_HOST + "AKfycbznpbWxv28FzvR1pXkwm1_L6d2A8I2TXorvOwk8qadVdhEU2dL1KjErjob1uuOvlYjl/exec";
+const WEB_SUPPORT_API_URL = SCRIPT_HOST + "AKfycbyEMRI4181x2T3WGCHz1ADcapEd05pDQrSJaahII3SHTxM1ChulktTwEhWAPPseJU1d/exec";
 const GUMROAD_CHECKOUT_URL = "https://" + "nexora325" + "." + "gumroad" + "." + "com/l/hgact";
 const SUPPORT_EMAIL = "nexora.usa.help@gmail.com";
 
