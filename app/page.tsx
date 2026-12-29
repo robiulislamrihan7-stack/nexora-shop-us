@@ -30,8 +30,8 @@ const SUPPORTED_COUNTRIES = [
 ];
 
 const VIP_REVIEWS = [
-  { name: "James Miller", country: "🇺🇸 New York, USA", rating: 5, text: "Arrived in 9 days via USPS! Build quality feels like an Apple product. Ordered 3 more for family.", time: "2 hours ago" },
-  { name: "Sophie Laurent", country: "🇬🇧 London, UK", rating: 5, text: "Absolutely love this gadget! The 50% OFF flash deal is unbeatable and live tracking updated daily.", time: "4 hours ago" },
+  { name: "James Miller", country: "🇺🇸 New York, USA", rating: 5, text: "Arrived in 9 days via USPS! Build quality feels like an Apple flagship product. Ordered 3 more for family.", time: "2 hours ago" },
+  { name: "Sophie Laurent", country: "🇬🇧 London, UK", rating: 5, text: "Absolutely love this gadget! The 50% OFF flash deal is unbeatable and live tracking updated every day.", time: "4 hours ago" },
   { name: "Lukas Weber", country: "🇩🇪 Berlin, Germany", rating: 5, text: "Top Qualität und super schnelle Lieferung mit DHL. Works straight out of the box!", time: "1 day ago" },
   { name: "Camille Dubois", country: "🇫🇷 Paris, France", rating: 5, text: "Magnifique ! Packaging is super luxury and 24/7 concierge support replied in seconds.", time: "1 day ago" }
 ];
@@ -63,7 +63,7 @@ function SmartVideoPlayer({ videoUrl, poster, className = "" }: { videoUrl: stri
         className={"w-full h-full border-0 " + className}
         allow="autoplay; encrypted-media; picture-in-picture"
         allowFullScreen
-        title="NEXORA GLOBAL Product Video"
+        title="NEXORA GLOBAL Flagship Video"
       />
     );
   }
@@ -87,7 +87,7 @@ function SmartVideoPlayer({ videoUrl, poster, className = "" }: { videoUrl: stri
   return (
     <img
       src={poster}
-      alt="NEXORA GLOBAL Gadget"
+      alt="NEXORA GLOBAL Flagship Gadget"
       className={"w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 " + className}
     />
   );
@@ -232,6 +232,7 @@ const TRANSLATIONS: Record<LangKey, {
 export default function NexoraStorePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentYear, setCurrentYear] = useState(2026);
   const [lang, setLang] = useState<LangKey>("EN");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -270,6 +271,7 @@ export default function NexoraStorePage() {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.EN;
 
   useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
     fetch(PRODUCTS_API_URL)
       .then((res) => res.json())
       .then((data) => {
@@ -455,15 +457,15 @@ export default function NexoraStorePage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans selection:bg-emerald-500 selection:text-white">
-      {/* Top Animated Promo & Countdown Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-emerald-900 to-slate-900 text-white py-2.5 px-4 text-xs sm:text-sm font-bold tracking-wide flex flex-wrap items-center justify-center gap-3 shadow-md">
+      {/* Top Flagship Animated Promo & Countdown Banner */}
+      <div className="bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-950 text-white py-2.5 px-4 text-xs sm:text-sm font-bold tracking-wide flex flex-wrap items-center justify-center gap-3 shadow-md">
         <span className="animate-pulse text-amber-300">{t.banner}</span>
         <span className="bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full font-mono text-xs font-black">
           ⏳ ENDS IN {formatTimer(secondsLeft)}
         </span>
       </div>
 
-      {/* NEXORA GLOBAL Sticky Header with 10-Language Switcher */}
+      {/* NEXORA GLOBAL Flagship Sticky Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -522,28 +524,33 @@ export default function NexoraStorePage() {
         </div>
       </header>
 
-      {/* Live Animated Hero Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-8 text-center">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold mb-4 shadow-sm">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-          <span>🇺🇸 USA • 🇬🇧 UK • 🇪🇺 ALL EUROPE OFFICIAL FLAGSHIP STORE ({liveViewers} People Viewing Live)</span>
+      {/* Flagship Animated Hero Banner */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50/80 via-white to-[#F8FAFC] border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-10 text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-emerald-200 text-emerald-800 text-xs font-extrabold mb-5 shadow-sm">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
+            <span>🇺🇸 USA • 🇬🇧 UK • 🇪🇺 ALL EUROPE OFFICIAL FLAGSHIP STORE ({liveViewers} People Viewing Live)</span>
+          </div>
+          <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 max-w-4xl mx-auto leading-tight">
+            Next-Gen Smart Gadgets,{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-700">
+              Delivered Express.
+            </span>
+          </h1>
+          <p className="mt-4 text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+            Exclusively serving the United States, United Kingdom & European Union. Protected by 24-Hour Free Cancellation, 7-Day Easy Returns & Live Insured Parcel Tracking.
+          </p>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 max-w-3xl mx-auto leading-tight">
-          Next-Gen Smart Gadgets, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Delivered Express.</span>
-        </h1>
-        <p className="mt-3 text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
-          Exclusively serving the United States, United Kingdom & European Union. Backed by 24-Hour Free Cancellation, 7-Day Easy Returns & Live Parcel Tracking.
-        </p>
       </section>
 
       {/* Product Grid with Live Hover Animation & Auto-Increment Sold Counter */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         {loading ? (
           <div className="text-center py-20 text-slate-500 font-semibold animate-pulse">
             Loading flagship smart gadgets...
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredProducts.map((p, idx) => {
               const unitPrice = parseFloat(String(p.price || "29.99")) || 29.99;
               const originalPrice = (unitPrice * 2).toFixed(2);
@@ -1032,7 +1039,7 @@ export default function NexoraStorePage() {
         </div>
       )}
 
-      {/* Official NEXORA GLOBAL Footer with nexora.usa.help@gmail.com & Policies */}
+      {/* Official NEXORA GLOBAL Footer with Auto-Updating Year & Policies */}
       <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
           <div>
@@ -1085,7 +1092,7 @@ export default function NexoraStorePage() {
           </div>
         </div>
         <div className="border-t border-slate-800 py-4 text-center text-[11px] text-slate-500">
-          © 2026 NEXORA GLOBAL. All Rights Reserved. • Serving USA, UK & Europe.
+          © {currentYear} NEXORA GLOBAL. All Rights Reserved. • Serving USA, UK & Europe.
         </div>
       </footer>
     </div>
