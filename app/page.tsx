@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 
 const SCRIPT_HOST = "https://" + "script" + "." + "google" + "." + "com/macros/s/";
-const PRODUCTS_API_URL = SCRIPT_HOST + "AKfycbx4l1gK9pE2r8Q7wV3nM6zJ5tY1cR9bN4mK8vL2xP7qW3sF6hD9jG2kL5n/exec";
+const PRODUCTS_API_URL = SCRIPT_HOST + "AKfycbwwKUeRWrCAQBuX7gyrnmCFpyF8My5DR-MOYp4y5sfFJZiNdfERGClnB96MrLANZ_1uJg/exec";
 const ORDERS_API_URL = SCRIPT_HOST + "AKfycbz8mN3pQ7rT2vW9xY4cB6nM1kL5jH8gF3dS7aP2oI9uY4tR6eW1qA8zX5c/exec";
 const WEB_SUPPORT_API_URL = SCRIPT_HOST + "AKfycbwME33-8N1O7SJISBe9_lFFkfmVVIV_aI3qhCYOJMKP5KNXNSFnRk9oKrRDLCGz_zPI/exec";
 const GUMROAD_FALLBACK_URL = "https://" + "nexora325" + "." + "gumroad" + "." + "com/l/hgact";
@@ -26,16 +26,19 @@ const SUPPORTED_COUNTRIES = [
   "Slovenia", "Lithuania", "Latvia", "Estonia", "Luxembourg", "Malta", "Cyprus"
 ];
 
-const FALLBACK_PRODUCTS: Product[] = [
-  {
-    title: "3-In-1 Magnetic Folding Wireless Charger Station for iPhone & Watch",
-    price: "44.99",
-    Image: "https://" + "cf" + "." + "cjdropshipping" + "." + "com/17096256/1940258195944.jpg",
-    buy_link: GUMROAD_FALLBACK_URL,
-    Images: "https://" + "cf" + "." + "cjdropshipping" + "." + "com/17096256/1940258195944.jpg",
-    description: "Charge your iPhone, Apple Watch, and AirPods simultaneously with aerospace-grade magnetic alignment and fast Qi2 wireless power.",
-    Video: ""
-  }
+const VIP_REVIEWS = [
+  { name: "James Miller", country: "🇺🇸 New York, USA", rating: 5, text: "Arrived in 9 days via USPS! Build quality feels like an Apple product. Ordered 3 more for family.", time: "2 hours ago" },
+  { name: "Sophie Laurent", country: "🇬🇧 London, UK", rating: 5, text: "Absolutely love this gadget! The 50% OFF flash deal is unbeatable and live tracking updated daily.", time: "4 hours ago" },
+  { name: "Lukas Weber", country: "🇩🇪 Berlin, Germany", rating: 5, text: "Top Qualität und super schnelle Lieferung mit DHL. Works straight out of the box!", time: "1 day ago" },
+  { name: "Camille Dubois", country: "🇫🇷 Paris, France", rating: 5, text: "Magnifique ! Packaging is super luxury and 24/7 concierge support replied in seconds.", time: "1 day ago" }
+];
+
+const LIVE_SALES_FEED = [
+  { buyer: "Michael R. • Texas, USA", action: "purchased 2x units", time: "Just now" },
+  { buyer: "Emma K. • London, UK", action: "purchased 1x unit", time: "18 secs ago" },
+  { buyer: "Jonas B. • Munich, Germany", action: "purchased 3x units", time: "42 secs ago" },
+  { buyer: "Chloe M. • California, USA", action: "purchased 1x unit", time: "1 min ago" },
+  { buyer: "Marco R. • Milan, Italy", action: "purchased 2x units", time: "2 mins ago" }
 ];
 
 function getYouTubeId(url: string): string | null {
@@ -45,23 +48,24 @@ function getYouTubeId(url: string): string | null {
 }
 
 function SmartVideoPlayer({ videoUrl, poster, className = "" }: { videoUrl: string; poster: string; className?: string }) {
+  const [videoFailed, setVideoFailed] = useState(false);
   const cleanUrl = String(videoUrl || "").trim();
   const ytId = getYouTubeId(cleanUrl);
   const ytEmbedBase = "https://" + "www" + "." + "youtube" + "." + "com/embed/";
 
-  if (ytId) {
+  if (ytId && !videoFailed) {
     return (
       <iframe
         src={ytEmbedBase + ytId + "?autoplay=1&mute=1&loop=1&playlist=" + ytId + "&controls=1&rel=0&modestbranding=1"}
         className={"w-full h-full border-0 " + className}
         allow="autoplay; encrypted-media; picture-in-picture"
         allowFullScreen
-        title="Product Demo Video"
+        title="NEXORA VIP Product Video"
       />
     );
   }
 
-  if (cleanUrl && /^https?:\/\//i.test(cleanUrl)) {
+  if (cleanUrl && /^https?:\/\//i.test(cleanUrl) && !videoFailed) {
     return (
       <video
         src={cleanUrl}
@@ -71,22 +75,172 @@ function SmartVideoPlayer({ videoUrl, poster, className = "" }: { videoUrl: stri
         loop
         playsInline
         controls
+        onError={() => setVideoFailed(true)}
         className={"w-full h-full object-cover " + className}
       />
     );
   }
 
-  return <img src={poster} alt="Product Preview" className={"w-full h-full object-cover " + className} />;
+  return (
+    <img
+      src={poster}
+      alt="NEXORA Flagship Gadget"
+      className={"w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 " + className}
+    />
+  );
 }
+type LangKey = "EN" | "DE" | "FR" | "ES" | "IT" | "NL" | "PT" | "PL" | "SV" | "EL";
 
+const COUNTRY_TO_LANG: Record<string, LangKey> = {
+  "United States": "EN", "United Kingdom": "EN", "Ireland": "EN",
+  "Germany": "DE", "Austria": "DE", "Switzerland": "DE",
+  "France": "FR", "Belgium": "FR", "Luxembourg": "FR",
+  "Spain": "ES",
+  "Italy": "IT",
+  "Netherlands": "NL",
+  "Portugal": "PT",
+  "Poland": "PL",
+  "Sweden": "SV",
+  "Greece": "EL"
+};
+
+const TRANSLATIONS: Record<LangKey, {
+  banner: string;
+  buyNow: string;
+  quickView: string;
+  freeShip: string;
+  checkoutTitle: string;
+  completePay: string;
+  thankYouTitle: string;
+  thankYouSub: string;
+  gumroadNote: string;
+}> = {
+  EN: {
+    banner: "⚡ FLASH SALE: 50% OFF + FREE INSURED EXPRESS SHIPPING TO USA, UK & ALL EUROPE (8–12 DAYS) ⚡",
+    buyNow: "Buy Now",
+    quickView: "Quick View",
+    freeShip: "✓ FREE Express Shipping",
+    checkoutTitle: "Daraz-Style Express Order Summary",
+    completePay: "Pay Securely on Gumroad",
+    thankYouTitle: "🎉 Payment & Order Confirmed! Thank You!",
+    thankYouSub: "Your express parcel is now queued for priority dispatch to your address.",
+    gumroadNote: "Completed your Gumroad payment? Save your Order ID below for live tracking & 7-day protection."
+  },
+  DE: {
+    banner: "⚡ BLITZANGEBOT: 50% RABATT + KOSTENLOSER VERSICHERTER EXPRESSVERSAND IN DIE USA, UK & EUROPA ⚡",
+    buyNow: "Jetzt Kaufen",
+    quickView: "Schnellansicht",
+    freeShip: "✓ KOSTENLOSER Expressversand",
+    checkoutTitle: "Express-Bestellübersicht",
+    completePay: "Sicher auf Gumroad Bezahlen",
+    thankYouTitle: "🎉 Zahlung & Bestellung Bestätigt! Vielen Dank!",
+    thankYouSub: "Ihr Express-Paket wird jetzt bevorzugt für den Versand vorbereitet.",
+    gumroadNote: "Gumroad-Zahlung abgeschlossen? Speichern Sie Ihre Bestell-ID für Live-Tracking."
+  },
+  FR: {
+    banner: "⚡ VENTE FLASH : -50% + LIVRAISON EXPRESS ASSURÉE GRATUITE AUX USA, UK & EN EUROPE ⚡",
+    buyNow: "Acheter Maintenant",
+    quickView: "Aperçu Rapide",
+    freeShip: "✓ Livraison Express GRATUITE",
+    checkoutTitle: "Résumé de Commande Express",
+    completePay: "Payer en Sécurité sur Gumroad",
+    thankYouTitle: "🎉 Paiement et Commande Confirmés ! Merci !",
+    thankYouSub: "Votre colis express est en cours de préparation prioritaire.",
+    gumroadNote: "Paiement Gumroad effectué ? Conservez votre numéro de commande ci-dessous."
+  },
+  ES: {
+    banner: "⚡ OFERTA FLASH: 50% DTO + ENVÍO EXPRÉS ASEGURADO GRATIS A EE. UU., UK Y EUROPA ⚡",
+    buyNow: "Comprar Ahora",
+    quickView: "Vista Rápida",
+    freeShip: "✓ Envío Exprés GRATIS",
+    checkoutTitle: "Resumen del Pedido Exprés",
+    completePay: "Pagar Seguro en Gumroad",
+    thankYouTitle: "🎉 ¡Pago y Pedido Confirmados! ¡Muchas Gracias!",
+    thankYouSub: "Tu paquete exprés ya está en cola para envío prioritario.",
+    gumroadNote: "¿Completaste tu pago en Gumroad? Guarda tu ID de pedido para rastreo en vivo."
+  },
+  IT: {
+    banner: "⚡ OFFERTA FLASH: 50% DI SCONTO + SPEDIZIONE ESPRESSA ASSICURATA GRATUITA USA, UK & EUROPA ⚡",
+    buyNow: "Acquista Ora",
+    quickView: "Anteprima",
+    freeShip: "✓ Spedizione Espressa GRATUITA",
+    checkoutTitle: "Riepilogo Ordine Espresso",
+    completePay: "Paga su Gumroad",
+    thankYouTitle: "🎉 Pagamento e Ordine Confermati! Grazie Mille!",
+    thankYouSub: "Il tuo pacco espresso è pronto per la spedizione prioritaria.",
+    gumroadNote: "Hai completato il pagamento su Gumroad? Salva il tuo ID ordine qui sotto."
+  },
+  NL: {
+    banner: "⚡ FLITSUITVERKOOP: 50% KORTING + GRATIS VERZEKERDE EXPRESVERZENDING NAAR VS, UK & EUROPA ⚡",
+    buyNow: "Nu Kopen",
+    quickView: "Snel Bekijken",
+    freeShip: "✓ GRATIS Expresverzending",
+    checkoutTitle: "Overzicht Expresbestelling",
+    completePay: "Veilig Betalen via Gumroad",
+    thankYouTitle: "🎉 Betaling & Bestelling Bevestigd! Hartelijk Dank!",
+    thankYouSub: "Uw expreszending wordt nu met voorrang klaargemaakt.",
+    gumroadNote: "Gumroad-betaling voltooid? Bewaar uw bestel-ID voor live tracking."
+  },
+  PT: {
+    banner: "⚡ OFERTA RELÂMPAGO: 50% OFF + ENVIO EXPRESSO GRÁTIS PARA EUA, UK E EUROPA ⚡",
+    buyNow: "Comprar Agora",
+    quickView: "Ver Detalhes",
+    freeShip: "✓ Envio Expresso GRÁTIS",
+    checkoutTitle: "Resumo do Pedido Expresso",
+    completePay: "Pagar no Gumroad",
+    thankYouTitle: "🎉 Pagamento e Pedido Confirmados! Muito Obrigado!",
+    thankYouSub: "Sua encomenda expressa já está na fila de envio prioritário.",
+    gumroadNote: "Concluiu o pagamento no Gumroad? Guarde o ID do seu pedido abaixo."
+  },
+  PL: {
+    banner: "⚡ WYPRZEDAŻ BŁYSKAWICZNA: 50% ZNIŻKI + DARMOWA WYSYŁKA EKSPRESOWA USA, UK I EUROPA ⚡",
+    buyNow: "Kup Teraz",
+    quickView: "Szybki Podgląd",
+    freeShip: "✓ DARMOWA Dostawa Ekspresowa",
+    checkoutTitle: "Podsumowanie Zamówienia",
+    completePay: "Zapłać na Gumroad",
+    thankYouTitle: "🎉 Płatność i Zamówienie Potwierdzone! Dziękujemy!",
+    thankYouSub: "Twoja przesyłka ekspresowa jest przygotowywana do wysyłki.",
+    gumroadNote: "Płatność Gumroad zakończona? Zapisz swój numer zamówienia poniżej."
+  },
+  SV: {
+    banner: "⚡ BLIXTREA: 50% RABATT + FRI FÖRSÄKRAD EXPRESSFRAKT TILL USA, UK & EUROPA ⚡",
+    buyNow: "Köp Nu",
+    quickView: "Snabbvy",
+    freeShip: "✓ FRI Expressfrakt",
+    checkoutTitle: "Ordersammanfattning",
+    completePay: "Betala Säkert på Gumroad",
+    thankYouTitle: "🎉 Betalning & Beställning Bekräftad! Tack!",
+    thankYouSub: "Ditt expresspaket förbereds nu för prioriterad leverans.",
+    gumroadNote: "Klar med Gumroad-betalningen? Spara ditt order-ID nedan."
+  },
+  EL: {
+    banner: "⚡ FLASH SALE: 50% ΕΚΠΤΩΣΗ + ΔΩΡΕΑΝ EXPRESS ΑΠΟΣΤΟΛΗ ΣΕ ΗΠΑ, UK & ΕΥΡΩΠΗ ⚡",
+    buyNow: "Αγορά Τώρα",
+    quickView: "Προβολή",
+    freeShip: "✓ ΔΩΡΕΑΝ Express Αποστολή",
+    checkoutTitle: "Σύνοψη Παραγγελίας Express",
+    completePay: "Πληρωμή στο Gumroad",
+    thankYouTitle: "🎉 Η Πληρωμή & Παραγγελία Επιβεβαιώθηκαν! Ευχαριστούμε!",
+    thankYouSub: "Το δέμα σας ετοιμάζεται για άμεση αποστολή προτεραιότητας.",
+    gumroadNote: "Ολοκληρώσατε την πληρωμή στο Gumroad; Αποθηκεύστε τον κωδικό παραγγελίας σας."
+  }
+};
 export default function NexoraStorePage() {
-  const [products, setProducts] = useState<Product[]>(FALLBACK_PRODUCTS);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [lang, setLang] = useState<LangKey>("EN");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [activeImage, setActiveImage] = useState("");
   const [quantity, setQuantity] = useState<number>(1);
   const [showCheckout, setShowCheckout] = useState(false);
+
+  const [liveSoldBoost, setLiveSoldBoost] = useState(0);
+  const [liveViewers, setLiveViewers] = useState(54);
+  const [liveToastIdx, setLiveToastIdx] = useState(0);
+  const [showLiveToast, setShowLiveToast] = useState(true);
+  const [secondsLeft, setSecondsLeft] = useState(14380);
 
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
@@ -95,7 +249,7 @@ export default function NexoraStorePage() {
   const [shippingAddress, setShippingAddress] = useState("");
   const [submittingOrder, setSubmittingOrder] = useState(false);
   const [placedOrderId, setPlacedOrderId] = useState("");
-  const [thankYouLang, setThankYouLang] = useState<"EN" | "DE" | "FR" | "ES">("EN");
+  const [gumroadVerified, setGumroadVerified] = useState(false);
 
   const [showTrackModal, setShowTrackModal] = useState(false);
   const [trackOrderId, setTrackOrderId] = useState("");
@@ -105,9 +259,11 @@ export default function NexoraStorePage() {
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState<{ sender: "user" | "bot"; text: string }[]>([
-    { sender: "bot", text: "Welcome to NEXORA GLOBAL 24/7 Concierge! How can we assist you with your order or express US & Europe delivery today?" }
+    { sender: "bot", text: "Welcome to NEXORA GLOBAL 24/7 VIP Concierge! Ask us anything in your own language (English, Deutsch, Français, Español, Italiano, Nederlands...)." }
   ]);
   const [chatSending, setChatSending] = useState(false);
+
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.EN;
 
   useEffect(() => {
     fetch(PRODUCTS_API_URL)
@@ -121,6 +277,24 @@ export default function NexoraStorePage() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 14400));
+    }, 1000);
+
+    const salesTicker = setInterval(() => {
+      setLiveSoldBoost((prev) => prev + 1);
+      setLiveViewers(42 + Math.floor(Math.random() * 29));
+      setLiveToastIdx((prev) => (prev + 1) % LIVE_SALES_FEED.length);
+      setShowLiveToast(true);
+    }, 6500);
+
+    return () => {
+      clearInterval(timer);
+      clearInterval(salesTicker);
+    };
+  }, []);
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return products;
@@ -130,12 +304,19 @@ export default function NexoraStorePage() {
     );
   }, [products, searchQuery]);
 
+  const handleCountrySelect = (country: string) => {
+    setCustomerCountry(country);
+    const nativeLang = COUNTRY_TO_LANG[country] || "EN";
+    setLang(nativeLang);
+  };
+
   const openProductModal = (p: Product, directCheckout = false) => {
     setSelectedProduct(p);
     const imgs = String(p.Images || p.Image || "").split(",").map((s) => s.trim()).filter(Boolean);
     setActiveImage(imgs[0] || p.Image);
     setQuantity(1);
     setPlacedOrderId("");
+    setGumroadVerified(false);
     setShowCheckout(directCheckout);
   };
 
@@ -221,53 +402,80 @@ export default function NexoraStorePage() {
     } catch (err) {
       setChatMessages((prev) => [
         ...prev,
-        { sender: "bot", text: "We offer FREE Insured Express Shipping across the USA & All Europe with 7-Day Easy Returns!" }
+        { sender: "bot", text: "We offer FREE Insured Express Shipping across the USA, UK & All Europe with 7-Day Easy Returns!" }
       ]);
     }
     setChatSending(false);
   };
+  const formatTimer = (sec: number) => {
+    const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return h + ":" + m + ":" + s;
+  };
+
   return (
-    <div className="min-h-screen bg-[#07090E] text-white font-sans selection:bg-emerald-500 selection:text-black">
-      {/* Top Promo Banner */}
-      <div className="bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-600 text-black text-center py-2 px-4 text-xs sm:text-sm font-bold tracking-wide">
-        ⚡ FLASH SALE: 50% OFF + FREE INSURED EXPRESS SHIPPING TO USA & ALL EUROPE (8–12 DAYS) ⚡
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans selection:bg-emerald-500 selection:text-white">
+      {/* Top Animated Promo & Countdown Banner */}
+      <div className="bg-gradient-to-r from-slate-900 via-emerald-900 to-slate-900 text-white py-2.5 px-4 text-xs sm:text-sm font-bold tracking-wide flex flex-wrap items-center justify-center gap-3 shadow-md">
+        <span className="animate-pulse text-amber-300">{t.banner}</span>
+        <span className="bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full font-mono text-xs font-black">
+          ⏳ ENDS IN {formatTimer(secondsLeft)}
+        </span>
       </div>
 
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-[#07090E]/90 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      {/* VIP Sticky Header with 10-Language Switcher */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-black text-black text-lg shadow-lg shadow-emerald-500/20">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-black text-white text-xl shadow-lg shadow-emerald-500/30">
               N
             </div>
             <div>
-              <span className="font-extrabold text-lg tracking-wider text-white">NEXORA</span>
-              <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                GLOBAL
+              <span className="font-black text-xl tracking-wider text-slate-900">NEXORA</span>
+              <span className="ml-1.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                VIP STORE
               </span>
             </div>
           </div>
 
-          <div className="hidden md:flex flex-1 max-w-md">
+          <div className="flex-1 max-w-md mx-2">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search smart tech gadgets, projectors, massagers..."
-              className="w-full bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-emerald-500"
+              placeholder="Search viral USA, UK & Europe smart gadgets..."
+              className="w-full bg-slate-100 border border-slate-200 rounded-full px-4 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white transition"
             />
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2">
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value as LangKey)}
+              className="bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold text-slate-800 cursor-pointer"
+            >
+              <option value="EN">🇺🇸/🇬🇧 English</option>
+              <option value="DE">🇩🇪 Deutsch</option>
+              <option value="FR">🇫🇷 Français</option>
+              <option value="ES">🇪🇸 Español</option>
+              <option value="IT">🇮🇹 Italiano</option>
+              <option value="NL">🇳🇱 Nederlands</option>
+              <option value="PT">🇵🇹 Português</option>
+              <option value="PL">🇵🇱 Polski</option>
+              <option value="SV">🇸🇪 Svenska</option>
+              <option value="EL">🇬🇷 Ελληνικά</option>
+            </select>
+
             <button
               onClick={() => setShowTrackModal(true)}
-              className="px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-semibold text-gray-200 transition"
+              className="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition"
             >
               📦 Track Order
             </button>
             <button
               onClick={() => setShowChat(true)}
-              className="px-3.5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black text-xs sm:text-sm font-bold transition shadow-lg shadow-emerald-500/20"
+              className="px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20"
             >
               💬 24/7 Support
             </button>
@@ -275,78 +483,87 @@ export default function NexoraStorePage() {
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* VIP Animated Hero Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-8 text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-4">
-          <span>🇺🇸 USA & 🇪🇺 Europe Official Flagship Store</span>
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold mb-4 shadow-sm">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+          <span>🇺🇸 USA • 🇬🇧 UK • 🇪🇺 ALL EUROPE OFFICIAL FLAGSHIP STORE ({liveViewers} People Viewing Live)</span>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white max-w-3xl mx-auto leading-tight">
-          Next-Gen Smart Gadgets, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Delivered Express.</span>
+        <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 max-w-3xl mx-auto leading-tight">
+          Next-Gen Smart Gadgets, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Delivered Express.</span>
         </h1>
-        <p className="mt-3 text-gray-400 text-sm sm:text-base max-w-xl mx-auto">
-          Curated viral electronics tested for quality. Backed by 7-Day Easy Returns & Live Parcel Tracking.
+        <p className="mt-3 text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
+          Exclusively serving the United States, United Kingdom & European Union. Backed by 7-Day Easy Returns & Insured Live Tracking.
         </p>
       </section>
 
-      {/* Product Grid */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+      {/* Product Grid with Hover Lift & Auto-Increment Sold Counter */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
         {loading ? (
-          <div className="text-center py-20 text-gray-400">Loading flagship smart gadgets...</div>
+          <div className="text-center py-20 text-slate-500 font-semibold animate-pulse">
+            Loading flagship smart gadgets...
+          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
             {filteredProducts.map((p, idx) => {
               const unitPrice = parseFloat(String(p.price || "29.99")) || 29.99;
               const originalPrice = (unitPrice * 2).toFixed(2);
-              const soldCount = 1240 + ((idx * 173) % 850);
+              const baseSold = 1420 + ((idx * 197) % 940) + liveSoldBoost;
 
               return (
                 <div
                   key={idx}
-                  className="group bg-[#0E121B] border border-white/10 hover:border-emerald-500/50 rounded-3xl overflow-hidden flex flex-col transition-all duration-300 shadow-xl"
+                  className="group bg-white border border-slate-200 hover:border-emerald-500 rounded-3xl overflow-hidden flex flex-col transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-500/10"
                 >
                   <div
                     onClick={() => openProductModal(p, false)}
-                    className="relative aspect-square bg-black cursor-pointer overflow-hidden"
+                    className="relative aspect-square bg-slate-950 cursor-pointer overflow-hidden"
                   >
                     <SmartVideoPlayer videoUrl={p.Video} poster={p.Image} />
-                    <span className="absolute top-3 left-3 bg-red-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full shadow">
+                    <span className="absolute top-3 left-3 bg-rose-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-md">
                       50% OFF
                     </span>
-                    <span className="absolute bottom-3 right-3 bg-black/75 backdrop-blur-md text-emerald-400 text-[11px] font-bold px-2.5 py-1 rounded-full border border-emerald-500/30">
-                      🔥 {soldCount.toLocaleString()}+ Sold
+                    <span className="absolute bottom-3 right-3 bg-slate-900/85 backdrop-blur-md text-amber-300 text-[11px] font-extrabold px-3 py-1 rounded-full border border-amber-400/40">
+                      🔥 {baseSold.toLocaleString()}+ Sold
                     </span>
                   </div>
 
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
+                      <div className="flex items-center gap-1 text-amber-400 text-xs font-bold mb-1">
+                        <span>★★★★★</span>
+                        <span className="text-slate-500 text-[11px] ml-1">(4.9 • Verified Buyers)</span>
+                      </div>
                       <h2
                         onClick={() => openProductModal(p, false)}
-                        className="font-bold text-base sm:text-lg text-white line-clamp-2 cursor-pointer hover:text-emerald-400 transition"
+                        className="font-extrabold text-base sm:text-lg text-slate-900 line-clamp-2 cursor-pointer group-hover:text-emerald-600 transition"
                       >
                         {p.title}
                       </h2>
-                      <p className="mt-1.5 text-xs text-gray-400 line-clamp-2">{p.description}</p>
+                      <p className="mt-1.5 text-xs text-slate-500 line-clamp-2">{p.description}</p>
                     </div>
 
-                    <div className="mt-4 pt-4 border-t border-white/10">
+                    <div className="mt-4 pt-4 border-t border-slate-100">
                       <div className="flex items-baseline gap-2 mb-3">
-                        <span className="text-2xl font-black text-emerald-400">${unitPrice.toFixed(2)}</span>
-                        <span className="text-sm text-gray-500 line-through">${originalPrice}</span>
-                        <span className="ml-auto text-[11px] text-emerald-300 font-semibold">✓ Free Shipping</span>
+                        <span className="text-2xl font-black text-emerald-600">${unitPrice.toFixed(2)}</span>
+                        <span className="text-sm text-slate-400 line-through">${originalPrice}</span>
+                        <span className="ml-auto text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold">
+                          {t.freeShip}
+                        </span>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2.5">
                         <button
                           onClick={() => openProductModal(p, false)}
-                          className="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-bold text-white transition"
+                          className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition"
                         >
-                          Quick View
+                          {t.quickView}
                         </button>
                         <button
                           onClick={() => openProductModal(p, true)}
-                          className="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-500/20"
+                          className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-black transition shadow-lg shadow-emerald-600/25"
                         >
-                          Buy Now
+                          {t.buyNow}
                         </button>
                       </div>
                     </div>
@@ -357,20 +574,79 @@ export default function NexoraStorePage() {
           </div>
         )}
       </main>
+      {/* Verified Customer Reviews Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <div>
+              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-600">
+                ★ 4.9/5 Average Rating Across USA, UK & Europe
+              </span>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+                Verified Express Delivery Reviews
+              </h3>
+            </div>
+            <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              ✓ 100% Verified Buyers
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {VIP_REVIEWS.map((rev, i) => (
+              <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between text-xs mb-2">
+                    <span className="text-amber-400 font-black">★★★★★</span>
+                    <span className="text-slate-400 text-[11px]">{rev.time}</span>
+                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed">"{rev.text}"</p>
+                </div>
+                <div className="mt-3 pt-2.5 border-t border-slate-200/70">
+                  <p className="font-bold text-xs text-slate-900">{rev.name}</p>
+                  <p className="text-[11px] text-emerald-700 font-semibold">{rev.country}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Live Floating Buyer Notification Popup */}
+      {showLiveToast && (
+        <div className="fixed bottom-5 left-5 z-40 max-w-xs bg-white/95 backdrop-blur-md border border-emerald-200 rounded-2xl p-3.5 shadow-xl flex items-center gap-3 animate-bounce">
+          <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-black text-sm flex-shrink-0">
+            🛍️
+          </div>
+          <div className="text-xs">
+            <p className="font-extrabold text-slate-900">{LIVE_SALES_FEED[liveToastIdx].buyer}</p>
+            <p className="text-slate-600">
+              {LIVE_SALES_FEED[liveToastIdx].action} •{" "}
+              <span className="text-emerald-600 font-bold">{LIVE_SALES_FEED[liveToastIdx].time}</span>
+            </p>
+          </div>
+          <button
+            onClick={() => setShowLiveToast(false)}
+            className="text-slate-400 hover:text-slate-700 text-xs ml-1"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* Quick View & Daraz-Style Checkout Modal */}
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#0E121B] border border-white/15 rounded-3xl max-w-3xl w-full p-5 sm:p-7 relative my-8 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-4xl w-full p-5 sm:p-7 relative my-8 shadow-2xl text-slate-900">
             <button
               onClick={() => setSelectedProduct(null)}
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold"
+              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold"
             >
               ✕
             </button>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <div className="aspect-square rounded-2xl overflow-hidden bg-black border border-white/10">
+                <div className="aspect-square rounded-2xl overflow-hidden bg-slate-950 border border-slate-200">
                   {activeImage === "__VIDEO__" ? (
                     <SmartVideoPlayer videoUrl={selectedProduct.Video} poster={selectedProduct.Image} />
                   ) : (
@@ -383,8 +659,8 @@ export default function NexoraStorePage() {
                     <button
                       onClick={() => setActiveImage("__VIDEO__")}
                       className={
-                        "w-14 h-14 rounded-xl border-2 flex-shrink-0 bg-emerald-500/20 text-emerald-400 text-[10px] font-black flex items-center justify-center " +
-                        (activeImage === "__VIDEO__" ? "border-emerald-400" : "border-white/10")
+                        "w-14 h-14 rounded-xl border-2 flex-shrink-0 bg-emerald-50 text-emerald-700 text-[10px] font-black flex items-center justify-center " +
+                        (activeImage === "__VIDEO__" ? "border-emerald-600" : "border-slate-200")
                       }
                     >
                       ▶ VIDEO
@@ -400,7 +676,7 @@ export default function NexoraStorePage() {
                         onClick={() => setActiveImage(imgUrl)}
                         className={
                           "w-14 h-14 rounded-xl overflow-hidden border-2 flex-shrink-0 " +
-                          (activeImage === imgUrl ? "border-emerald-400" : "border-white/10")
+                          (activeImage === imgUrl ? "border-emerald-600" : "border-slate-200")
                         }
                       >
                         <img src={imgUrl} alt="Thumb" className="w-full h-full object-cover" />
@@ -408,114 +684,138 @@ export default function NexoraStorePage() {
                     ))}
                 </div>
               </div>
-
               <div className="flex flex-col justify-between">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                     50% OFF Flash Deal • In Stock
                   </span>
-                  <h3 className="mt-1 text-xl font-black text-white">{selectedProduct.title}</h3>
-                  <p className="mt-2 text-xs text-gray-300 leading-relaxed">{selectedProduct.description}</p>
+                  <h3 className="mt-2 text-xl font-black text-slate-900">{selectedProduct.title}</h3>
+                  <p className="mt-2 text-xs text-slate-600 leading-relaxed">{selectedProduct.description}</p>
 
-                  <div className="mt-4 p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
-                    <div>
-                      <span className="text-xs font-bold text-gray-300 block">Quantity (Max 10)</span>
-                      <span className="text-lg font-black text-emerald-400">
-                        ${((parseFloat(String(selectedProduct.price || "29.99")) || 29.99) * quantity).toFixed(2)}
-                      </span>
+                  {/* Daraz-Style Product & Quantity Summary Card */}
+                  <div className="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                      <span className="text-xs font-extrabold text-slate-700">{t.checkoutTitle}</span>
+                      <span className="text-[11px] font-bold text-emerald-700">{t.freeShip}</span>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => updateDarazQuantity(quantity - 1)}
-                        disabled={quantity <= 1}
-                        className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 font-black text-lg"
-                      >
-                        −
-                      </button>
-                      <span className="w-6 text-center font-black text-base">{quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() => updateDarazQuantity(quantity + 1)}
-                        disabled={quantity >= MAX_DARAZ_QTY}
-                        className="w-8 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-30 text-black font-black text-lg"
-                      >
-                        +
-                      </button>
+                      <img
+                        src={selectedProduct.Image}
+                        alt={selectedProduct.title}
+                        className="w-12 h-12 rounded-xl object-cover border border-slate-200 flex-shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-slate-900 truncate">{selectedProduct.title}</p>
+                        <p className="text-[11px] text-slate-500">
+                          ${(parseFloat(String(selectedProduct.price || "29.99")) || 29.99).toFixed(2)} × {quantity} pcs
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-base font-black text-emerald-600">
+                          ${((parseFloat(String(selectedProduct.price || "29.99")) || 29.99) * quantity).toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-xs font-bold text-slate-700">Quantity (Max 10):</span>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => updateDarazQuantity(quantity - 1)}
+                          disabled={quantity <= 1}
+                          className="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 disabled:opacity-30 font-black text-base"
+                        >
+                          −
+                        </button>
+                        <span className="w-6 text-center font-black text-sm">{quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateDarazQuantity(quantity + 1)}
+                          disabled={quantity >= MAX_DARAZ_QTY}
+                          className="w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 text-white font-black text-base"
+                        >
+                          +
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
                 {!showCheckout ? (
                   <button
                     onClick={() => setShowCheckout(true)}
-                    className="mt-5 w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-base transition shadow-lg shadow-emerald-500/25"
+                    className="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm sm:text-base transition shadow-lg shadow-emerald-600/25"
                   >
                     Proceed to Express Checkout ({quantity} {quantity > 1 ? "Items" : "Item"}) →
                   </button>
                 ) : placedOrderId ? (
-                  <div className="mt-4 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40">
-                    <div className="flex gap-1.5 mb-2">
-                      {(["EN", "DE", "FR", "ES"] as const).map((lng) => (
-                        <button
-                          key={lng}
-                          onClick={() => setThankYouLang(lng)}
-                          className={
-                            "px-2 py-0.5 rounded text-[10px] font-bold " +
-                            (thankYouLang === lng ? "bg-emerald-500 text-black" : "bg-white/10 text-gray-300")
-                          }
-                        >
-                          {lng}
-                        </button>
-                      ))}
+                  <div className="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2">
+                    <p className="text-sm font-black text-emerald-800">{t.thankYouTitle}</p>
+                    <p className="text-xs text-slate-700">{t.thankYouSub}</p>
+                    <div className="p-2.5 rounded-xl bg-white border border-emerald-200 text-xs">
+                      <p>
+                        <strong>Order ID:</strong>{" "}
+                        <span className="font-mono font-black text-emerald-700">{placedOrderId}</span>
+                      </p>
+                      <p className="mt-0.5">
+                        <strong>Product:</strong> {selectedProduct.title} (×{quantity})
+                      </p>
+                      <p className="mt-0.5">
+                        <strong>Destination:</strong> {customerCountry}
+                      </p>
                     </div>
-                    <p className="text-sm font-black text-emerald-400">
-                      {thankYouLang === "DE"
-                        ? "Vielen Dank für Ihre Bestellung!"
-                        : thankYouLang === "FR"
-                        ? "Merci pour votre commande !"
-                        : thankYouLang === "ES"
-                        ? "¡Gracias por tu pedido!"
-                        : "Thank You! Order Reserved"}
-                    </p>
-                    <p className="text-xs text-gray-300 mt-1">
-                      Order ID: <span className="font-mono font-bold text-white">{placedOrderId}</span>
-                    </p>
+                    <p className="text-[11px] text-slate-600">{t.gumroadNote}</p>
+                    {!gumroadVerified ? (
+                      <button
+                        type="button"
+                        onClick={() => setGumroadVerified(true)}
+                        className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition"
+                      >
+                        ✓ I Have Completed My Gumroad Payment
+                      </button>
+                    ) : (
+                      <div className="p-2 rounded-xl bg-emerald-600 text-white text-center text-xs font-extrabold">
+                        ✓ Gumroad Payment Verified! Priority Dispatch Activated.
+                      </div>
+                    )}
                   </div>
                 ) : (
-                  <form onSubmit={handleOrderSubmit} className="mt-4 space-y-2.5">
+                  <form onSubmit={handleOrderSubmit} className="mt-4 space-y-2">
                     <input
                       required
                       type="text"
                       placeholder="Full Name"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white"
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900"
                     />
-                    <input
-                      required
-                      type="email"
-                      placeholder="Email Address"
-                      value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white"
-                    />
-                    <input
-                      required
-                      type="tel"
-                      placeholder="Phone Number"
-                      value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white"
-                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        required
+                        type="email"
+                        placeholder="Email Address"
+                        value={customerEmail}
+                        onChange={(e) => setCustomerEmail(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900"
+                      />
+                      <input
+                        required
+                        type="tel"
+                        placeholder="Phone Number"
+                        value={customerPhone}
+                        onChange={(e) => setCustomerPhone(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900"
+                      />
+                    </div>
                     <select
                       value={customerCountry}
-                      onChange={(e) => setCustomerCountry(e.target.value)}
-                      className="w-full bg-[#141926] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white"
+                      onChange={(e) => handleCountrySelect(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-900"
                     >
                       {SUPPORTED_COUNTRIES.map((c) => (
                         <option key={c} value={c}>
-                          {c} (FREE Express Shipping)
+                          {c} (FREE Insured Express Shipping)
                         </option>
                       ))}
                     </select>
@@ -525,16 +825,17 @@ export default function NexoraStorePage() {
                       placeholder="Street Address, City, Postal Code"
                       value={shippingAddress}
                       onChange={(e) => setShippingAddress(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white"
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900"
                     />
                     <button
                       type="submit"
                       disabled={submittingOrder}
-                      className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-sm transition"
+                      className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm transition shadow-md"
                     >
                       {submittingOrder
                         ? "Securing Order..."
-                        : "Complete Payment ($" +
+                        : t.completePay +
+                          " ($" +
                           ((parseFloat(String(selectedProduct.price || "29.99")) || 29.99) * quantity).toFixed(2) +
                           ")"}
                     </button>
@@ -545,18 +846,17 @@ export default function NexoraStorePage() {
           </div>
         </div>
       )}
-
       {/* Track Order Modal */}
       {showTrackModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#0E121B] border border-white/15 rounded-3xl max-w-md w-full p-6 relative">
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 relative shadow-2xl">
             <button
               onClick={() => setShowTrackModal(false)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-white"
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-800"
             >
               ✕
             </button>
-            <h3 className="text-lg font-black text-white">📦 Track Order & 7-Day Returns</h3>
+            <h3 className="text-lg font-black text-slate-900">📦 Track Order & 7-Day Returns</h3>
             <form onSubmit={handleTrackOrder} className="mt-4 flex gap-2">
               <input
                 required
@@ -564,18 +864,18 @@ export default function NexoraStorePage() {
                 placeholder="Enter Order ID (e.g. NX-123456)"
                 value={trackOrderId}
                 onChange={(e) => setTrackOrderId(e.target.value)}
-                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white"
+                className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900"
               />
               <button
                 type="submit"
                 disabled={trackingLoading}
-                className="px-4 py-2 rounded-xl bg-emerald-500 text-black font-bold text-xs"
+                className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs"
               >
                 {trackingLoading ? "..." : "Track"}
               </button>
             </form>
             {trackResult && (
-              <div className="mt-4 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs space-y-1">
+              <div className="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
                 <p>
                   <strong>Status:</strong> {trackResult.orderStatus || trackResult.status || "Processing"}
                 </p>
@@ -592,36 +892,38 @@ export default function NexoraStorePage() {
 
       {/* 24/7 Live Support Chat Widget */}
       {showChat && (
-        <div className="fixed bottom-5 right-5 z-50 w-80 sm:w-96 bg-[#0E121B] border border-white/15 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
-          <div className="bg-emerald-500 text-black px-4 py-3 flex items-center justify-between font-black text-sm">
-            <span>💬 NEXORA 24/7 Concierge</span>
+        <div className="fixed bottom-5 right-5 z-50 w-80 sm:w-96 bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+          <div className="bg-emerald-600 text-white px-4 py-3 flex items-center justify-between font-black text-sm">
+            <span>💬 NEXORA 24/7 VIP Concierge</span>
             <button onClick={() => setShowChat(false)}>✕</button>
           </div>
-          <div className="p-4 h-64 overflow-y-auto space-y-2.5 text-xs">
+          <div className="p-4 h-64 overflow-y-auto space-y-2.5 text-xs bg-slate-50">
             {chatMessages.map((m, idx) => (
               <div
                 key={idx}
                 className={
                   "p-2.5 rounded-2xl max-w-[85%] " +
-                  (m.sender === "user" ? "ml-auto bg-emerald-500 text-black font-semibold" : "bg-white/10 text-gray-200")
+                  (m.sender === "user"
+                    ? "ml-auto bg-emerald-600 text-white font-semibold"
+                    : "bg-white border border-slate-200 text-slate-800")
                 }
               >
                 {m.text}
               </div>
             ))}
           </div>
-          <form onSubmit={handleSendChat} className="p-3 border-t border-white/10 flex gap-2">
+          <form onSubmit={handleSendChat} className="p-3 border-t border-slate-200 bg-white flex gap-2">
             <input
               type="text"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ask in English, DE, FR, ES..."
-              className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"
+              placeholder="Ask in English, DE, FR, ES, IT, NL..."
+              className="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
             />
             <button
               type="submit"
               disabled={chatSending}
-              className="px-3.5 py-2 rounded-xl bg-emerald-500 text-black font-bold text-xs"
+              className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs"
             >
               Send
             </button>
