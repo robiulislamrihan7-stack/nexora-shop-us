@@ -4,9 +4,12 @@ import React, { useState, useEffect, useMemo } from "react";
 
 const SCRIPT_HOST = "https://" + "script" + "." + "google" + "." + "com/macros/s/";
 const PRODUCTS_API_URL = SCRIPT_HOST + "AKfycbwwKUeRWrCAQBuX7gyrnmCFpyF8My5DR-MOYp4y5sfFJZiNdfERGClnB96MrLANZ_1uJg/exec";
-const ORDERS_API_URL = SCRIPT_HOST + "AKfycbz8mN3pQ7rT2vW9xY4cB6nM1kL5jH8gF3dS7aP2oI9uY4tR6eW1qA8zX5c/exec";
+const ORDERS_API_URL = SCRIPT_HOST + "YOUR_ORDER_SCRIPT_ID/exec";
+const CANCEL_API_URL = SCRIPT_HOST + "YOUR_CANCEL_SCRIPT_ID/exec";
+const RETURN_API_URL = SCRIPT_HOST + "YOUR_RETURN_SCRIPT_ID/exec";
 const WEB_SUPPORT_API_URL = SCRIPT_HOST + "AKfycbwME33-8N1O7SJISBe9_lFFkfmVVIV_aI3qhCYOJMKP5KNXNSFnRk9oKrRDLCGz_zPI/exec";
 const GUMROAD_FALLBACK_URL = "https://" + "nexora325" + "." + "gumroad" + "." + "com/l/hgact";
+const SUPPORT_EMAIL = "nexora.usa.help@gmail.com";
 
 interface Product {
   title: string;
@@ -35,8 +38,8 @@ const VIP_REVIEWS = [
 
 const LIVE_SALES_FEED = [
   { buyer: "Michael R. • Texas, USA", action: "purchased 2x units", time: "Just now" },
-  { buyer: "Emma K. • London, UK", action: "purchased 1x unit", time: "18 secs ago" },
-  { buyer: "Jonas B. • Munich, Germany", action: "purchased 3x units", time: "42 secs ago" },
+  { buyer: "Emma K. • London, UK", action: "purchased 1x unit", time: "15 secs ago" },
+  { buyer: "Jonas B. • Munich, Germany", action: "purchased 3x units", time: "38 secs ago" },
   { buyer: "Chloe M. • California, USA", action: "purchased 1x unit", time: "1 min ago" },
   { buyer: "Marco R. • Milan, Italy", action: "purchased 2x units", time: "2 mins ago" }
 ];
@@ -60,7 +63,7 @@ function SmartVideoPlayer({ videoUrl, poster, className = "" }: { videoUrl: stri
         className={"w-full h-full border-0 " + className}
         allow="autoplay; encrypted-media; picture-in-picture"
         allowFullScreen
-        title="NEXORA VIP Product Video"
+        title="NEXORA GLOBAL Product Video"
       />
     );
   }
@@ -84,7 +87,7 @@ function SmartVideoPlayer({ videoUrl, poster, className = "" }: { videoUrl: stri
   return (
     <img
       src={poster}
-      alt="NEXORA Flagship Gadget"
+      alt="NEXORA GLOBAL Gadget"
       className={"w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 " + className}
     />
   );
@@ -255,11 +258,12 @@ export default function NexoraStorePage() {
   const [trackOrderId, setTrackOrderId] = useState("");
   const [trackResult, setTrackResult] = useState<any>(null);
   const [trackingLoading, setTrackingLoading] = useState(false);
+  const [actionNotice, setActionNotice] = useState("");
 
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState<{ sender: "user" | "bot"; text: string }[]>([
-    { sender: "bot", text: "Welcome to NEXORA GLOBAL 24/7 VIP Concierge! Ask us anything in your own language (English, Deutsch, Français, Español, Italiano, Nederlands...)." }
+    { sender: "bot", text: "Welcome to NEXORA GLOBAL 24/7 Concierge! Ask us anything in your own language (English, Deutsch, Français, Español, Italiano, Nederlands...)." }
   ]);
   const [chatSending, setChatSending] = useState(false);
 
@@ -370,14 +374,49 @@ export default function NexoraStorePage() {
     if (!trackOrderId.trim()) return;
     setTrackingLoading(true);
     setTrackResult(null);
+    setActionNotice("");
     try {
-      const res = await fetch(ORDERS_API_URL + "?orderId=" + encodeURIComponent(trackOrderId.trim()));
+      const res = await fetch(ORDERS_API_URL + "?orderId=" + encodeURIComponent(trackOrderId.trim()) + "&t=" + Date.now());
       const data = await res.json();
       setTrackResult(data);
     } catch (err) {
-      setTrackResult({ status: "error", message: "Unable to fetch order right now." });
+      setTrackResult({ status: "error", message: "Unable to fetch live tracking right now." });
     }
     setTrackingLoading(false);
+  };
+
+  const handleCancelRequest = async () => {
+    if (!trackOrderId.trim()) return;
+    try {
+      await fetch(CANCEL_API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: trackOrderId.trim(),
+          customerName: trackResult?.customerName || "Customer",
+          reason: "Requested within 24-Hour Cancel Window"
+        })
+      });
+      setActionNotice("✓ Cancellation request submitted! Our Cancel Bot has notified the team.");
+    } catch (err) {}
+  };
+
+  const handleReturnRequest = async () => {
+    if (!trackOrderId.trim()) return;
+    try {
+      await fetch(RETURN_API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: trackOrderId.trim(),
+          customerName: trackResult?.customerName || "Customer",
+          reason: "Requested within 7-Day Return Window"
+        })
+      });
+      setActionNotice("✓ 7-Day Return request submitted! Our Return Bot is processing it.");
+    } catch (err) {}
   };
 
   const handleSendChat = async (e: React.FormEvent) => {
@@ -424,17 +463,17 @@ export default function NexoraStorePage() {
         </span>
       </div>
 
-      {/* VIP Sticky Header with 10-Language Switcher */}
+      {/* NEXORA GLOBAL Sticky Header with 10-Language Switcher */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-black text-white text-xl shadow-lg shadow-emerald-500/30">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-black text-white text-xl shadow-lg shadow-emerald-500/30 animate-pulse">
               N
             </div>
             <div>
               <span className="font-black text-xl tracking-wider text-slate-900">NEXORA</span>
-              <span className="ml-1.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                VIP STORE
+              <span className="ml-1.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                GLOBAL
               </span>
             </div>
           </div>
@@ -483,21 +522,21 @@ export default function NexoraStorePage() {
         </div>
       </header>
 
-      {/* VIP Animated Hero Section */}
+      {/* Live Animated Hero Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-8 text-center">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold mb-4 shadow-sm">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
           <span>🇺🇸 USA • 🇬🇧 UK • 🇪🇺 ALL EUROPE OFFICIAL FLAGSHIP STORE ({liveViewers} People Viewing Live)</span>
         </div>
         <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 max-w-3xl mx-auto leading-tight">
           Next-Gen Smart Gadgets, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Delivered Express.</span>
         </h1>
         <p className="mt-3 text-slate-600 text-sm sm:text-base max-w-2xl mx-auto">
-          Exclusively serving the United States, United Kingdom & European Union. Backed by 7-Day Easy Returns & Insured Live Tracking.
+          Exclusively serving the United States, United Kingdom & European Union. Backed by 24-Hour Free Cancellation, 7-Day Easy Returns & Live Parcel Tracking.
         </p>
       </section>
 
-      {/* Product Grid with Hover Lift & Auto-Increment Sold Counter */}
+      {/* Product Grid with Live Hover Animation & Auto-Increment Sold Counter */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
         {loading ? (
           <div className="text-center py-20 text-slate-500 font-semibold animate-pulse">
@@ -513,14 +552,14 @@ export default function NexoraStorePage() {
               return (
                 <div
                   key={idx}
-                  className="group bg-white border border-slate-200 hover:border-emerald-500 rounded-3xl overflow-hidden flex flex-col transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-500/10"
+                  className="group bg-white border border-slate-200 hover:border-emerald-500 rounded-3xl overflow-hidden flex flex-col transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-500/15"
                 >
                   <div
                     onClick={() => openProductModal(p, false)}
                     className="relative aspect-square bg-slate-950 cursor-pointer overflow-hidden"
                   >
                     <SmartVideoPlayer videoUrl={p.Video} poster={p.Image} />
-                    <span className="absolute top-3 left-3 bg-rose-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-md">
+                    <span className="absolute top-3 left-3 bg-rose-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-md animate-pulse">
                       50% OFF
                     </span>
                     <span className="absolute bottom-3 right-3 bg-slate-900/85 backdrop-blur-md text-amber-300 text-[11px] font-extrabold px-3 py-1 rounded-full border border-amber-400/40">
@@ -575,7 +614,7 @@ export default function NexoraStorePage() {
         )}
       </main>
       {/* Verified Customer Reviews Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
         <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
             <div>
@@ -593,7 +632,7 @@ export default function NexoraStorePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {VIP_REVIEWS.map((rev, i) => (
-              <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
+              <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between transition hover:shadow-md">
                 <div>
                   <div className="flex items-center justify-between text-xs mb-2">
                     <span className="text-amber-400 font-black">★★★★★</span>
@@ -613,7 +652,7 @@ export default function NexoraStorePage() {
 
       {/* Live Floating Buyer Notification Popup */}
       {showLiveToast && (
-        <div className="fixed bottom-5 left-5 z-40 max-w-xs bg-white/95 backdrop-blur-md border border-emerald-200 rounded-2xl p-3.5 shadow-xl flex items-center gap-3 animate-bounce">
+        <div className="fixed bottom-5 left-5 z-40 max-w-xs bg-white/95 backdrop-blur-md border border-emerald-300 rounded-2xl p-3.5 shadow-xl flex items-center gap-3 animate-bounce">
           <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-black text-sm flex-shrink-0">
             🛍️
           </div>
@@ -684,6 +723,7 @@ export default function NexoraStorePage() {
                     ))}
                 </div>
               </div>
+
               <div className="flex flex-col justify-between">
                 <div>
                   <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
@@ -692,8 +732,22 @@ export default function NexoraStorePage() {
                   <h3 className="mt-2 text-xl font-black text-slate-900">{selectedProduct.title}</h3>
                   <p className="mt-2 text-xs text-slate-600 leading-relaxed">{selectedProduct.description}</p>
 
+                  {/* Country-Specific Delivery Time Badge */}
+                  <div className="mt-3 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800 flex items-center justify-between">
+                    <span>🚚 Delivery to {customerCountry}:</span>
+                    <span>
+                      {customerCountry === "United States"
+                        ? "8–12 Days (USPS / UPS)"
+                        : customerCountry === "United Kingdom"
+                        ? "7–10 Days (Royal Mail)"
+                        : ["Germany", "France", "Netherlands", "Belgium", "Austria"].includes(customerCountry)
+                        ? "8–11 Days (DHL / DPD)"
+                        : "9–14 Days (EU Express)"}
+                    </span>
+                  </div>
+
                   {/* Daraz-Style Product & Quantity Summary Card */}
-                  <div className="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                       <span className="text-xs font-extrabold text-slate-700">{t.checkoutTitle}</span>
                       <span className="text-[11px] font-bold text-emerald-700">{t.freeShip}</span>
@@ -750,32 +804,48 @@ export default function NexoraStorePage() {
                     Proceed to Express Checkout ({quantity} {quantity > 1 ? "Items" : "Item"}) →
                   </button>
                 ) : placedOrderId ? (
-                  <div className="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2">
+                  <div className="mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-2.5">
                     <p className="text-sm font-black text-emerald-800">{t.thankYouTitle}</p>
                     <p className="text-xs text-slate-700">{t.thankYouSub}</p>
-                    <div className="p-2.5 rounded-xl bg-white border border-emerald-200 text-xs">
+
+                    {/* Daraz-Style Purchased Product Receipt Card */}
+                    <div className="p-3 rounded-xl bg-white border border-emerald-200 text-xs space-y-2">
+                      <div className="flex items-center gap-2.5 border-b border-slate-100 pb-2">
+                        <img
+                          src={selectedProduct.Image}
+                          alt={selectedProduct.title}
+                          className="w-12 h-12 rounded-lg object-cover border border-slate-200 flex-shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-bold text-slate-900 truncate">{selectedProduct.title}</p>
+                          <p className="text-[11px] text-slate-500">
+                            Qty: <strong>{quantity}</strong> • Paid:{" "}
+                            <strong className="text-emerald-700">
+                              ${((parseFloat(String(selectedProduct.price || "29.99")) || 29.99) * quantity).toFixed(2)}
+                            </strong>
+                          </p>
+                        </div>
+                      </div>
                       <p>
                         <strong>Order ID:</strong>{" "}
                         <span className="font-mono font-black text-emerald-700">{placedOrderId}</span>
                       </p>
-                      <p className="mt-0.5">
-                        <strong>Product:</strong> {selectedProduct.title} (×{quantity})
-                      </p>
-                      <p className="mt-0.5">
-                        <strong>Destination:</strong> {customerCountry}
+                      <p>
+                        <strong>Ship To:</strong> {customerName} ({customerCountry})
                       </p>
                     </div>
+
                     <p className="text-[11px] text-slate-600">{t.gumroadNote}</p>
                     {!gumroadVerified ? (
                       <button
                         type="button"
                         onClick={() => setGumroadVerified(true)}
-                        className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition"
+                        className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition"
                       >
                         ✓ I Have Completed My Gumroad Payment
                       </button>
                     ) : (
-                      <div className="p-2 rounded-xl bg-emerald-600 text-white text-center text-xs font-extrabold">
+                      <div className="p-2.5 rounded-xl bg-emerald-600 text-white text-center text-xs font-extrabold">
                         ✓ Gumroad Payment Verified! Priority Dispatch Activated.
                       </div>
                     )}
@@ -846,7 +916,7 @@ export default function NexoraStorePage() {
           </div>
         </div>
       )}
-      {/* Track Order Modal */}
+      {/* Auto-Tracking + 24-Hour Cancel + 7-Day Return Modal */}
       {showTrackModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 relative shadow-2xl">
@@ -856,7 +926,10 @@ export default function NexoraStorePage() {
             >
               ✕
             </button>
-            <h3 className="text-lg font-black text-slate-900">📦 Track Order & 7-Day Returns</h3>
+            <h3 className="text-lg font-black text-slate-900">📦 Live Order Tracking & Protection</h3>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              • Cancel Window: Within <strong>24 Hours</strong> • Return Window: Within <strong>7 Days</strong> of delivery
+            </p>
             <form onSubmit={handleTrackOrder} className="mt-4 flex gap-2">
               <input
                 required
@@ -874,14 +947,42 @@ export default function NexoraStorePage() {
                 {trackingLoading ? "..." : "Track"}
               </button>
             </form>
+
             {trackResult && (
-              <div className="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
                 <p>
-                  <strong>Status:</strong> {trackResult.orderStatus || trackResult.status || "Processing"}
+                  <strong>Status:</strong>{" "}
+                  <span className="text-emerald-700 font-extrabold">
+                    {trackResult.orderStatus || trackResult.status || "Processing"}
+                  </span>
                 </p>
                 {trackResult.trackingNumber && (
                   <p>
-                    <strong>Tracking #:</strong> {trackResult.trackingNumber}
+                    <strong>Live Tracking #:</strong>{" "}
+                    <span className="font-mono font-bold text-slate-900">{trackResult.trackingNumber}</span>
+                  </p>
+                )}
+
+                <div className="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCancelRequest}
+                    className="py-2 px-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px] transition"
+                  >
+                    ✕ Cancel (Within 24h)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReturnRequest}
+                    className="py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition"
+                  >
+                    ↩ Return (Within 7 Days)
+                  </button>
+                </div>
+
+                {actionNotice && (
+                  <p className="text-[11px] font-bold text-emerald-700 bg-emerald-50 p-2 rounded-lg">
+                    {actionNotice}
                   </p>
                 )}
               </div>
@@ -894,7 +995,7 @@ export default function NexoraStorePage() {
       {showChat && (
         <div className="fixed bottom-5 right-5 z-50 w-80 sm:w-96 bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
           <div className="bg-emerald-600 text-white px-4 py-3 flex items-center justify-between font-black text-sm">
-            <span>💬 NEXORA 24/7 VIP Concierge</span>
+            <span>💬 NEXORA GLOBAL 24/7 Support</span>
             <button onClick={() => setShowChat(false)}>✕</button>
           </div>
           <div className="p-4 h-64 overflow-y-auto space-y-2.5 text-xs bg-slate-50">
@@ -930,6 +1031,63 @@ export default function NexoraStorePage() {
           </form>
         </div>
       )}
+
+      {/* Official NEXORA GLOBAL Footer with nexora.usa.help@gmail.com & Policies */}
+      <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center font-black text-white text-base">
+                N
+              </div>
+              <span className="font-black text-lg tracking-wider text-white">NEXORA GLOBAL</span>
+            </div>
+            <p className="text-slate-400 leading-relaxed">
+              Official USA, UK & European Flagship Smart Tech Store. Every order includes FREE Insured Tracked Shipping & 7-Day Easy Return Protection.
+            </p>
+            <p className="mt-3 text-emerald-400 font-bold">
+              📧 Official Support:{" "}
+              <a href={"mailto:" + SUPPORT_EMAIL} className="underline">
+                {SUPPORT_EMAIL}
+              </a>
+            </p>
+          </div>
+
+          <div>
+            <h4 className="font-black text-white text-sm mb-3">Store Policies & Buyer Protection</h4>
+            <ul className="space-y-2 text-slate-400">
+              <li>• <strong>24-Hour Free Cancellation:</strong> Cancel any unshipped order within 24 hours via Track Order.</li>
+              <li>• <strong>7-Day Easy Return Policy:</strong> Full replacement or refund within 7 days of delivery.</li>
+              <li>• <strong>Shipping Policy:</strong> FREE Insured Express Delivery exclusively to USA, UK & Europe.</li>
+              <li>• <strong>Privacy & Terms:</strong> 256-bit SSL encrypted checkout. Data is strictly protected.</li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-black text-white text-sm mb-3">24/7 Multilingual Support</h4>
+            <p className="text-slate-400 leading-relaxed mb-3">
+              Have a question in English, German, French, Spanish, Italian, or Dutch? Chat live or email us anytime.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setShowChat(true)}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition"
+              >
+                💬 24/7 Live Chat
+              </button>
+              <a
+                href={"mailto:" + SUPPORT_EMAIL}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold transition"
+              >
+                ✉️ Email Us
+              </a>
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-slate-800 py-4 text-center text-[11px] text-slate-500">
+          © {new Date().getFullYear()} NEXORA GLOBAL. All Rights Reserved. • Serving USA, UK & Europe.
+        </div>
+      </footer>
     </div>
   );
 }
