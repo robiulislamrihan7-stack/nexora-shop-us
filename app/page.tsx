@@ -4,9 +4,9 @@ import React, { useState, useEffect, useMemo } from "react";
 
 const SCRIPT_HOST = "https://" + "script" + "." + "google" + "." + "com/macros/s/";
 const PRODUCTS_API_URL = SCRIPT_HOST + "AKfycbwwKUeRWrCAQBuX7gyrnmCFpyF8My5DR-MOYp4y5sfFJZiNdfERGClnB96MrLANZ_1uJg/exec";
-const ORDERS_API_URL = SCRIPT_HOST + "YOUR_ORDER_SCRIPT_ID/exec";
-const CANCEL_API_URL = SCRIPT_HOST + "YOUR_CANCEL_SCRIPT_ID/exec";
-const RETURN_API_URL = SCRIPT_HOST + "YOUR_RETURN_SCRIPT_ID/exec";
+const ORDERS_API_URL = SCRIPT_HOST + "AKfycbwZq_ky74xNQi5Pq5XQv92OLtcUNScrtNu2rWRE92MBq9Vt5ML9dixdufudfc1hAsQw/exec";
+const CANCEL_API_URL = SCRIPT_HOST + "AKfycbyP6Q454x11prIzR4lEw7bAgpIxnU6gPV3f48JDO7JY1g-t5SL202DT34gAo_VtIC/exec";
+const RETURN_API_URL = SCRIPT_HOST + "AKfycbyN85iqQy1nQbh9st1UCNAC_AYfKC18GUl2xumEaPWY1hRQGuqTb8ym12Zy5-fwfS/exec";
 const WEB_SUPPORT_API_URL = SCRIPT_HOST + "AKfycbwME33-8N1O7SJISBe9_lFFkfmVVIV_aI3qhCYOJMKP5KNXNSFnRk9oKrRDLCGz_zPI/exec";
 const GUMROAD_FALLBACK_URL = "https://" + "nexora325" + "." + "gumroad" + "." + "com/l/hgact";
 const SUPPORT_EMAIL = "nexora.usa.help@gmail.com";
@@ -92,10 +92,14 @@ function SmartVideoPlayer({ videoUrl, poster, className = "" }: { videoUrl: stri
     />
   );
 }
-type LangKey = "EN" | "DE" | "FR" | "ES" | "IT" | "NL" | "PT" | "PL" | "SV" | "EL";
+type LangKey =
+
+  | "EN" | "DE" | "FR" | "ES" | "IT" | "NL" | "PT" | "PL"
+  | "SV" | "NO" | "DA" | "FI" | "EL" | "CS" | "HU" | "RO"
+  | "BG" | "HR" | "SK" | "SL" | "LT";
 
 const COUNTRY_TO_LANG: Record<string, LangKey> = {
-  "United States": "EN", "United Kingdom": "EN", "Ireland": "EN",
+  "United States": "EN", "United Kingdom": "EN", "Ireland": "EN", "Malta": "EN",
   "Germany": "DE", "Austria": "DE", "Switzerland": "DE",
   "France": "FR", "Belgium": "FR", "Luxembourg": "FR",
   "Spain": "ES",
@@ -104,10 +108,21 @@ const COUNTRY_TO_LANG: Record<string, LangKey> = {
   "Portugal": "PT",
   "Poland": "PL",
   "Sweden": "SV",
-  "Greece": "EL"
+  "Norway": "NO",
+  "Denmark": "DA",
+  "Finland": "FI",
+  "Greece": "EL", "Cyprus": "EL",
+  "Czech Republic": "CS",
+  "Hungary": "HU",
+  "Romania": "RO",
+  "Bulgaria": "BG",
+  "Croatia": "HR",
+  "Slovakia": "SK",
+  "Slovenia": "SL",
+  "Lithuania": "LT", "Latvia": "LT", "Estonia": "LT"
 };
 
-const TRANSLATIONS: Record<LangKey, {
+interface LangStrings {
   banner: string;
   buyNow: string;
   quickView: string;
@@ -117,116 +132,181 @@ const TRANSLATIONS: Record<LangKey, {
   thankYouTitle: string;
   thankYouSub: string;
   gumroadNote: string;
-}> = {
-  EN: {
-    banner: "⚡ OFFICIAL FLAGSHIP EVENT: 50% OFF + FREE INSURED EXPRESS SHIPPING TO USA, UK & ALL EUROPE ⚡",
-    buyNow: "Buy Now",
-    quickView: "Quick View",
-    freeShip: "✓ FREE Insured Express",
-    checkoutTitle: "Official Express Order Summary",
-    completePay: "Pay Securely on Gumroad",
-    thankYouTitle: "🎉 Payment & Order Confirmed! Thank You!",
-    thankYouSub: "Your express parcel is now queued for priority dispatch to your address.",
-    gumroadNote: "Completed your Gumroad payment? Save your Order ID below for live tracking & 7-day protection."
-  },
+}
+
+const BASE_EN: LangStrings = {
+  banner: "⚡ OFFICIAL FLAGSHIP EVENT: 50% OFF + FREE INSURED EXPRESS SHIPPING TO USA, UK & ALL EUROPE ⚡",
+  buyNow: "Buy Now",
+  quickView: "Quick View",
+  freeShip: "✓ FREE Insured Express",
+  checkoutTitle: "Official Express Order Summary",
+  completePay: "Pay Securely on Gumroad",
+  thankYouTitle: "🎉 Payment & Order Confirmed! Thank You!",
+  thankYouSub: "Your express parcel is now queued for priority dispatch to your address.",
+  gumroadNote: "Completed your Gumroad payment? Click below to notify our team & activate priority shipping."
+};
+
+const TRANSLATIONS: Record<LangKey, LangStrings> = {
+  EN: BASE_EN,
   DE: {
-    banner: "⚡ OFFIZIELLES EVENT: 50% RABATT + KOSTENLOSER VERSICHERTER EXPRESSVERSAND IN DIE USA, UK & EUROPA ⚡",
-    buyNow: "Jetzt Kaufen",
-    quickView: "Schnellansicht",
-    freeShip: "✓ KOSTENLOSER Expressversand",
-    checkoutTitle: "Offizielle Bestellübersicht",
-    completePay: "Sicher auf Gumroad Bezahlen",
+    banner: "⚡ OFFIZIELLES EVENT: 50% RABATT + KOSTENLOSER EXPRESSVERSAND IN DIE USA, UK & EUROPA ⚡",
+    buyNow: "Jetzt Kaufen", quickView: "Schnellansicht", freeShip: "✓ KOSTENLOSER Expressversand",
+    checkoutTitle: "Offizielle Bestellübersicht", completePay: "Sicher auf Gumroad Bezahlen",
     thankYouTitle: "🎉 Zahlung & Bestellung Bestätigt! Vielen Dank!",
     thankYouSub: "Ihr Express-Paket wird jetzt bevorzugt für den Versand vorbereitet.",
-    gumroadNote: "Gumroad-Zahlung abgeschlossen? Speichern Sie Ihre Bestell-ID für Live-Tracking."
+    gumroadNote: "Gumroad-Zahlung abgeschlossen? Klicken Sie unten zur Bestätigung."
   },
   FR: {
-    banner: "⚡ ÉVÉNEMENT OFFICIEL : -50% + LIVRAISON EXPRESS ASSURÉE GRATUITE AUX USA, UK & EN EUROPE ⚡",
-    buyNow: "Acheter Maintenant",
-    quickView: "Aperçu Rapide",
-    freeShip: "✓ Livraison Express GRATUITE",
-    checkoutTitle: "Résumé Officiel de Commande",
-    completePay: "Payer en Sécurité sur Gumroad",
+    banner: "⚡ ÉVÉNEMENT OFFICIEL : -50% + LIVRAISON EXPRESS GRATUITE AUX USA, UK & EN EUROPE ⚡",
+    buyNow: "Acheter Maintenant", quickView: "Aperçu Rapide", freeShip: "✓ Livraison Express GRATUITE",
+    checkoutTitle: "Résumé Officiel de Commande", completePay: "Payer en Sécurité sur Gumroad",
     thankYouTitle: "🎉 Paiement et Commande Confirmés ! Merci !",
     thankYouSub: "Votre colis express est en cours de préparation prioritaire.",
-    gumroadNote: "Paiement Gumroad effectué ? Conservez votre numéro de commande ci-dessous."
+    gumroadNote: "Paiement Gumroad effectué ? Cliquez ci-dessous pour confirmer."
   },
   ES: {
-    banner: "⚡ EVENTO OFICIAL: 50% DTO + ENVÍO EXPRÉS ASEGURADO GRATIS A EE. UU., UK Y EUROPA ⚡",
-    buyNow: "Comprar Ahora",
-    quickView: "Vista Rápida",
-    freeShip: "✓ Envío Exprés GRATIS",
-    checkoutTitle: "Resumen Oficial del Pedido",
-    completePay: "Pagar Seguro en Gumroad",
+    banner: "⚡ EVENTO OFICIAL: 50% DTO + ENVÍO EXPRÉS GRATIS A EE. UU., UK Y TODA EUROPA ⚡",
+    buyNow: "Comprar Ahora", quickView: "Vista Rápida", freeShip: "✓ Envío Exprés GRATIS",
+    checkoutTitle: "Resumen Oficial del Pedido", completePay: "Pagar Seguro en Gumroad",
     thankYouTitle: "🎉 ¡Pago y Pedido Confirmados! ¡Muchas Gracias!",
     thankYouSub: "Tu paquete exprés ya está en cola para envío prioritario.",
-    gumroadNote: "¿Completaste tu pago en Gumroad? Guarda tu ID de pedido para rastreo en vivo."
+    gumroadNote: "¿Completaste tu pago en Gumroad? Haz clic abajo para confirmar."
   },
   IT: {
-    banner: "⚡ EVENTO UFFICIALE: 50% DI SCONTO + SPEDIZIONE ESPRESSA ASSICURATA GRATUITA USA, UK & EUROPA ⚡",
-    buyNow: "Acquista Ora",
-    quickView: "Anteprima",
-    freeShip: "✓ Spedizione Espressa GRATUITA",
-    checkoutTitle: "Riepilogo Ufficiale Ordine",
-    completePay: "Paga su Gumroad",
+    banner: "⚡ EVENTO UFFICIALE: 50% DI SCONTO + SPEDIZIONE ESPRESSA GRATUITA USA, UK & EUROPA ⚡",
+    buyNow: "Acquista Ora", quickView: "Anteprima", freeShip: "✓ Spedizione Espressa GRATUITA",
+    checkoutTitle: "Riepilogo Ufficiale Ordine", completePay: "Paga su Gumroad",
     thankYouTitle: "🎉 Pagamento e Ordine Confermati! Grazie Mille!",
     thankYouSub: "Il tuo pacco espresso è pronto per la spedizione prioritaria.",
-    gumroadNote: "Hai completato il pagamento su Gumroad? Salva il tuo ID ordine qui sotto."
+    gumroadNote: "Hai completato il pagamento su Gumroad? Clicca qui sotto per confermare."
   },
   NL: {
-    banner: "⚡ OFFICIEEL EVENEMENT: 50% KORTING + GRATIS VERZEKERDE EXPRESVERZENDING NAAR VS, UK & EUROPA ⚡",
-    buyNow: "Nu Kopen",
-    quickView: "Snel Bekijken",
-    freeShip: "✓ GRATIS Expresverzending",
-    checkoutTitle: "Officieel Besteloverzicht",
-    completePay: "Veilig Betalen via Gumroad",
+    banner: "⚡ OFFICIEEL EVENEMENT: 50% KORTING + GRATIS EXPRESVERZENDING NAAR VS, UK & EUROPA ⚡",
+    buyNow: "Nu Kopen", quickView: "Snel Bekijken", freeShip: "✓ GRATIS Expresverzending",
+    checkoutTitle: "Officieel Besteloverzicht", completePay: "Veilig Betalen via Gumroad",
     thankYouTitle: "🎉 Betaling & Bestelling Bevestigd! Hartelijk Dank!",
     thankYouSub: "Uw expreszending wordt nu met voorrang klaargemaakt.",
-    gumroadNote: "Gumroad-betaling voltooid? Bewaar uw bestel-ID voor live tracking."
+    gumroadNote: "Gumroad-betaling voltooid? Klik hieronder om te bevestigen."
   },
   PT: {
     banner: "⚡ EVENTO OFICIAL: 50% OFF + ENVIO EXPRESSO GRÁTIS PARA EUA, UK E EUROPA ⚡",
-    buyNow: "Comprar Agora",
-    quickView: "Ver Detalhes",
-    freeShip: "✓ Envio Expresso GRÁTIS",
-    checkoutTitle: "Resumo Oficial do Pedido",
-    completePay: "Pagar no Gumroad",
+    buyNow: "Comprar Agora", quickView: "Ver Detalhes", freeShip: "✓ Envio Expresso GRÁTIS",
+    checkoutTitle: "Resumo Oficial do Pedido", completePay: "Pagar no Gumroad",
     thankYouTitle: "🎉 Pagamento e Pedido Confirmados! Muito Obrigado!",
     thankYouSub: "Sua encomenda expressa já está na fila de envio prioritário.",
-    gumroadNote: "Concluiu o pagamento no Gumroad? Guarde o ID do seu pedido abaixo."
+    gumroadNote: "Concluiu o pagamento no Gumroad? Clique abaixo para confirmar."
   },
   PL: {
     banner: "⚡ OFICJALNA PROMOCJA: 50% ZNIŻKI + DARMOWA WYSYŁKA EKSPRESOWA USA, UK I EUROPA ⚡",
-    buyNow: "Kup Teraz",
-    quickView: "Szybki Podgląd",
-    freeShip: "✓ DARMOWA Dostawa Ekspresowa",
-    checkoutTitle: "Oficjalne Podsumowanie",
-    completePay: "Zapłać na Gumroad",
+    buyNow: "Kup Teraz", quickView: "Szybki Podgląd", freeShip: "✓ DARMOWA Dostawa Ekspresowa",
+    checkoutTitle: "Oficjalne Podsumowanie", completePay: "Zapłać na Gumroad",
     thankYouTitle: "🎉 Płatność i Zamówienie Potwierdzone! Dziękujemy!",
     thankYouSub: "Twoja przesyłka ekspresowa jest przygotowywana do wysyłki.",
-    gumroadNote: "Płatność Gumroad zakończona? Zapisz swój numer zamówienia poniżej."
+    gumroadNote: "Płatność Gumroad zakończona? Kliknij poniżej, aby potwierdzić."
   },
   SV: {
     banner: "⚡ OFFICIELL KAMPANJ: 50% RABATT + FRI FÖRSÄKRAD EXPRESSFRAKT TILL USA, UK & EUROPA ⚡",
-    buyNow: "Köp Nu",
-    quickView: "Snabbvy",
-    freeShip: "✓ FRI Expressfrakt",
-    checkoutTitle: "Officiell Ordersammanfattning",
-    completePay: "Betala Säkert på Gumroad",
+    buyNow: "Köp Nu", quickView: "Snabbvy", freeShip: "✓ FRI Expressfrakt",
+    checkoutTitle: "Officiell Ordersammanfattning", completePay: "Betala Säkert på Gumroad",
     thankYouTitle: "🎉 Betalning & Beställning Bekräftad! Tack!",
     thankYouSub: "Ditt expresspaket förbereds nu för prioriterad leverans.",
-    gumroadNote: "Klar med Gumroad-betalningen? Spara ditt order-ID nedan."
+    gumroadNote: "Klar med Gumroad-betalningen? Klicka nedan för att bekräfta."
+  },
+  NO: {
+    banner: "⚡ OFFISIELL KAMPANJE: 50% RABATT + GRATIS EKSPRESSFRAKT TIL USA, UK & EUROPA ⚡",
+    buyNow: "Kjøp Nå", quickView: "Hurtigvisning", freeShip: "✓ GRATIS Ekspressfrakt",
+    checkoutTitle: "Offisiell Ordreoversikt", completePay: "Betal Trygt på Gumroad",
+    thankYouTitle: "🎉 Betaling & Ordre Bekreftet! Tusen Takk!",
+    thankYouSub: "Din ekspresspakke klargjøres nå for prioritert utsendelse.",
+    gumroadNote: "Fullført betaling på Gumroad? Klikk under for å bekrefte."
+  },
+  DA: {
+    banner: "⚡ OFFICIEL KAMPAGNE: 50% RABAT + GRATIS EKSPRESFRAGT TIL USA, UK & EUROPA ⚡",
+    buyNow: "Køb Nu", quickView: "Hurtigt Kig", freeShip: "✓ GRATIS Ekspresfragt",
+    checkoutTitle: "Officiel Ordreoversigt", completePay: "Betal Sikkert på Gumroad",
+    thankYouTitle: "🎉 Betaling & Ordre Bekræftet! Mange Tak!",
+    thankYouSub: "Din eksprespakke klargøres nu til prioriteret forsendelse.",
+    gumroadNote: "Gennemført betaling på Gumroad? Klik nedenfor for at bekræfte."
+  },
+  FI: {
+    banner: "⚡ VIRALLINEN KAMPANJA: 50% ALENNUS + ILMAINEN PIKATOIMITUS USA, UK & EUROOPPA ⚡",
+    buyNow: "Osta Nyt", quickView: "Pikakatselu", freeShip: "✓ ILMAINEN Pikatoimitus",
+    checkoutTitle: "Virallinen Tilausyhteenveto", completePay: "Maksa Turvallisesti Gumroadissa",
+    thankYouTitle: "🎉 Maksu & Tilaus Vahvistettu! Kiitos Paljon!",
+    thankYouSub: "Pikapakettisi on nyt jonossa ensisijaista lähetystä varten.",
+    gumroadNote: "Suorititko maksun Gumroadissa? Vahvista klikkaamalla alta."
   },
   EL: {
     banner: "⚡ ΕΠΙΣΗΜΗ ΠΡΟΣΦΟΡΑ: 50% ΕΚΠΤΩΣΗ + ΔΩΡΕΑΝ EXPRESS ΑΠΟΣΤΟΛΗ ΣΕ ΗΠΑ, UK & ΕΥΡΩΠΗ ⚡",
-    buyNow: "Αγορά Τώρα",
-    quickView: "Προβολή",
-    freeShip: "✓ ΔΩΡΕΑΝ Express Αποστολή",
-    checkoutTitle: "Επίσημη Σύνοψη Παραγγελίας",
-    completePay: "Πληρωμή στο Gumroad",
+    buyNow: "Αγορά Τώρα", quickView: "Προβολή", freeShip: "✓ ΔΩΡΕΑΝ Express Αποστολή",
+    checkoutTitle: "Επίσημη Σύνοψη Παραγγελίας", completePay: "Πληρωμή στο Gumroad",
     thankYouTitle: "🎉 Η Πληρωμή & Παραγγελία Επιβεβαιώθηκαν! Ευχαριστούμε!",
     thankYouSub: "Το δέμα σας ετοιμάζεται για άμεση αποστολή προτεραιότητας.",
-    gumroadNote: "Ολοκληρώσατε την πληρωμή στο Gumroad; Αποθηκεύστε τον κωδικό παραγγελίας σας."
+    gumroadNote: "Ολοκληρώσατε την πληρωμή; Πατήστε παρακάτω για επιβεβαίωση."
+  },
+  CS: {
+    banner: "⚡ OFICIÁLNÍ AKCE: SLEVA 50% + EXPRESNÍ DOPRAVA ZDARMA DO USA, UK A EVROPY ⚡",
+    buyNow: "Koupit Nyní", quickView: "Rychlý Náhled", freeShip: "✓ Expresní Doprava ZDARMA",
+    checkoutTitle: "Oficiální Přehled Objednávky", completePay: "Zaplatit na Gumroad",
+    thankYouTitle: "🎉 Platba a Objednávka Potvrzeny! Děkujeme!",
+    thankYouSub: "Váš expresní balík je připraven k přednostnímu odeslání.",
+    gumroadNote: "Dokončili jste platbu na Gumroad? Klikněte níže pro potvrzení."
+  },
+  HU: {
+    banner: "⚡ HIVATALOS AKCIÓ: 50% KEDVEZMÉNY + INGYENES EXPRESSZ SZÁLLÍTÁS USA, UK ÉS EURÓPA ⚡",
+    buyNow: "Vásárlás Most", quickView: "Gyorsnézet", freeShip: "✓ INGYENES Expressz Szállítás",
+    checkoutTitle: "Hivatalos Rendelési Összesítő", completePay: "Fizetés a Gumroadon",
+    thankYouTitle: "🎉 Fizetés és Rendelés Megerősítve! Köszönjük!",
+    thankYouSub: "Expressz csomagja elsőbbségi feladásra került.",
+    gumroadNote: "Befejezte a fizetést a Gumroadon? Kattintson alább a megerősítéshez."
+  },
+  RO: {
+    banner: "⚡ EVENIMENT OFICIAL: 50% REDUCERE + LIVRARE EXPRES GRATUITĂ ÎN SUA, UK ȘI EUROPA ⚡",
+    buyNow: "Cumpără Acum", quickView: "Previzualizare", freeShip: "✓ Livrare Expres GRATUITĂ",
+    checkoutTitle: "Rezumat Oficial Comandă", completePay: "Plătește pe Gumroad",
+    thankYouTitle: "🎉 Plată și Comandă Confirmate! Vă Mulțumim!",
+    thankYouSub: "Coletul dvs. expres este pregătit pentru expediere prioritară.",
+    gumroadNote: "Ați finalizat plata pe Gumroad? Apăsați mai jos pentru confirmare."
+  },
+  BG: {
+    banner: "⚡ ОФИЦИАЛНА ОФЕРТА: 50% ОТСТЪПКА + БЕЗПЛАТНА ЕКСПРЕСНА ДОСТАВКА САЩ, UK И ЕВРОПА ⚡",
+    buyNow: "Купи Сега", quickView: "Бърз Преглед", freeShip: "✓ БЕЗПЛАТНА Експресна Доставка",
+    checkoutTitle: "Официално Обобщение", completePay: "Плати в Gumroad",
+    thankYouTitle: "🎉 Плащането и Поръчката са Потвърдени! Благодарим!",
+    thankYouSub: "Вашата експресна пратка е подготвена за приоритетно изпращане.",
+    gumroadNote: "Завършихте ли плащането в Gumroad? Натиснете по-долу за потвърждение."
+  },
+  HR: {
+    banner: "⚡ SLUŽBENA PONUDA: 50% POPUSTA + BESPLATNA EKSPRESNA DOSTAVA SAD, UK I EUROPA ⚡",
+    buyNow: "Kupi Sada", quickView: "Brzi Pregled", freeShip: "✓ BESPLATNA Ekspresna Dostava",
+    checkoutTitle: "Službeni Sažetak Narudžbe", completePay: "Plati na Gumroadu",
+    thankYouTitle: "🎉 Plaćanje i Narudžba Potvrđeni! Hvala Vam!",
+    thankYouSub: "Vaš ekspresni paket je spreman za prioritetnu dostavu.",
+    gumroadNote: "Dovršili ste plaćanje na Gumroadu? Kliknite ispod za potvrdu."
+  },
+  SK: {
+    banner: "⚡ OFICIÁLNA AKCIA: ZĽAVA 50% + EXPRESNÁ DOPRAVA ZADARMO DO USA, UK A EURÓPY ⚡",
+    buyNow: "Kúpiť Teraz", quickView: "Rýchly Náhľad", freeShip: "✓ Expresná Doprava ZADARMO",
+    checkoutTitle: "Oficiálny Prehľad Objednávky", completePay: "Zaplatiť na Gumroad",
+    thankYouTitle: "🎉 Platba a Objednávka Potvrdené! Ďakujeme!",
+    thankYouSub: "Váš expresný balík je pripravený na prednostné odoslanie.",
+    gumroadNote: "Dokončili ste platbu na Gumroad? Kliknite nižšie pre potvrzení."
+  },
+  SL: {
+    banner: "⚡ URADNA PONUDBA: 50% POPUST + BREZPLAČNA HITRA DOSTAVA ZDA, UK IN EVROPA ⚡",
+    buyNow: "Kupi Zdaj", quickView: "Hitri Predogled", freeShip: "✓ BREZPLAČNA Hitra Dostava",
+    checkoutTitle: "Uradni Povzetek Naročila", completePay: "Plačaj na Gumroadu",
+    thankYouTitle: "🎉 Plačilo in Naročilo Potrjena! Hvala!",
+    thankYouSub: "Vaš hitri paket je pripravljen za prednostno odpremo.",
+    gumroadNote: "Ste zaključili plačilo na Gumroadu? Kliknite spodaj za potrditev."
+  },
+  LT: {
+    banner: "⚡ OFICIALI AKCIJA: 50% NUOLAIDA + NEMOKAMAS GREITAS PRISTATYMAS JAV, UK IR EUROPA ⚡",
+    buyNow: "Pirkti Dabar", quickView: "Greita Peržiūra", freeShip: "✓ NEMOKAMAS Greitas Pristatymas",
+    checkoutTitle: "Oficiali Užsakymo Santrauka", completePay: "Mokėti per Gumroad",
+    thankYouTitle: "🎉 Mokėjimas ir Užsakymas Patvirtinti! Ačiū!",
+    thankYouSub: "Jūsų siunta paruošta pirmenybiniam išsiuntimui.",
+    gumroadNote: "Atlikote mokėjimą Gumroad? Spustelėkite žemiau patvirtinimui."
   }
 };
 export default function NexoraStorePage() {
@@ -277,11 +357,11 @@ export default function NexoraStorePage() {
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState<{ sender: "user" | "bot"; text: string }[]>([
-    { sender: "bot", text: "Welcome to NEXORA GLOBAL 24/7 Official Concierge! Ask us anything in your own language (English, Deutsch, Français, Español, Italiano, Nederlands...)." }
+    { sender: "bot", text: "Welcome to NEXORA GLOBAL 24/7 Official Concierge! Ask us anything in your own language across USA, UK & All Europe." }
   ]);
   const [chatSending, setChatSending] = useState(false);
 
-  const t = TRANSLATIONS[lang] || TRANSLATIONS.EN;
+  const t = TRANSLATIONS[lang] || BASE_EN;
 
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
@@ -381,7 +461,33 @@ export default function NexoraStorePage() {
     const payUrl = selectedProduct.buy_link && selectedProduct.buy_link.startsWith("http")
       ? selectedProduct.buy_link
       : GUMROAD_FALLBACK_URL;
-    window.open(payUrl, "_blank", "noopener,noreferrer");
+    window.open(payUrl + "?price=" + totalSellingPrice, "_blank", "noopener,noreferrer");
+  };
+
+  const handleConfirmGumroadPaid = async () => {
+    if (!selectedProduct || gumroadVerified) return;
+    setGumroadVerified(true);
+    const unitPrice = parseFloat(String(selectedProduct.price || "29.99")) || 29.99;
+    const totalSellingPrice = (unitPrice * quantity).toFixed(2);
+    try {
+      await fetch(ORDERS_API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: placedOrderId,
+          customerName,
+          customerEmail,
+          phone: customerPhone,
+          country: customerCountry,
+          address: shippingAddress,
+          productName: "[PAID CONFIRMED] " + selectedProduct.title + " (Qty: " + quantity + ")",
+          sellingPrice: totalSellingPrice,
+          quantity,
+          paymentStatus: "PAID"
+        })
+      });
+    } catch (err) {}
   };
 
   const handleTrackOrder = async (e: React.FormEvent) => {
@@ -478,7 +584,7 @@ export default function NexoraStorePage() {
         </span>
       </div>
 
-      {/* Official NEXORA GLOBAL Sticky Header */}
+      {/* Official NEXORA GLOBAL Sticky Header with 21 Languages */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -535,7 +641,18 @@ export default function NexoraStorePage() {
               <option value="PT">🇵🇹 Português</option>
               <option value="PL">🇵🇱 Polski</option>
               <option value="SV">🇸🇪 Svenska</option>
+              <option value="NO">🇳🇴 Norsk</option>
+              <option value="DA">🇩🇰 Dansk</option>
+              <option value="FI">🇫🇮 Suomi</option>
               <option value="EL">🇬🇷 Ελληνικά</option>
+              <option value="CS">🇨🇿 Čeština</option>
+              <option value="HU">🇭🇺 Magyar</option>
+              <option value="RO">🇷🇴 Română</option>
+              <option value="BG">🇧🇬 Български</option>
+              <option value="HR">🇭🇷 Hrvatski</option>
+              <option value="SK">🇸🇰 Slovenčina</option>
+              <option value="SL">🇸🇮 Slovenščina</option>
+              <option value="LT">🇱🇹 Lietuvių / LV / ET</option>
             </select>
 
             <button
@@ -603,6 +720,7 @@ export default function NexoraStorePage() {
           </div>
         </div>
       </section>
+
       {/* Product Grid with Live Hover Animation & Auto-Increment Sold Counter */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         {loading ? (
@@ -810,7 +928,6 @@ export default function NexoraStorePage() {
                   <h3 className="mt-2 text-xl font-black text-slate-900">{selectedProduct.title}</h3>
                   <p className="mt-2 text-xs text-slate-600 leading-relaxed">{selectedProduct.description}</p>
 
-                  {/* Country-Specific Delivery Time Badge */}
                   <div className="mt-3 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800 flex items-center justify-between">
                     <span>🚚 Delivery to {customerCountry}:</span>
                     <span>
@@ -824,7 +941,6 @@ export default function NexoraStorePage() {
                     </span>
                   </div>
 
-                  {/* Daraz-Style Product & Quantity Summary Card */}
                   <div className="mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                       <span className="text-xs font-extrabold text-slate-700">{t.checkoutTitle}</span>
@@ -916,7 +1032,7 @@ export default function NexoraStorePage() {
                     {!gumroadVerified ? (
                       <button
                         type="button"
-                        onClick={() => setGumroadVerified(true)}
+                        onClick={handleConfirmGumroadPaid}
                         className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition"
                       >
                         ✓ I Have Completed My Gumroad Payment
@@ -1266,7 +1382,7 @@ export default function NexoraStorePage() {
               type="text"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ask in English, DE, FR, ES, IT, NL..."
+              placeholder="Ask in any of 21 languages..."
               className="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
             />
             <button
@@ -1314,7 +1430,7 @@ export default function NexoraStorePage() {
           <div>
             <h4 className="font-black text-white text-sm mb-3">24/7 Multilingual Support</h4>
             <p className="text-slate-400 leading-relaxed mb-3">
-              Have a question in English, German, French, Spanish, Italian, or Dutch? Chat live or email us anytime.
+              Have a question in any language across USA, UK & Europe? Chat live or email us anytime.
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -1339,4 +1455,3 @@ export default function NexoraStorePage() {
     </div>
   );
 }
-
