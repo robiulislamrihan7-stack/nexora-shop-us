@@ -1085,7 +1085,7 @@ export default function NexoraStorePage() {
           </div>
         </div>
         <div className="border-t border-slate-800 py-4 text-center text-[11px] text-slate-500">
-          © {new Date().getFullYear()} NEXORA GLOBAL. All Rights Reserved. • Serving USA, UK & Europe.
+          © 2026 NEXORA GLOBAL. All Rights Reserved. • Serving USA, UK & Europe.
         </div>
       </footer>
     </div>
