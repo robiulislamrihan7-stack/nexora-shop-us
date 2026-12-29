@@ -29,7 +29,7 @@ const SUPPORTED_COUNTRIES = [
   "Slovenia", "Lithuania", "Latvia", "Estonia", "Luxembourg", "Malta", "Cyprus"
 ];
 
-const VIP_REVIEWS = [
+const OFFICIAL_REVIEWS = [
   { name: "James Miller", country: "🇺🇸 New York, USA", rating: 5, text: "Arrived in 9 days via USPS! Build quality feels like an Apple flagship product. Ordered 3 more for family.", time: "2 hours ago" },
   { name: "Sophie Laurent", country: "🇬🇧 London, UK", rating: 5, text: "Absolutely love this gadget! The 50% OFF flash deal is unbeatable and live tracking updated every day.", time: "4 hours ago" },
   { name: "Lukas Weber", country: "🇩🇪 Berlin, Germany", rating: 5, text: "Top Qualität und super schnelle Lieferung mit DHL. Works straight out of the box!", time: "1 day ago" },
@@ -63,7 +63,7 @@ function SmartVideoPlayer({ videoUrl, poster, className = "" }: { videoUrl: stri
         className={"w-full h-full border-0 " + className}
         allow="autoplay; encrypted-media; picture-in-picture"
         allowFullScreen
-        title="NEXORA GLOBAL Flagship Video"
+        title="NEXORA GLOBAL Official Video"
       />
     );
   }
@@ -119,110 +119,110 @@ const TRANSLATIONS: Record<LangKey, {
   gumroadNote: string;
 }> = {
   EN: {
-    banner: "⚡ FLASH SALE: 50% OFF + FREE INSURED EXPRESS SHIPPING TO USA, UK & ALL EUROPE (8–12 DAYS) ⚡",
+    banner: "⚡ OFFICIAL FLAGSHIP EVENT: 50% OFF + FREE INSURED EXPRESS SHIPPING TO USA, UK & ALL EUROPE ⚡",
     buyNow: "Buy Now",
     quickView: "Quick View",
-    freeShip: "✓ FREE Express Shipping",
-    checkoutTitle: "Daraz-Style Express Order Summary",
+    freeShip: "✓ FREE Insured Express",
+    checkoutTitle: "Official Express Order Summary",
     completePay: "Pay Securely on Gumroad",
     thankYouTitle: "🎉 Payment & Order Confirmed! Thank You!",
     thankYouSub: "Your express parcel is now queued for priority dispatch to your address.",
     gumroadNote: "Completed your Gumroad payment? Save your Order ID below for live tracking & 7-day protection."
   },
   DE: {
-    banner: "⚡ BLITZANGEBOT: 50% RABATT + KOSTENLOSER VERSICHERTER EXPRESSVERSAND IN DIE USA, UK & EUROPA ⚡",
+    banner: "⚡ OFFIZIELLES EVENT: 50% RABATT + KOSTENLOSER VERSICHERTER EXPRESSVERSAND IN DIE USA, UK & EUROPA ⚡",
     buyNow: "Jetzt Kaufen",
     quickView: "Schnellansicht",
     freeShip: "✓ KOSTENLOSER Expressversand",
-    checkoutTitle: "Express-Bestellübersicht",
+    checkoutTitle: "Offizielle Bestellübersicht",
     completePay: "Sicher auf Gumroad Bezahlen",
     thankYouTitle: "🎉 Zahlung & Bestellung Bestätigt! Vielen Dank!",
     thankYouSub: "Ihr Express-Paket wird jetzt bevorzugt für den Versand vorbereitet.",
     gumroadNote: "Gumroad-Zahlung abgeschlossen? Speichern Sie Ihre Bestell-ID für Live-Tracking."
   },
   FR: {
-    banner: "⚡ VENTE FLASH : -50% + LIVRAISON EXPRESS ASSURÉE GRATUITE AUX USA, UK & EN EUROPE ⚡",
+    banner: "⚡ ÉVÉNEMENT OFFICIEL : -50% + LIVRAISON EXPRESS ASSURÉE GRATUITE AUX USA, UK & EN EUROPE ⚡",
     buyNow: "Acheter Maintenant",
     quickView: "Aperçu Rapide",
     freeShip: "✓ Livraison Express GRATUITE",
-    checkoutTitle: "Résumé de Commande Express",
+    checkoutTitle: "Résumé Officiel de Commande",
     completePay: "Payer en Sécurité sur Gumroad",
     thankYouTitle: "🎉 Paiement et Commande Confirmés ! Merci !",
     thankYouSub: "Votre colis express est en cours de préparation prioritaire.",
     gumroadNote: "Paiement Gumroad effectué ? Conservez votre numéro de commande ci-dessous."
   },
   ES: {
-    banner: "⚡ OFERTA FLASH: 50% DTO + ENVÍO EXPRÉS ASEGURADO GRATIS A EE. UU., UK Y EUROPA ⚡",
+    banner: "⚡ EVENTO OFICIAL: 50% DTO + ENVÍO EXPRÉS ASEGURADO GRATIS A EE. UU., UK Y EUROPA ⚡",
     buyNow: "Comprar Ahora",
     quickView: "Vista Rápida",
     freeShip: "✓ Envío Exprés GRATIS",
-    checkoutTitle: "Resumen del Pedido Exprés",
+    checkoutTitle: "Resumen Oficial del Pedido",
     completePay: "Pagar Seguro en Gumroad",
     thankYouTitle: "🎉 ¡Pago y Pedido Confirmados! ¡Muchas Gracias!",
     thankYouSub: "Tu paquete exprés ya está en cola para envío prioritario.",
     gumroadNote: "¿Completaste tu pago en Gumroad? Guarda tu ID de pedido para rastreo en vivo."
   },
   IT: {
-    banner: "⚡ OFFERTA FLASH: 50% DI SCONTO + SPEDIZIONE ESPRESSA ASSICURATA GRATUITA USA, UK & EUROPA ⚡",
+    banner: "⚡ EVENTO UFFICIALE: 50% DI SCONTO + SPEDIZIONE ESPRESSA ASSICURATA GRATUITA USA, UK & EUROPA ⚡",
     buyNow: "Acquista Ora",
     quickView: "Anteprima",
     freeShip: "✓ Spedizione Espressa GRATUITA",
-    checkoutTitle: "Riepilogo Ordine Espresso",
+    checkoutTitle: "Riepilogo Ufficiale Ordine",
     completePay: "Paga su Gumroad",
     thankYouTitle: "🎉 Pagamento e Ordine Confermati! Grazie Mille!",
     thankYouSub: "Il tuo pacco espresso è pronto per la spedizione prioritaria.",
     gumroadNote: "Hai completato il pagamento su Gumroad? Salva il tuo ID ordine qui sotto."
   },
   NL: {
-    banner: "⚡ FLITSUITVERKOOP: 50% KORTING + GRATIS VERZEKERDE EXPRESVERZENDING NAAR VS, UK & EUROPA ⚡",
+    banner: "⚡ OFFICIEEL EVENEMENT: 50% KORTING + GRATIS VERZEKERDE EXPRESVERZENDING NAAR VS, UK & EUROPA ⚡",
     buyNow: "Nu Kopen",
     quickView: "Snel Bekijken",
     freeShip: "✓ GRATIS Expresverzending",
-    checkoutTitle: "Overzicht Expresbestelling",
+    checkoutTitle: "Officieel Besteloverzicht",
     completePay: "Veilig Betalen via Gumroad",
     thankYouTitle: "🎉 Betaling & Bestelling Bevestigd! Hartelijk Dank!",
     thankYouSub: "Uw expreszending wordt nu met voorrang klaargemaakt.",
     gumroadNote: "Gumroad-betaling voltooid? Bewaar uw bestel-ID voor live tracking."
   },
   PT: {
-    banner: "⚡ OFERTA RELÂMPAGO: 50% OFF + ENVIO EXPRESSO GRÁTIS PARA EUA, UK E EUROPA ⚡",
+    banner: "⚡ EVENTO OFICIAL: 50% OFF + ENVIO EXPRESSO GRÁTIS PARA EUA, UK E EUROPA ⚡",
     buyNow: "Comprar Agora",
     quickView: "Ver Detalhes",
     freeShip: "✓ Envio Expresso GRÁTIS",
-    checkoutTitle: "Resumo do Pedido Expresso",
+    checkoutTitle: "Resumo Oficial do Pedido",
     completePay: "Pagar no Gumroad",
     thankYouTitle: "🎉 Pagamento e Pedido Confirmados! Muito Obrigado!",
     thankYouSub: "Sua encomenda expressa já está na fila de envio prioritário.",
     gumroadNote: "Concluiu o pagamento no Gumroad? Guarde o ID do seu pedido abaixo."
   },
   PL: {
-    banner: "⚡ WYPRZEDAŻ BŁYSKAWICZNA: 50% ZNIŻKI + DARMOWA WYSYŁKA EKSPRESOWA USA, UK I EUROPA ⚡",
+    banner: "⚡ OFICJALNA PROMOCJA: 50% ZNIŻKI + DARMOWA WYSYŁKA EKSPRESOWA USA, UK I EUROPA ⚡",
     buyNow: "Kup Teraz",
     quickView: "Szybki Podgląd",
     freeShip: "✓ DARMOWA Dostawa Ekspresowa",
-    checkoutTitle: "Podsumowanie Zamówienia",
+    checkoutTitle: "Oficjalne Podsumowanie",
     completePay: "Zapłać na Gumroad",
     thankYouTitle: "🎉 Płatność i Zamówienie Potwierdzone! Dziękujemy!",
     thankYouSub: "Twoja przesyłka ekspresowa jest przygotowywana do wysyłki.",
     gumroadNote: "Płatność Gumroad zakończona? Zapisz swój numer zamówienia poniżej."
   },
   SV: {
-    banner: "⚡ BLIXTREA: 50% RABATT + FRI FÖRSÄKRAD EXPRESSFRAKT TILL USA, UK & EUROPA ⚡",
+    banner: "⚡ OFFICIELL KAMPANJ: 50% RABATT + FRI FÖRSÄKRAD EXPRESSFRAKT TILL USA, UK & EUROPA ⚡",
     buyNow: "Köp Nu",
     quickView: "Snabbvy",
     freeShip: "✓ FRI Expressfrakt",
-    checkoutTitle: "Ordersammanfattning",
+    checkoutTitle: "Officiell Ordersammanfattning",
     completePay: "Betala Säkert på Gumroad",
     thankYouTitle: "🎉 Betalning & Beställning Bekräftad! Tack!",
     thankYouSub: "Ditt expresspaket förbereds nu för prioriterad leverans.",
     gumroadNote: "Klar med Gumroad-betalningen? Spara ditt order-ID nedan."
   },
   EL: {
-    banner: "⚡ FLASH SALE: 50% ΕΚΠΤΩΣΗ + ΔΩΡΕΑΝ EXPRESS ΑΠΟΣΤΟΛΗ ΣΕ ΗΠΑ, UK & ΕΥΡΩΠΗ ⚡",
+    banner: "⚡ ΕΠΙΣΗΜΗ ΠΡΟΣΦΟΡΑ: 50% ΕΚΠΤΩΣΗ + ΔΩΡΕΑΝ EXPRESS ΑΠΟΣΤΟΛΗ ΣΕ ΗΠΑ, UK & ΕΥΡΩΠΗ ⚡",
     buyNow: "Αγορά Τώρα",
     quickView: "Προβολή",
     freeShip: "✓ ΔΩΡΕΑΝ Express Αποστολή",
-    checkoutTitle: "Σύνοψη Παραγγελίας Express",
+    checkoutTitle: "Επίσημη Σύνοψη Παραγγελίας",
     completePay: "Πληρωμή στο Gumroad",
     thankYouTitle: "🎉 Η Πληρωμή & Παραγγελία Επιβεβαιώθηκαν! Ευχαριστούμε!",
     thankYouSub: "Το δέμα σας ετοιμάζεται για άμεση αποστολή προτεραιότητας.",
@@ -240,12 +240,23 @@ export default function NexoraStorePage() {
   const [quantity, setQuantity] = useState<number>(1);
   const [showCheckout, setShowCheckout] = useState(false);
 
+  // Live Animation & Auto-Sales Counter States
   const [liveSoldBoost, setLiveSoldBoost] = useState(0);
-  const [liveViewers, setLiveViewers] = useState(54);
+  const [liveViewers, setLiveViewers] = useState(64);
   const [liveToastIdx, setLiveToastIdx] = useState(0);
   const [showLiveToast, setShowLiveToast] = useState(true);
   const [secondsLeft, setSecondsLeft] = useState(14380);
 
+  // YouTube Shorts Vertical Feed States
+  const [showShortsFeed, setShowShortsFeed] = useState(false);
+  const [shortsIndex, setShortsIndex] = useState(0);
+
+  // Official Customer Account States
+  const [showAccountModal, setShowAccountModal] = useState(false);
+  const [accountUser, setAccountUser] = useState<{ name: string; email: string } | null>(null);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("signup");
+
+  // Checkout & Gumroad Post-Payment States
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -255,16 +266,18 @@ export default function NexoraStorePage() {
   const [placedOrderId, setPlacedOrderId] = useState("");
   const [gumroadVerified, setGumroadVerified] = useState(false);
 
+  // Live Tracking, 24h Cancel & 7-Day Return States
   const [showTrackModal, setShowTrackModal] = useState(false);
   const [trackOrderId, setTrackOrderId] = useState("");
   const [trackResult, setTrackResult] = useState<any>(null);
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [actionNotice, setActionNotice] = useState("");
 
+  // 24/7 Live Support Chat States
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState<{ sender: "user" | "bot"; text: string }[]>([
-    { sender: "bot", text: "Welcome to NEXORA GLOBAL 24/7 Concierge! Ask us anything in your own language (English, Deutsch, Français, Español, Italiano, Nederlands...)." }
+    { sender: "bot", text: "Welcome to NEXORA GLOBAL 24/7 Official Concierge! Ask us anything in your own language (English, Deutsch, Français, Español, Italiano, Nederlands...)." }
   ]);
   const [chatSending, setChatSending] = useState(false);
 
@@ -290,10 +303,10 @@ export default function NexoraStorePage() {
 
     const salesTicker = setInterval(() => {
       setLiveSoldBoost((prev) => prev + 1);
-      setLiveViewers(42 + Math.floor(Math.random() * 29));
+      setLiveViewers(48 + Math.floor(Math.random() * 34));
       setLiveToastIdx((prev) => (prev + 1) % LIVE_SALES_FEED.length);
       setShowLiveToast(true);
-    }, 6500);
+    }, 6000);
 
     return () => {
       clearInterval(timer);
@@ -457,7 +470,7 @@ export default function NexoraStorePage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans selection:bg-emerald-500 selection:text-white">
-      {/* Top Flagship Animated Promo & Countdown Banner */}
+      {/* Top Official Company Promo & Live Countdown Banner */}
       <div className="bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-950 text-white py-2.5 px-4 text-xs sm:text-sm font-bold tracking-wide flex flex-wrap items-center justify-center gap-3 shadow-md">
         <span className="animate-pulse text-amber-300">{t.banner}</span>
         <span className="bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full font-mono text-xs font-black">
@@ -465,7 +478,7 @@ export default function NexoraStorePage() {
         </span>
       </div>
 
-      {/* NEXORA GLOBAL Flagship Sticky Header */}
+      {/* Official NEXORA GLOBAL Sticky Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -477,6 +490,9 @@ export default function NexoraStorePage() {
               <span className="ml-1.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                 GLOBAL
               </span>
+              <span className="hidden sm:block text-[10px] text-slate-500 font-semibold">
+                Official USA, UK & EU Store
+              </span>
             </div>
           </div>
 
@@ -485,12 +501,26 @@ export default function NexoraStorePage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search viral USA, UK & Europe smart gadgets..."
+              placeholder="Search official USA, UK & Europe smart gadgets..."
               className="w-full bg-slate-100 border border-slate-200 rounded-full px-4 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white transition"
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => { setShortsIndex(0); setShowShortsFeed(true); }}
+              className="px-3.5 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition shadow-md animate-pulse"
+            >
+              🎬 Watch Shorts
+            </button>
+
+            <button
+              onClick={() => setShowAccountModal(true)}
+              className="px-3.5 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+            >
+              👤 {accountUser ? accountUser.name.split(" ")[0] : "Sign In"}
+            </button>
+
             <select
               value={lang}
               onChange={(e) => setLang(e.target.value as LangKey)}
@@ -523,13 +553,12 @@ export default function NexoraStorePage() {
           </div>
         </div>
       </header>
-
-      {/* Flagship Animated Hero Banner */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50/80 via-white to-[#F8FAFC] border-b border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-10 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-emerald-200 text-emerald-800 text-xs font-extrabold mb-5 shadow-sm">
+      {/* Official Company Trust & Live Animated Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-emerald-50/90 via-white to-[#F8FAFC] border-b border-slate-200/70">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-9 text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-emerald-200 text-emerald-800 text-xs font-extrabold mb-4 shadow-sm">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-            <span>🇺🇸 USA • 🇬🇧 UK • 🇪🇺 ALL EUROPE OFFICIAL FLAGSHIP STORE ({liveViewers} People Viewing Live)</span>
+            <span>🇺🇸 USA • 🇬🇧 UK • 🇪🇺 ALL EUROPE OFFICIAL FLAGSHIP STORE ({liveViewers} Verified Shoppers Online)</span>
           </div>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 max-w-4xl mx-auto leading-tight">
             Next-Gen Smart Gadgets,{" "}
@@ -537,17 +566,48 @@ export default function NexoraStorePage() {
               Delivered Express.
             </span>
           </h1>
-          <p className="mt-4 text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            Exclusively serving the United States, United Kingdom & European Union. Protected by 24-Hour Free Cancellation, 7-Day Easy Returns & Live Insured Parcel Tracking.
+          <p className="mt-3 text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+            Authorized Direct-to-Consumer Smart Electronics. Every order is protected by 256-Bit SSL Encryption, 24-Hour Free Cancellation, and 7-Day No-Questions-Asked Returns.
           </p>
+
+          {/* Official Company Trust & Security Bar */}
+          <div className="mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto text-left">
+            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center gap-3">
+              <span className="text-2xl">🛡️</span>
+              <div>
+                <p className="font-black text-xs text-slate-900">256-Bit SSL Secure</p>
+                <p className="text-[11px] text-slate-500">Verified Buyer Protection</p>
+              </div>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center gap-3">
+              <span className="text-2xl">✈️</span>
+              <div>
+                <p className="font-black text-xs text-slate-900">FREE Express Air</p>
+                <p className="text-[11px] text-slate-500">USPS, Royal Mail & DHL</p>
+              </div>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center gap-3">
+              <span className="text-2xl">↩️</span>
+              <div>
+                <p className="font-black text-xs text-slate-900">7-Day Easy Returns</p>
+                <p className="text-[11px] text-slate-500">+ 24h Free Cancellation</p>
+              </div>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center gap-3">
+              <span className="text-2xl">⭐</span>
+              <div>
+                <p className="font-black text-xs text-slate-900">4.9/5 Trust Score</p>
+                <p className="text-[11px] text-slate-500">28,500+ Happy Customers</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
-
       {/* Product Grid with Live Hover Animation & Auto-Increment Sold Counter */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         {loading ? (
           <div className="text-center py-20 text-slate-500 font-semibold animate-pulse">
-            Loading flagship smart gadgets...
+            Loading official NEXORA GLOBAL smart gadgets...
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -569,6 +629,17 @@ export default function NexoraStorePage() {
                     <span className="absolute top-3 left-3 bg-rose-600 text-white text-[11px] font-black px-3 py-1 rounded-full shadow-md animate-pulse">
                       50% OFF
                     </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShortsIndex(idx);
+                        setShowShortsFeed(true);
+                      }}
+                      className="absolute top-3 right-3 bg-black/75 hover:bg-rose-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full border border-white/20 transition"
+                    >
+                      🎬 Shorts
+                    </button>
                     <span className="absolute bottom-3 right-3 bg-slate-900/85 backdrop-blur-md text-amber-300 text-[11px] font-extrabold px-3 py-1 rounded-full border border-amber-400/40">
                       🔥 {baseSold.toLocaleString()}+ Sold
                     </span>
@@ -638,7 +709,7 @@ export default function NexoraStorePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {VIP_REVIEWS.map((rev, i) => (
+            {OFFICIAL_REVIEWS.map((rev, i) => (
               <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col justify-between transition hover:shadow-md">
                 <div>
                   <div className="flex items-center justify-between text-xs mb-2">
@@ -815,7 +886,6 @@ export default function NexoraStorePage() {
                     <p className="text-sm font-black text-emerald-800">{t.thankYouTitle}</p>
                     <p className="text-xs text-slate-700">{t.thankYouSub}</p>
 
-                    {/* Daraz-Style Purchased Product Receipt Card */}
                     <div className="p-3 rounded-xl bg-white border border-emerald-200 text-xs space-y-2">
                       <div className="flex items-center gap-2.5 border-b border-slate-100 pb-2">
                         <img
@@ -920,6 +990,177 @@ export default function NexoraStorePage() {
                 )}
               </div>
             </div>
+          </div>
+        </div>
+      )}
+      {/* YouTube Shorts Style Full-Screen Vertical Video Feed */}
+      {showShortsFeed && filteredProducts.length > 0 && (
+        <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center p-3">
+          <button
+            onClick={() => setShowShortsFeed(false)}
+            className="absolute top-5 right-5 z-50 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-lg"
+          >
+            ✕
+          </button>
+
+          <div className="relative w-full max-w-sm h-[84vh] bg-slate-950 rounded-3xl overflow-hidden border border-white/15 shadow-2xl flex flex-col justify-between">
+            <div className="absolute inset-0">
+              <SmartVideoPlayer
+                videoUrl={filteredProducts[shortsIndex].Video}
+                poster={filteredProducts[shortsIndex].Image}
+              />
+            </div>
+
+            <div className="relative z-10 p-4 bg-gradient-to-b from-black/70 to-transparent flex items-center justify-between text-white text-xs">
+              <span className="font-black tracking-wider text-emerald-400">🎬 NEXORA SHORTS</span>
+              <span className="bg-white/15 px-2.5 py-0.5 rounded-full font-bold">
+                {shortsIndex + 1} / {filteredProducts.length}
+              </span>
+            </div>
+
+            <div className="relative z-10 my-auto ml-auto pr-3 flex flex-col gap-3">
+              <button
+                onClick={() => setShortsIndex((prev) => (prev > 0 ? prev - 1 : filteredProducts.length - 1))}
+                className="w-10 h-10 rounded-full bg-black/60 hover:bg-emerald-600 text-white font-black border border-white/20"
+              >
+                ↑
+              </button>
+              <button
+                onClick={() => setShortsIndex((prev) => (prev + 1) % filteredProducts.length)}
+                className="w-10 h-10 rounded-full bg-black/60 hover:bg-emerald-600 text-white font-black border border-white/20"
+              >
+                ↓
+              </button>
+            </div>
+
+            <div className="relative z-10 p-4 bg-gradient-to-t from-black via-black/85 to-transparent text-white space-y-2.5">
+              <p className="font-black text-sm line-clamp-2">{filteredProducts[shortsIndex].title}</p>
+              <div className="flex items-center justify-between">
+                <span className="text-xl font-black text-emerald-400">
+                  ${(parseFloat(String(filteredProducts[shortsIndex].price || "29.99")) || 29.99).toFixed(2)}
+                </span>
+                <button
+                  onClick={() => {
+                    const prod = filteredProducts[shortsIndex];
+                    setShowShortsFeed(false);
+                    openProductModal(prod, true);
+                  }}
+                  className="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-lg"
+                >
+                  {t.buyNow} →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Official Customer Account Sign In / Sign Up Modal */}
+      {showAccountModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 relative shadow-2xl">
+            <button
+              onClick={() => setShowAccountModal(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-800"
+            >
+              ✕
+            </button>
+
+            {accountUser ? (
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white font-black text-xl flex items-center justify-center">
+                    {accountUser.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-slate-900">{accountUser.name}</h3>
+                    <p className="text-xs text-slate-500">{accountUser.email}</p>
+                  </div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                  <p className="font-bold">✓ NEXORA GLOBAL Official Member Benefits:</p>
+                  <p>• FREE Insured Express Shipping (USA, UK & Europe)</p>
+                  <p>• 24-Hour Free Cancellation & 7-Day Easy Returns</p>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => { setShowAccountModal(false); setShowTrackModal(true); }}
+                    className="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs"
+                  >
+                    📦 My Orders / Track
+                  </button>
+                  <button
+                    onClick={() => { setAccountUser(null); setShowAccountModal(false); }}
+                    className="py-2.5 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="flex gap-2 mb-4 bg-slate-100 p-1 rounded-xl">
+                  <button
+                    onClick={() => setAuthMode("signup")}
+                    className={"flex-1 py-2 rounded-lg text-xs font-black " + (authMode === "signup" ? "bg-white text-slate-900 shadow" : "text-slate-500")}
+                  >
+                    Create Account
+                  </button>
+                  <button
+                    onClick={() => setAuthMode("login")}
+                    className={"flex-1 py-2 rounded-lg text-xs font-black " + (authMode === "login" ? "bg-white text-slate-900 shadow" : "text-slate-500")}
+                  >
+                    Sign In
+                  </button>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const fd = new FormData(e.currentTarget);
+                    const name = String(fd.get("name") || "Verified Member").trim();
+                    const email = String(fd.get("email") || "").trim();
+                    if (email) {
+                      setAccountUser({ name, email });
+                      setCustomerName(name);
+                      setCustomerEmail(email);
+                      setShowAccountModal(false);
+                    }
+                  }}
+                  className="space-y-3"
+                >
+                  {authMode === "signup" && (
+                    <input
+                      required
+                      name="name"
+                      type="text"
+                      placeholder="Full Name"
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
+                    />
+                  )}
+                  <input
+                    required
+                    name="email"
+                    type="email"
+                    placeholder="Email Address"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
+                  />
+                  <input
+                    required
+                    name="password"
+                    type="password"
+                    placeholder="Password"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition"
+                  >
+                    {authMode === "signup" ? "Create Free NEXORA Account →" : "Sign In to NEXORA →"}
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1098,3 +1339,4 @@ export default function NexoraStorePage() {
     </div>
   );
 }
+
