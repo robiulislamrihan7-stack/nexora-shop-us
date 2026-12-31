@@ -4,10 +4,10 @@ import React, { useState, useEffect, useMemo } from "react";
 
 const SCRIPT_HOST = "https://" + "script" + "." + "google" + "." + "com/macros/s/";
 const PRODUCTS_API_URL = SCRIPT_HOST + "AKfycbwwKUeRWrCAQBuX7gyrnmCFpyF8My5DR-MOYp4y5sfFJZiNdfERGClnB96MrLANZ_1uJg/exec";
-const ORDERS_API_URL = SCRIPT_HOST + "AKfycbwZg_Ky74xbWOTSPqSXzV82QLEc0DScrtWo2rNVBE9iHBqVW1sML9dlxdofodfC1hAsQw";
-const CANCEL_API_URL = SCRIPT_HOST + "AKfycbxP6DA54kl1prIzR4ieDw7bAAgpIxnU6gPV3f48jDOTJY1g-tS5L2O2OT34gAa_VtIC";
-const RETURN_API_URL = SCRIPT_HOST + "AKfycbzNb5iiwQY3nGbXn3tlUChMC_AYfKCi8GUi2xumCaPWY1hRGMQuqTbAym127yS-Euf5";
-const WEB_SUPPORT_API_URL = SCRIPT_HOST + "AKfycbwMEJ3-8NlO7SjISBe9_lFFkfmVW1V_aI3qhCYOJMKP5KNXNSFnRk9okrRDLCGz_zPI";
+const ORDERS_API_URL = SCRIPT_HOST + "AKfycbwZg_Ky74xbWOTSPqSXzV82QLEc0DScrtWo2rNVBE9iHBqVW1sML9dlxdofodfC1hAsQw/exec";
+const CANCEL_API_URL = SCRIPT_HOST + "AKfycbxP6DA54k11prIzR4ieDw7bAAgpIxnU6gPV3f48jDOTJY1g-tS5L2020T34gAa_VtIC/exec";
+const RETURN_API_URL = SCRIPT_HOST + "AKfycbzNb5iiwQY3nGbXn3t1UChMC_AYfKCi8GUI2xumCaPWY1hRGMQuqTbAym127yS-Euf5/exec";
+const WEB_SUPPORT_API_URL = SCRIPT_HOST + "AKfycbwMEJ3-8N1O7SJISBe9_lFFkfmVVIV_aI3qhCYOJMKP5KNXNSFnRk9oKrRDLCGz_zPI/exec";
 const GUMROAD_FALLBACK_URL = "https://" + "nexora325" + "." + "gumroad" + "." + "com/l/hgact";
 const SUPPORT_EMAIL = "nexora.usa.help@gmail.com";
 
