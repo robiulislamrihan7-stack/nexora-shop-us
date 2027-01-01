@@ -612,13 +612,8 @@ export default function NexoraStorePage() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => { setShortsIndex(0); setShowShortsFeed(true); }}
-              className="px-3.5 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition shadow-md animate-pulse"
-            >
-              🎬 Watch Shorts
-            </button>
+          <div className="flex flex-wrap items-center gap-2">          
+           
 
             <button
               onClick={() => setShowAccountModal(true)}
